@@ -1,0 +1,43 @@
+{
+  "id": "./index.html",
+  "name": "Vasool Dairy",
+  "short_name": "Vasool Dairy",
+  "description": "வாராந்திர வசூல், மாதவட்டி, கைமாத்து, டெபாசிட் மற்றும் பேலன்ஸ் சீட் நிர்வாக ஆப்",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2f1350",
+  "theme_color": "#4c1d95",
+  "lang": "ta",
+  "categories": [
+    "finance",
+    "business"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
