@@ -112,7 +112,9 @@ input:focus,select:focus{border-color:var(--r700);box-shadow:0 0 0 3px rgba(109,
 .b-sr{background:#fef2f2;color:var(--rd600);border:1px solid #fecaca}
 .b-sa{background:#fffbeb;color:#92400e;border:1px solid #fcd34d}
 .b-sg{background:#ecfdf5;color:var(--gr700);border:1px solid #a7f3d0}
+.b-si{background:#eef2ff;color:#4f46e5;border:1px solid #c7d2fe}
 .b-out{background:#fff;color:var(--txt);border:1.5px solid #cbd5e1}
+.pay-edit-row{background:#f5f3ff;border:1.5px solid #7c3aed;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px}
 .call-a{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(135deg,#10b981,#059669);color:#fff!important;padding:5px 9px;border-radius:9px;font-size:11.5px;font-weight:800;white-space:nowrap}
 
 .seg{background:#e2e8f0;padding:4px;border-radius:12px;display:grid;gap:4px}
@@ -661,7 +663,7 @@ function demoData(){
       {id:'l1',customerId:'c_muru',loanNo:1,kind:'weekly',status:'active',name:'முருகேசன்',phone:'9842211001',area:'வெள்ளலூர்',lineDay:'mon',issueDate:shift(dM,-21),principal:10000,interestPct:25,docFeePct:5,weeks:10,photo:'',gps:'',nipDeducted:false,payments:[{id:'p1',date:shift(dM,-14),amount:1250,note:'வாரம் 1'},{id:'p2',date:dM,amount:1250,note:'வாரம் 2'}]},
       {id:'l2',customerId:'c_muru',loanNo:2,isReloan:true,kind:'weekly',status:'active',name:'முருகேசன்',phone:'9842211001',area:'வெள்ளலூர்',lineDay:'mon',issueDate:shift(dM,-7),principal:5000,interestPct:20,docFeePct:5,weeks:10,photo:'',gps:'',nipDeducted:false,payments:[]},
       {id:'l3',customerId:'c_sen',loanNo:1,kind:'weekly',status:'active',name:'செந்தில் குமார்',phone:'9842211002',area:'சிங்காநல்லூர்',lineDay:'sun',issueDate:shift(dS,-14),principal:15000,interestPct:20,docFeePct:5,weeks:10,photo:'',gps:'',nipDeducted:false,payments:[{id:'p4',date:dS,amount:1800,note:'வாரம் 1'}]},
-      {id:'l4',customerId:'c_arun',loanNo:1,kind:'weekly',status:'active',name:'Arun',phone:'9842211003',area:'உக்கடம்',lineDay:'tue',issueDate:shift(dT,-14),principal:12000,interestPct:20,docFeePct:5,weeks:10,photo:'',gps:'',nipDeducted:false,payments:[{id:'p5',date:dT,amount:1440,note:'Week 1'}]},
+      {id:'l4',customerId:'c_arun',loanNo:1,kind:'weekly',status:'active',name:'Arun',phone:'9842211003',area:'உக்கடம்',lineDay:'tue',issueDate:'2026-11-24',principal:10000,interestPct:20,docFeePct:5,weeks:10,photo:'',gps:'',nipDeducted:false,payments:[{id:'p5',date:'2026-12-03',amount:1200,note:''}]},
       {id:'l5',customerId:'c_kar',loanNo:1,kind:'weekly',status:'active',name:'கார்த்திக்',phone:'9842211004',area:'பீளமேடு',lineDay:'wed',issueDate:shift(dW,-7),principal:10000,interestPct:20,docFeePct:5,weeks:10,photo:'',gps:'',nipDeducted:false,payments:[]},
       {id:'l6',customerId:'c_ram',loanNo:1,kind:'weekly',status:'nip',name:'ரமேஷ்',phone:'9842211005',area:'கணபதி',lineDay:'sun',issueDate:shift(dS,-45),principal:8000,interestPct:20,docFeePct:5,weeks:10,photo:'',gps:'',nipDeducted:false,payments:[{id:'p6',date:shift(dS,-35),amount:960,note:'வாரம் 1'}]},
       {id:'l7',customerId:'c_vij',loanNo:1,kind:'monthly',status:'active',name:'விஜய்',phone:'9842211006',area:'ஆர்.எஸ்.புரம்',lineDay:'sun',issueDate:shift(t,-20),principal:25000,interestPct:3,docFeePct:2,weeks:1,photo:'',gps:'',nipDeducted:false,payments:[{id:'p7',date:shift(t,-2),amount:750,type:'interest',note:'மாத வட்டி'}]}
@@ -691,7 +693,8 @@ const S = {
   cDay:'all', cDate:'', cQ:'', cOpen:{},
   expFilterMonth:'', mpMon:new Date().getMonth(), mpYr:new Date().getFullYear(),
   rLine:'all_weekly', rPer:'all', rFrom:'2020-01-01', rTo:td(),
-  capShow:false, balNipShow:false, repNipShow:false, cfFn:null, data:null
+  capShow:false, balNipShow:false, repNipShow:false, cfFn:null,
+  histLoanId:null, editPayId:null, data:null
 };
 
 function load(){
@@ -1441,13 +1444,75 @@ window.VD = {
   /* History & Payments */
   openHist(id){
     const l=S.data.loans.find(x=>x.id===id); if(!l) return;
+    if(S.histLoanId!==id){ S.histLoanId=id; S.editPayId=null; }
     const m=calc(l), t=td();
     $('hmTitle').textContent=`${l.name} — கடன் #${l.loanNo||1}`;
+    const payItems = (l.payments||[]).length ? l.payments.slice().reverse().map(p=>{
+      if(S.editPayId===p.id){
+        return `<div class="pay-edit-row">
+          <div class="txs b8 cr">✏️ வசூல் பதிவு திருத்து</div>
+          <div class="g2">
+            <div class="dmy-date-box">
+              <span class="dmy-icon">📅</span>
+              <span class="dmy-val" id="disp_epDate_${p.id}">${formatDMY(p.date||t)}</span>
+              <input type="date" id="epDate_${p.id}" class="dmy-native" value="${esc(p.date||t)}">
+            </div>
+            <input type="number" id="epAmt_${p.id}" value="${Number(p.amount)||0}" inputmode="numeric" placeholder="தொகை ₹">
+          </div>
+          ${l.kind==='monthly'?`<select id="epType_${p.id}"><option value="interest" ${p.type==='interest'?'selected':''}>மாத வட்டி</option><option value="principal" ${p.type!=='interest'?'selected':''}>அசல் வரவு</option></select>`:''}
+          <input type="text" id="epNote_${p.id}" value="${esc(p.note||'')}" placeholder="குறிப்பு">
+          <div class="g2">
+            <button type="button" onclick="VD.saveEditPay('${l.id}','${p.id}')" class="btn b-grn bxs">💾 சேமி</button>
+            <button type="button" onclick="VD.cancelEditPay('${l.id}')" class="btn b-out bxs">ரத்து</button>
+          </div>
+        </div>`;
+      }
+      return `<div class="sub-box flx jcb aic gap8">
+        <div class="f1">
+          <div class="tsm b8 cg">${inr(p.amount)} ${l.kind==='monthly'&&p.type==='interest'?'<span class="bdg bg-gld">வட்டி</span>':''}</div>
+          <div class="txs cm">${formatDMY(p.date)} ${p.note?`• ${esc(p.note)}`:''}</div>
+        </div>
+        <div class="flx aic gap6 s0">
+          <button type="button" onclick="VD.startEditPay('${l.id}','${p.id}')" class="btn b-si bxs" title="திருத்து">✏️</button>
+          <button type="button" onclick="VD.delPay('${l.id}','${p.id}')" class="btn b-sr bxs" title="அழி">🗑️</button>
+        </div>
+      </div>`;
+    }).join('') : `<div class="tc cm txs">${tr('noRec')}</div>`;
+
     $('hmBody').innerHTML=`
       <div class="g3"><div class="stat"><div class="txs cm">அசல்</div><div class="tsm b8">${inr(m.P)}</div></div><div class="stat"><div class="txs cm">வசூல்</div><div class="tsm b8 cg">${inr(m.paid)}</div></div><div class="stat"><div class="txs cm">பாக்கி</div><div class="tsm b8 crd">${inr(m.bal)}</div></div></div>
       ${(l.status==='active'||l.status==='nip')?`<div class="sub-box fcol gap6"><div class="txs b8 cr">💵 புதிய வசூல் பதிவு</div><div class="g2"><div class="dmy-date-box"><span class="dmy-icon">📅</span><span class="dmy-val" id="disp_hpDate">${formatDMY(t)}</span><input type="date" id="hpDate" class="dmy-native" value="${t}"></div><input type="number" id="hpAmt" value="${m.due}" inputmode="numeric"></div><input type="text" id="hpNote" placeholder="குறிப்பு"><button type="button" onclick="VD.addPay('${l.id}')" class="btn b-grn bsm wf">💾 வசூல் சேமி</button></div>`:''}
-      <div class="fcol gap6">${(l.payments||[]).length?l.payments.slice().reverse().map(p=>`<div class="sub-box flx jcb aic"><div><div class="tsm b8 cg">${inr(p.amount)}</div><div class="txs cm">${formatDMY(p.date)} ${p.note?`• ${esc(p.note)}`:''}</div></div><button type="button" onclick="VD.delPay('${l.id}','${p.id}')" class="btn b-sr bxs">🗑️</button></div>`).join(''):`<div class="tc cm txs">${tr('noRec')}</div>`}</div>`;
+      <div class="fcol gap6">${payItems}</div>`;
     $('histModal').classList.remove('hidden');
+  },
+  startEditPay(lid,pid){
+    S.histLoanId=lid; S.editPayId=pid;
+    this.openHist(lid);
+  },
+  cancelEditPay(lid){
+    S.editPayId=null;
+    this.openHist(lid);
+  },
+  saveEditPay(lid,pid){
+    const l=S.data.loans.find(x=>x.id===lid); if(!l) return;
+    const p=(l.payments||[]).find(x=>x.id===pid); if(!p) return;
+    const amt=Number($('epAmt_'+pid)&&$('epAmt_'+pid).value)||0;
+    const dt=($('epDate_'+pid)&&$('epDate_'+pid).value)||'';
+    const note=($('epNote_'+pid)&&$('epNote_'+pid).value.trim())||'';
+    if(amt<=0){ toast('சரியான தொகை உள்ளிடவும்','#dc2626'); return; }
+    if(!dt){ toast('சரியான தேதி தேர்வு செய்யவும்','#dc2626'); return; }
+    p.amount=amt;
+    p.date=dt;
+    p.note=note;
+    if(l.kind==='monthly' && $('epType_'+pid)) p.type=$('epType_'+pid).value;
+    if(l.kind==='weekly' && l.status!=='nip'){
+      l.status = calc(l).bal<=0 ? 'closed' : 'active';
+    }
+    S.editPayId=null;
+    save(true);
+    this.openHist(lid);
+    this.refresh();
+    toast('✅ வசூல் பதிவு திருத்தப்பட்டது');
   },
   addPay(id){
     const l=S.data.loans.find(x=>x.id===id); if(!l) return;
@@ -1455,12 +1520,14 @@ window.VD = {
     if(amt<=0) return;
     l.payments=l.payments||[]; l.payments.push({id:uid('p'),date:dt,amount:amt,note});
     if(l.kind==='weekly' && l.status==='active' && calc(l).bal<=0) l.status='closed';
+    S.editPayId=null;
     save(true); this.openHist(id); this.refresh(); toast('✅ வசூல் சேமிக்கப்பட்டது');
   },
   delPay(lid,pid){
     const l=S.data.loans.find(x=>x.id===lid); if(!l) return;
     l.payments=(l.payments||[]).filter(p=>p.id!==pid);
     if(l.status==='closed' && calc(l).bal>0) l.status='active';
+    if(S.editPayId===pid) S.editPayId=null;
     save(true); this.openHist(lid); this.refresh();
   },
 
