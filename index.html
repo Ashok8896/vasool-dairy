@@ -89,6 +89,8 @@ input:focus,select:focus{border-color:var(--r700);box-shadow:0 0 0 3px rgba(109,
 .g2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.seg.g5 .seg-b{font-size:10px;padding:7px 1px}
 .flx{display:flex}.fcol{display:flex;flex-direction:column}.aic{align-items:center}.jcb{justify-content:space-between}.fwrap{flex-wrap:wrap}.f1{flex:1;min-width:0}.s0{flex-shrink:0}
 .gap4{gap:4px}.gap6{gap:6px}.gap8{gap:8px}.gap10{gap:10px}.mt4{margin-top:4px}.mt8{margin-top:8px}.tc{text-align:center}.tr{text-align:right}.wf{width:100%}.trunc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lbl{display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:3px}
@@ -185,12 +187,12 @@ input:focus,select:focus{border-color:var(--r700);box-shadow:0 0 0 3px rgba(109,
       <div class="txl b9 cgd">Vasool Dairy</div>
       <div data-i18n="appSub" class="txs cw mt4" style="opacity:.92">நிதி &amp; கடன் வசூல் மேலாண்மை</div>
     </div>
-    <form id="loginForm" class="auth-body" onsubmit="event.preventDefault(); VD.doLogin();">
+    <form id="loginForm" class="auth-body" onsubmit="VD.doLogin(event)">
       <div><div data-i18n="loginTitle" class="tmd b8 cr">உள்நுழைக</div><div data-i18n="loginHint" class="txs cm">உங்கள் கணக்கைத் திறக்க விவரங்களை உள்ளிடவும்</div></div>
       <div><label data-i18n="username" class="lbl">பயனர் பெயர்</label><input type="text" id="loginUser" value="admin" autocomplete="username"></div>
       <div><label data-i18n="password" class="lbl">கடவுச்சொல்</label><input type="password" id="loginPass" value="1234" autocomplete="current-password"></div>
       <label class="flx aic gap6 txs b7"><input type="checkbox" id="loginRem" checked style="width:17px;height:17px"><span data-i18n="remember">நினைவில் வை</span></label>
-      <button type="submit" id="loginSubmitBtn" data-i18n="loginBtn" onclick="VD.doLogin()" class="btn b-roy wf">🔓 உள்நுழைக</button>
+      <button type="submit" id="loginBtn" data-i18n="loginBtn" onclick="VD.doLogin(event)" class="btn b-roy wf">🔓 உள்நுழைக</button>
       <div class="tc txs cm" style="background:#f8fafc;padding:8px;border-radius:9px"><span data-i18n="defCred">இயல்புநிலை:</span> <strong>admin</strong> / <strong>1234</strong></div>
     </form>
   </div>
@@ -327,9 +329,9 @@ input:focus,select:focus{border-color:var(--r700);box-shadow:0 0 0 3px rgba(109,
       <div id="expList" class="fcol gap8"></div>
     </section>
 
-    <!-- TAB 4: ACCOUNTS (4 SUB-TABS) -->
+    <!-- TAB 4: ACCOUNTS (5 SUB-TABS) -->
     <section id="tab-accounts" class="tab-panel">
-      <div id="accSubTabs" class="seg g4"></div>
+      <div id="accSubTabs" class="seg g5"></div>
       <div id="accBody" class="fcol gap10"></div>
     </section>
 
@@ -504,6 +506,36 @@ input:focus,select:focus{border-color:var(--r700);box-shadow:0 0 0 3px rgba(109,
   </div>
 </div>
 
+<!-- Deposit Action Modal -->
+<div id="depActModal" class="m-bg hidden">
+  <div class="m-box">
+    <div class="m-hd royal-bg"><div id="daTitle" class="tmd b8 cgd">டெபாசிட் பதிவு</div><button type="button" onclick="VD.closeM('depActModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#fff">✕</button></div>
+    <div class="m-bd">
+      <input type="hidden" id="daId"><input type="hidden" id="daType">
+      <div id="daInfo" class="sub-box txs b8 cr"></div>
+      <div>
+        <label class="lbl">தேதி *</label>
+        <div class="dmy-date-box">
+          <span class="dmy-icon">📅</span>
+          <span class="dmy-val" id="disp_daDate">05/12/2026</span>
+          <input type="date" id="daDate" class="dmy-native">
+        </div>
+      </div>
+      <div><label class="lbl">தொகை (₹) *</label><input type="number" id="daAmt" inputmode="numeric"></div>
+      <div><label class="lbl">குறிப்பு</label><input type="text" id="daNote" placeholder="குறிப்பு"></div>
+      <button type="button" onclick="VD.submitDepAct()" class="btn b-roy wf">💾 சேமி</button>
+    </div>
+  </div>
+</div>
+
+<!-- Deposit History Modal -->
+<div id="depHistModal" class="m-bg hidden">
+  <div class="m-box">
+    <div class="m-hd royal-bg"><div id="dhTitle" class="tmd b8 cgd trunc">டெபாசிட் வரலாறு</div><button type="button" onclick="VD.closeM('depHistModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#fff">✕</button></div>
+    <div id="dhBody" class="m-bd"></div>
+  </div>
+</div>
+
 <div id="cfModal" class="m-bg hidden" style="z-index:85">
   <div class="m-box" style="max-width:390px">
     <div class="m-hd royal-bg"><div id="cfTitle" class="tmd b8 cgd">உறுதிப்படுத்தல்</div><button type="button" onclick="VD.closeCf()" class="btn bxs" style="background:rgba(255,255,255,.2);color:#fff">✕</button></div>
@@ -541,11 +573,11 @@ const SafeStore = {
   del(k){ delete memStore[k]; try{ window.localStorage.removeItem(k); }catch(e){} }
 };
 
-const SK = 'vasool_dairy_v11';
+const SK = 'vasool_dairy_v12';
 const DAYS = ['sun','mon','tue','wed','thu','fri','sat'];
 const BASE_DAYS = ['sun','mon','tue','wed'];
 const DIDX = {sun:0,mon:1,tue:2,wed:3,thu:4,fri:5,sat:6};
-const WHEEL_YEARS = Array.from({length:16}, (_,i)=>2020+i); // 2020..2035
+const WHEEL_YEARS = Array.from({length:16}, (_,i)=>2020+i);
 const ROW_H = 48;
 
 const T = {
@@ -559,9 +591,9 @@ const T = {
     todayCol:'இன்றைய வசூல்',colSuf:'வசூல்',newLoan:'+ புதிய கடன்',allDatesBtn:'அனைத்து தேதி',
     sPh:'பெயர் / போன் / ஏரியா தேடு...',expAll:'▼ அனைத்தும் திற',colAll:'▲ அனைத்தும் மூடு',
     tapHint:'பெயரைத் தொட்டால் விவரம் தெரியும் / மறையும்',noRec:'பதிவுகள் எதுவும் இல்லை',
-    lSub:['வாராந்திரம்','மாதவட்டி','நிப்','முடிந்தவை'],aSub:['கைமாத்து','பேலன்ஸ்','பார்ட்னர்ஸ்','ரிப்போர்ட்'],
+    lSub:['வாராந்திரம்','மாதவட்டி','நிப்','முடிந்தவை'],aSub:['கைமாத்து','டெபாசிட்','பேலன்ஸ்','பார்ட்னர்ஸ்','ரிப்போர்ட்'],
     expCats:['பெட்ரோல்/டீசல்','ஆபீஸ்','சம்பளம்','இதர'],
-    allExpCats:'அனைத்து வகை',allMonths:'அனைத்து மாதங்கள்',
+    allExpCats:'அனைத்து வகை செலவுகள்',allMonths:'அனைத்து மாதங்கள்',
     months:['ஜனவரி','பிப்ரவரி','மார்ச்','ஏப்ரல்','மே','ஜூன்','ஜூலை','ஆகஸ்ட்','செப்டம்பர்','அக்டோபர்','நவம்பர்','டிசம்பர்'],
     monthsShort:['ஜன','பிப்','மார்','ஏப்','மே','ஜூன்','ஜூலை','ஆக','செப்','அக்','நவ','டிச'],
     addExpTitle:'💸 புதிய செலவு பதிவு',dateReq:'தேதி *',catLbl:'வகை',amtReq:'தொகை (₹) *',
@@ -577,7 +609,7 @@ const T = {
     todayCol:"Today's Collection",colSuf:'Collection',newLoan:'+ New Loan',allDatesBtn:'All Dates',
     sPh:'Search name / phone / area...',expAll:'▼ Expand All',colAll:'▲ Collapse All',
     tapHint:'Tap customer name to Show / Hide details',noRec:'No records found',
-    lSub:['Weekly','Monthly','NIP','Closed'],aSub:['Hand Loan','Balance','Partners','Report'],
+    lSub:['Weekly','Monthly','NIP','Closed'],aSub:['Hand Loan','Deposit','Balance','Partners','Report'],
     expCats:['Petrol/Diesel','Office','Salary','Other'],
     allExpCats:'All Categories',allMonths:'All Months',
     months:['January','February','March','April','May','June','July','August','September','October','November','December'],
@@ -654,33 +686,38 @@ function sanitizeForFirebase(val){
 
 /* ==================== DEMO DATA ==================== */
 function demoData(){
-  const t=td(), dS=recentDay('sun'), dM=recentDay('mon'), dT=recentDay('tue'), dW=recentDay('wed');
+  const t=td(), dS=recentDay('sun'), dM=recentDay('mon'), dW=recentDay('wed');
   return {
     creds:{user:'admin',pass:'1234',phone:'9876543210'},
     fb:{url:'',key:'vasool_dairy_data',apiKey:'',email:'',pass:'',auto:false,idToken:''},
     tg:{token:'',chatId:''},
     loans:[
-      {id:'l1',customerId:'c_muru',loanNo:1,kind:'weekly',status:'active',name:'முருகேசன்',phone:'9842211001',area:'வெள்ளலூர்',lineDay:'mon',issueDate:shift(dM,-21),principal:10000,interestPct:25,docFeePct:5,weeks:10,photo:'',gps:'',nipDeducted:false,payments:[{id:'p1',date:shift(dM,-14),amount:1250,note:'வாரம் 1'},{id:'p2',date:dM,amount:1250,note:'வாரம் 2'}]},
-      {id:'l2',customerId:'c_muru',loanNo:2,isReloan:true,kind:'weekly',status:'active',name:'முருகேசன்',phone:'9842211001',area:'வெள்ளலூர்',lineDay:'mon',issueDate:shift(dM,-7),principal:5000,interestPct:20,docFeePct:5,weeks:10,photo:'',gps:'',nipDeducted:false,payments:[]},
-      {id:'l3',customerId:'c_sen',loanNo:1,kind:'weekly',status:'active',name:'செந்தில் குமார்',phone:'9842211002',area:'சிங்காநல்லூர்',lineDay:'sun',issueDate:shift(dS,-14),principal:15000,interestPct:20,docFeePct:5,weeks:10,photo:'',gps:'',nipDeducted:false,payments:[{id:'p4',date:dS,amount:1800,note:'வாரம் 1'}]},
-      {id:'l4',customerId:'c_arun',loanNo:1,kind:'weekly',status:'active',name:'Arun',phone:'9842211003',area:'உக்கடம்',lineDay:'tue',issueDate:'2026-11-24',principal:10000,interestPct:20,docFeePct:5,weeks:10,photo:'',gps:'',nipDeducted:false,payments:[{id:'p5',date:'2026-12-03',amount:1200,note:''}]},
+      {id:'l1',customerId:'c_sen',loanNo:1,kind:'weekly',status:'active',name:'செந்தில் குமார்',phone:'9842211001',area:'சிங்காநல்லூர்',lineDay:'sun',issueDate:shift(dS,-14),principal:10000,interestPct:20,docFeePct:5,weeks:10,photo:'',gps:'',nipDeducted:false,payments:[{id:'p1',date:dS,amount:1200,note:'வாரம் 1'}]},
+      {id:'l2',customerId:'c_muru',loanNo:1,kind:'weekly',status:'active',name:'முருகேசன்',phone:'9842211002',area:'வெள்ளலூர்',lineDay:'mon',issueDate:shift(dM,-21),principal:10000,interestPct:25,docFeePct:5,weeks:10,photo:'',gps:'',nipDeducted:false,payments:[{id:'p2',date:shift(dM,-14),amount:1250,note:'வாரம் 1'},{id:'p3',date:dM,amount:1250,note:'வாரம் 2'}]},
+      {id:'l3',customerId:'c_muru',loanNo:2,isReloan:true,kind:'weekly',status:'active',name:'முருகேசன்',phone:'9842211002',area:'வெள்ளலூர்',lineDay:'mon',issueDate:shift(dM,-7),principal:5000,interestPct:20,docFeePct:5,weeks:10,photo:'',gps:'',nipDeducted:false,payments:[]},
+      {id:'l4',customerId:'c_arun',loanNo:1,kind:'weekly',status:'active',name:'Arun',phone:'9842211003',area:'உக்கடம்',lineDay:'tue',issueDate:'2026-11-24',principal:10000,interestPct:20,docFeePct:5,weeks:10,photo:'',gps:'',nipDeducted:false,payments:[{id:'p4',date:'2026-12-03',amount:1200,note:''}]},
       {id:'l5',customerId:'c_kar',loanNo:1,kind:'weekly',status:'active',name:'கார்த்திக்',phone:'9842211004',area:'பீளமேடு',lineDay:'wed',issueDate:shift(dW,-7),principal:10000,interestPct:20,docFeePct:5,weeks:10,photo:'',gps:'',nipDeducted:false,payments:[]},
-      {id:'l6',customerId:'c_ram',loanNo:1,kind:'weekly',status:'nip',name:'ரமேஷ்',phone:'9842211005',area:'கணபதி',lineDay:'sun',issueDate:shift(dS,-45),principal:8000,interestPct:20,docFeePct:5,weeks:10,photo:'',gps:'',nipDeducted:false,payments:[{id:'p6',date:shift(dS,-35),amount:960,note:'வாரம் 1'}]},
-      {id:'l7',customerId:'c_vij',loanNo:1,kind:'monthly',status:'active',name:'விஜய்',phone:'9842211006',area:'ஆர்.எஸ்.புரம்',lineDay:'sun',issueDate:shift(t,-20),principal:25000,interestPct:3,docFeePct:2,weeks:1,photo:'',gps:'',nipDeducted:false,payments:[{id:'p7',date:shift(t,-2),amount:750,type:'interest',note:'மாத வட்டி'}]}
+      {id:'l6',customerId:'c_ram',loanNo:1,kind:'weekly',status:'nip',name:'ரமேஷ்',phone:'9842211005',area:'கணபதி',lineDay:'sun',issueDate:shift(dS,-45),principal:5000,interestPct:20,docFeePct:5,weeks:10,photo:'',gps:'',nipDeducted:false,payments:[{id:'p5',date:shift(dS,-35),amount:600,note:'வாரம் 1'}]},
+      {id:'l7',customerId:'c_sur',loanNo:1,kind:'monthly',status:'active',name:'சுரேஷ்',phone:'9842211006',area:'ஆர்.எஸ்.புரம்',lineDay:'sun',issueDate:shift(t,-20),principal:20000,interestPct:3,docFeePct:2,weeks:1,photo:'',gps:'',nipDeducted:false,payments:[{id:'p6',date:shift(t,-2),amount:600,type:'interest',note:'மாத வட்டி'}]}
     ],
     expenses:[
       {id:'e1',date:'2026-12-05',cat:'பெட்ரோல்/டீசல்',amount:350,note:'லைன் வண்டி பெட்ரோல்'},
-      {id:'e2',date:'2026-12-02',cat:'ஆபீஸ்',amount:200,note:'ரெசிப்ட் புக்'},
-      {id:'e3',date:'2026-11-18',cat:'சம்பளம்',amount:2500,note:'நவம்பர் மாத சம்பளம்'},
-      {id:'e4',date:'2026-10-22',cat:'இதர',amount:600,note:'அக்டோபர் இதர செலவு'}
+      {id:'e2',date:'2026-11-18',cat:'சம்பளம்',amount:2500,note:'நவம்பர் மாத சம்பளம்'},
+      {id:'e3',date:'2026-10-22',cat:'ஆபீஸ்',amount:600,note:'அக்டோபர் ஆபீஸ் செலவு'}
     ],
     handLoans:[
-      {id:'h1',type:'given',name:'பிரகாஷ்',phone:'9842212001',amount:10000,repaid:2000,date:shift(t,-5),note:'கைமாத்து'},
-      {id:'h2',type:'taken',name:'சுரேஷ்',phone:'9842212002',amount:15000,repaid:0,date:shift(t,-10),note:'தற்காலிகம்'}
+      {id:'h1',type:'given',name:'பிரகாஷ்',phone:'9842212001',amount:5000,repaid:1000,date:shift(t,-5),note:'கைமாத்து'},
+      {id:'h2',type:'taken',name:'மகேஷ்',phone:'9842212002',amount:10000,repaid:0,date:shift(t,-10),note:'தற்காலிகம்'}
+    ],
+    deposits:[
+      {id:'dep1',name:'மணிமாறன்',phone:'9842214001',rate:2,date:shift(t,-35),note:'மாதவட்டி டெபாசிட்',txns:[
+        {id:'dt1',type:'add',amount:25000,date:shift(t,-35),note:'தொடக்க டெபாசிட்'},
+        {id:'dt2',type:'interest',amount:500,date:shift(t,-5),note:'மாத வட்டி'}
+      ]}
     ],
     partners:[
-      {id:'pt1',name:'அசோக்',phone:'9876543210',status:'active',txns:[{id:'t1',type:'add',amount:300000,date:shift(t,-60),note:'தொடக்க முதலீடு'}]},
-      {id:'pt2',name:'குமார்',phone:'9842213001',status:'active',txns:[{id:'t2',type:'add',amount:200000,date:shift(t,-45),note:'கூட்டு முதலீடு'}]}
+      {id:'pt1',name:'அசோக்',phone:'9876543210',status:'active',txns:[{id:'t1',type:'add',amount:36000,date:shift(t,-60),note:'தொடக்க முதலீடு'}]},
+      {id:'pt2',name:'குமார்',phone:'9842213001',status:'active',txns:[{id:'t2',type:'add',amount:24000,date:shift(t,-45),note:'கூட்டு முதலீடு'}]}
     ]
   };
 }
@@ -694,7 +731,7 @@ const S = {
   expFilterMonth:'', mpMon:new Date().getMonth(), mpYr:new Date().getFullYear(),
   rLine:'all_weekly', rPer:'all', rFrom:'2020-01-01', rTo:td(),
   capShow:false, balNipShow:false, repNipShow:false, cfFn:null,
-  histLoanId:null, editPayId:null, data:null
+  histLoanId:null, editPayId:null, depHistId:null, editDepTxId:null, data:null
 };
 
 function load(){
@@ -705,6 +742,7 @@ function load(){
     if(!Array.isArray(S.data.loans)) S.data.loans=[];
     if(!Array.isArray(S.data.expenses)) S.data.expenses=[];
     if(!Array.isArray(S.data.handLoans)) S.data.handLoans=[];
+    if(!Array.isArray(S.data.deposits)) S.data.deposits=[];
     if(!Array.isArray(S.data.partners)) S.data.partners=[];
     if(!S.data.creds) S.data.creds={user:'admin',pass:'1234',phone:''};
     if(!S.data.fb) S.data.fb={url:'',key:'vasool_dairy_data',apiKey:'',email:'',pass:'',auto:false,idToken:''};
@@ -961,28 +999,48 @@ function renderExpenses(){
   const eT = S.data.expenses.filter(e=>e.date===t).reduce((s,e)=>s+(Number(e.amount)||0),0);
   const eM = S.data.expenses.filter(e=>(e.date||'').startsWith(ym)).reduce((s,e)=>s+(Number(e.amount)||0),0);
   const eA = S.data.expenses.reduce((s,e)=>s+(Number(e.amount)||0),0);
-  $('expCards').innerHTML=`<div class="stat"><div class="txs cm">இன்று</div><div class="tmd b9 crd">${inr(eT)}</div></div><div class="stat"><div class="txs cm">இந்த மாதம்</div><div class="tmd b9 cr">${inr(eM)}</div></div><div class="stat"><div class="txs cm">மொத்தம்</div><div class="tmd b9">${inr(eA)}</div></div>`;
+  $('expCards').innerHTML=`<div class="stat"><div class="txs cm">இன்று</div><div class="tsm b9 crd">${inr(eT)}</div></div><div class="stat"><div class="txs cm">இந்த மாதம்</div><div class="tsm b9 crd">${inr(eM)}</div></div><div class="stat"><div class="txs cm">மொத்தம்</div><div class="tsm b9 cr">${inr(eA)}</div></div>`;
 
-  const fc = $('expFCat').value;
-  const list = S.data.expenses.filter(e=>(fc==='all'||e.cat===fc)&&(!fm||(e.date||'').startsWith(fm))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const fc = $('expFCat').value || 'all';
+  const list = S.data.expenses.filter(e=>{
+    if(fc!=='all' && e.cat!==fc) return false;
+    if(fm && !(e.date||'').startsWith(fm)) return false;
+    return true;
+  });
   const fTot = list.reduce((s,e)=>s+(Number(e.amount)||0),0);
-  const fb = $('expFilterBar');
   if(fc!=='all' || fm){
-    fb.classList.remove('hidden');
-    fb.innerHTML=`<span>🔎 ${fm?fmtMonthLbl(fm):tr('allMonths')} • ${fc==='all'?tr('allExpCats'):esc(fc)} (${list.length})</span><span class="crd b9">${inr(fTot)}</span>`;
+    $('expFilterBar').classList.remove('hidden');
+    $('expFilterBar').innerHTML=`<span>${fm?fmtMonthLbl(fm):tr('allMonths')} • ${fc==='all'?tr('allExpCats'):esc(fc)} (${list.length})</span><span class="crd">${inr(fTot)}</span>`;
   } else {
-    fb.classList.add('hidden');
+    $('expFilterBar').classList.add('hidden');
   }
-  $('expList').innerHTML = list.length ? list.map(e=>`<div class="card flx jcb aic gap8"><div><div class="tsm b8 cr">${esc(e.cat)} <span class="txs cm">• ${formatDMY(e.date)}</span></div><div class="txs cm">${esc(e.note||'')}</div></div><div class="flx aic gap8"><span class="tmd b9 crd">${inr(e.amount)}</span><button type="button" onclick="VD.delExp('${e.id}')" class="btn b-sr bxs">🗑️</button></div></div>`).join('') : `<div class="card tc cm tsm">${tr('noRec')}</div>`;
+  $('expList').innerHTML = list.length
+    ? list.map(e=>`<div class="card flx jcb aic gap8"><div class="f1"><div class="tsm b8 cr">${esc(e.cat)} <span class="crd">${inr(e.amount)}</span></div><div class="txs cm">${formatDMY(e.date)} ${e.note?`• ${esc(e.note)}`:''}</div></div><button type="button" onclick="VD.delExp('${e.id}')" class="btn b-sr bxs s0">🗑️</button></div>`).join('')
+    : `<div class="card tc cm tsm">${tr('noRec')}</div>`;
 }
 
-/* ==================== TAB 4: ACCOUNTS (4 SUB-TABS) ==================== */
+/* ==================== TAB 4: ACCOUNTS (5 SUB-TABS) ==================== */
 const partnerNet = pt => (pt.txns||[]).reduce((s,t)=>s+(t.type==='add'?Number(t.amount):-Number(t.amount)),0);
 
+function depositStats(d){
+  let added=0, returned=0, intPaid=0;
+  (d.txns||[]).forEach(tx=>{
+    const a=Number(tx.amount)||0;
+    if(tx.type==='add') added+=a;
+    else if(tx.type==='return') returned+=a;
+    else if(tx.type==='interest') intPaid+=a;
+  });
+  const principal = Math.max(0, added - returned);
+  const rate = Number(d.rate)||0;
+  const monthlyInt = Math.round(principal * rate / 100);
+  return {added, returned, principal, intPaid, rate, monthlyInt};
+}
+
 function renderAccounts(){
-  const subs=['hand','balance','partners','report'], lbls=tr('aSub');
+  const subs=['hand','deposit','balance','partners','report'], lbls=tr('aSub');
   $('accSubTabs').innerHTML = subs.map((k,i)=>`<button type="button" class="seg-b ${S.aSub===k?'active':''}" onclick="VD.setASub('${k}')">${lbls[i]}</button>`).join('');
   if(S.aSub==='hand') renderHand();
+  else if(S.aSub==='deposit') renderDeposits();
   else if(S.aSub==='balance') renderBalance();
   else if(S.aSub==='partners') renderPartners();
   else renderReport();
@@ -1016,20 +1074,132 @@ function renderHand(){
     }).join('')}`;
 }
 
+function renderDeposits(){
+  const deps = S.data.deposits || [];
+  let totPrin=0, totMonInt=0, totIntPaid=0;
+  deps.forEach(d=>{
+    const st = depositStats(d);
+    totPrin += st.principal;
+    totMonInt += st.monthlyInt;
+    totIntPaid += st.intPaid;
+  });
+  const t = td();
+  $('accBody').innerHTML=`
+    <div class="hero-dark">
+      <div class="txs cgd b8">🏦 தொழில் டெபாசிட் (மாதவட்டி கடன்)</div>
+      <div class="g3 mt8">
+        <div class="hero-stat"><div class="txs cw" style="opacity:.88;font-size:10px">மொத்த டெபாசிட் அசல்</div><div class="tsm b9 mt4" style="color:#5eead4">${inr(totPrin)}</div></div>
+        <div class="hero-stat"><div class="txs cw" style="opacity:.88;font-size:10px">மாத வட்டி (மொத்தம்)</div><div class="tsm b9 mt4" style="color:#facc15">${inr(totMonInt)}</div></div>
+        <div class="hero-stat"><div class="txs cw" style="opacity:.88;font-size:10px">செலுத்திய வட்டி</div><div class="tsm b9 mt4" style="color:#fda4af">${inr(totIntPaid)}</div></div>
+      </div>
+    </div>
+    <div class="card fcol gap8">
+      <div class="b8 cr tsm">➕ புதிய டெபாசிட் பதிவு</div>
+      <div class="g2">
+        <input type="text" id="depName" placeholder="டெபாசிட்டர் பெயர் *">
+        <input type="tel" id="depPh" placeholder="போன் நம்பர்">
+      </div>
+      <div class="g2">
+        <input type="number" id="depAmt" placeholder="டெபாசிட் தொகை ₹ *" inputmode="numeric">
+        <input type="number" id="depRate" placeholder="மாதவட்டி % (எ.கா 2)" step="0.25" value="2" inputmode="decimal">
+      </div>
+      <div class="g2">
+        <div class="dmy-date-box"><span class="dmy-icon">📅</span><span class="dmy-val" id="disp_depDate">${formatDMY(t)}</span><input type="date" id="depDate" class="dmy-native" value="${t}"></div>
+        <input type="text" id="depNote" placeholder="குறிப்பு">
+      </div>
+      <button type="button" onclick="VD.addDeposit()" class="btn b-roy bsm wf">➕ டெபாசிட் சேர்</button>
+    </div>
+    ${deps.length ? deps.map(d=>{
+      const st = depositStats(d);
+      const isAct = st.principal > 0;
+      return `<div class="card fcol gap8">
+        <div class="flx jcb aic gap8">
+          <div class="f1">
+            <div class="flx aic gap4 fwrap">
+              <span class="tmd b8 cr">${esc(d.name)}</span>
+              <span class="bdg ${isAct?'bg-grn':'bg-sl'}">${isAct?'நடப்பு':'முடிந்தது'}</span>
+              <span class="bdg bg-gld">${st.rate}% / மாதம்</span>
+            </div>
+            <div class="txs cm mt4">${d.phone?`📱 ${esc(d.phone)} • `:''}வாங்கிய தேதி: ${formatDMY(d.date)}${d.note?` • ${esc(d.note)}`:''}</div>
+          </div>
+          <div class="flx aic gap6 s0">
+            ${d.phone?`<a href="tel:${nPh(d.phone)}" class="call-a">📞</a>`:''}
+            <button type="button" onclick="VD.askDelDeposit('${d.id}')" class="btn b-sr bxs" title="டெபாசிட்டர் அழி">🗑️</button>
+          </div>
+        </div>
+        <div class="g3">
+          <div class="stat"><div class="txs cm">நடப்பு அசல்</div><div class="tsm b8 cr">${inr(st.principal)}</div></div>
+          <div class="stat"><div class="txs cm">மாதாந்திர வட்டி</div><div class="tsm b8 cam">${inr(st.monthlyInt)}</div></div>
+          <div class="stat"><div class="txs cm">செலுத்திய வட்டி</div><div class="tsm b8 crd">${inr(st.intPaid)}</div></div>
+        </div>
+        <div class="flx gap6 fwrap">
+          ${isAct?`<button type="button" onclick="VD.openDepAct('${d.id}','interest')" class="btn b-amb bxs">💸 வட்டி செலுத்து</button>`:''}
+          <button type="button" onclick="VD.openDepAct('${d.id}','add')" class="btn b-grn bxs">➕ கூடுதல்</button>
+          ${isAct?`<button type="button" onclick="VD.openDepAct('${d.id}','return')" class="btn b-sa bxs">↩️ அசல் திருப்பு</button>`:''}
+          <button type="button" onclick="VD.openDepHist('${d.id}')" class="btn b-sp bxs">📜 வரலாறு</button>
+        </div>
+      </div>`;
+    }).join('') : `<div class="card tc cm tsm">${tr('noRec')}</div>`}`;
+}
+
 function renderBalance(){
-  const pCap=S.data.partners.filter(p=>p.status!=='exited').reduce((s,p)=>s+partnerNet(p),0);
-  const act=S.data.loans.filter(l=>l.status==='active');
-  const totP=S.data.loans.reduce((s,l)=>s+calc(l).P,0);
-  const totCol=S.data.loans.reduce((s,l)=>s+calc(l).paid,0);
-  const pend=act.reduce((s,l)=>s+calc(l).bal,0);
-  const gross=S.data.loans.reduce((s,l)=>{const m=calc(l);return s+m.intAmt+m.doc;},0);
-  const exp=S.data.expenses.reduce((s,e)=>s+(Number(e.amount)||0),0);
-  const handGivenPending=S.data.handLoans.filter(h=>h.type==='given').reduce((s,h)=>s+Math.max(0,(Number(h.amount)||0)-(Number(h.repaid)||0)),0);
-  const handTakenPending=S.data.handLoans.filter(h=>h.type==='taken').reduce((s,h)=>s+Math.max(0,(Number(h.amount)||0)-(Number(h.repaid)||0)),0);
-  const nipHold=S.data.loans.filter(l=>l.status==='nip'&&!l.nipDeducted).reduce((s,l)=>s+calc(l).bal,0);
-  const nipDed=S.data.loans.filter(l=>l.status==='nip'&&l.nipDeducted).reduce((s,l)=>s+calc(l).bal,0);
-  const cashInHand = pCap + totCol + handTakenPending - totP - exp - handGivenPending;
-  const netProfit = gross - exp - nipDed;
+  const pCap = S.data.partners.filter(p=>p.status!=='exited').reduce((s,p)=>s+partnerNet(p),0);
+  const deps = S.data.deposits || [];
+  let depPrincipalBal=0, totDepIntPaid=0;
+  deps.forEach(d=>{
+    const st = depositStats(d);
+    depPrincipalBal += st.principal;
+    totDepIntPaid += st.intPaid;
+  });
+
+  let totP=0, totCol=0, totDoc=0, totLoanInt=0, activePending=0, nipHoldPending=0, nipDeductedAmt=0;
+  S.data.loans.forEach(l=>{
+    const P = Number(l.principal)||0;
+    const ip = Number(l.interestPct)||0;
+    const dp = Number(l.docFeePct)||0;
+    const doc = Math.round(P*dp/100);
+    const paid = (l.payments||[]).reduce((s,p)=>s+(Number(p.amount)||0),0);
+    totP += P;
+    totCol += paid;
+    totDoc += doc;
+
+    if(l.kind==='monthly'){
+      const iPaid = (l.payments||[]).filter(p=>p.type==='interest').reduce((s,p)=>s+(Number(p.amount)||0),0);
+      const pPaid = (l.payments||[]).filter(p=>p.type!=='interest').reduce((s,p)=>s+(Number(p.amount)||0),0);
+      const remP = Math.max(0, P - pPaid);
+      totLoanInt += iPaid;
+      if(l.status==='active') activePending += remP;
+      else if(l.status==='nip'){
+        if(l.nipDeducted) nipDeductedAmt += remP;
+        else nipHoldPending += remP;
+      }
+    } else {
+      const totPayable = P + Math.round(P*ip/100);
+      const rem = Math.max(0, totPayable - paid);
+      if(l.status==='closed'){
+        totLoanInt += (paid - P);
+      } else if(l.status==='nip' && l.nipDeducted){
+        totLoanInt += (totPayable - P);
+        nipDeductedAmt += rem;
+      } else {
+        totLoanInt += (totPayable - P);
+        if(l.status==='nip') nipHoldPending += rem;
+        else activePending += rem;
+      }
+    }
+  });
+
+  const exp = S.data.expenses.reduce((s,e)=>s+(Number(e.amount)||0),0);
+  const handGivenPending = S.data.handLoans.filter(h=>h.type==='given').reduce((s,h)=>s+Math.max(0,(Number(h.amount)||0)-(Number(h.repaid)||0)),0);
+  const handTakenPending = S.data.handLoans.filter(h=>h.type==='taken').reduce((s,h)=>s+Math.max(0,(Number(h.amount)||0)-(Number(h.repaid)||0)),0);
+
+  const cashInHand = pCap + depPrincipalBal + totDoc + totCol + handTakenPending - totP - exp - totDepIntPaid - handGivenPending;
+  const grossProfit = totLoanInt + totDoc;
+  const netProfit = grossProfit - exp - totDepIntPaid - nipDeductedAmt;
+
+  const totalAssets = cashInHand + activePending + nipHoldPending + handGivenPending;
+  const totalLiabEq = pCap + depPrincipalBal + handTakenPending + netProfit;
+  const tallyDiff = Math.round(totalAssets - totalLiabEq);
 
   $('accBody').innerHTML=`
     <div class="hero-dark" style="cursor:pointer" onclick="VD.togCap()">
@@ -1040,140 +1210,150 @@ function renderBalance(){
       <span class="txs cm b8">⚖️ பேலன்ஸ் ஷீட் &amp; கையிருப்பு</span>
       <button type="button" onclick="VD.togBalNip()" class="btn b-sa bxs">👁️ ${S.balNipShow?'நிப் மறை':'நிப் காட்டு'}</button>
     </div>
+
     <div class="rep-box">
-      <div class="rep-h"><span>⚖️ பேலன்ஸ் ஷீட்</span><span>தொகை</span></div>
+      <div class="rep-h"><span>💰 1. கையிருப்பு கணக்கு (Cash in Hand)</span><span>தொகை</span></div>
       <div class="rep-r"><span>1. பார்ட்னர்ஸ் நிகர முதலீடு (+)</span><span class="cr">${S.capShow?inr(pCap):'₹ •••••'}</span></div>
-      <div class="rep-r"><span>2. மொத்த கடன் வழங்கியது (-)</span><span class="crd">- ${inr(totP)}</span></div>
-      <div class="rep-r"><span>3. மொத்த வசூல் (+)</span><span class="cg">+ ${inr(totCol)}</span></div>
-      <div class="rep-r"><span>4. மொத்த செலவுகள் (-)</span><span class="crd">- ${inr(exp)}</span></div>
-      <div class="rep-r"><span>5. கைமாத்து வாங்கியது (கையிருப்பில் +)</span><span class="cg">+ ${inr(handTakenPending)}</span></div>
-      <div class="rep-r"><span>6. கைமாத்து கொடுத்தது (கையிருப்பில் -)</span><span class="crd">- ${inr(handGivenPending)}</span></div>
+      <div class="rep-r"><span>2. டெபாசிட் மீதி அசல் (+)</span><span class="cg">+ ${inr(depPrincipalBal)}</span></div>
+      <div class="rep-r"><span>3. டாக்குமெண்ட் கட்டணம் வசூல் (+)</span><span class="cg">+ ${inr(totDoc)}</span></div>
+      <div class="rep-r"><span>4. மொத்த கடன் வசூல் (+)</span><span class="cg">+ ${inr(totCol)}</span></div>
+      <div class="rep-r"><span>5. கைமாத்து வாங்கிய மீதி (+)</span><span class="cg">+ ${inr(handTakenPending)}</span></div>
+      <div class="rep-r"><span>6. மொத்த கடன் வழங்கியது (-)</span><span class="crd">- ${inr(totP)}</span></div>
+      <div class="rep-r"><span>7. மொத்த செலவுகள் (-)</span><span class="crd">- ${inr(exp)}</span></div>
+      <div class="rep-r"><span>8. டெபாசிட் வட்டி செலுத்தியது (-)</span><span class="crd">- ${inr(totDepIntPaid)}</span></div>
+      <div class="rep-r"><span>9. கைமாத்து கொடுத்த மீதி (-)</span><span class="crd">- ${inr(handGivenPending)}</span></div>
       <div class="rep-r rep-prof"><span>💰 தற்போதைய கையிருப்பு (Cash in Hand)</span><span>${inr(cashInHand)}</span></div>
-      <div class="rep-r"><span>வரவேண்டிய நடப்பு பாக்கி (Active Pending)</span><span class="crd">${inr(pend)}</span></div>
-      <div class="rep-r"><span>நிகர லாபம் (Net Profit)</span><span class="cg">${inr(netProfit)}</span></div>
-      ${S.balNipShow?`
-        <div class="rep-r rep-nip"><span>⚠️ நிப் வாராக்கடன் (கழிக்கப்படாதது)</span><span>${inr(nipHold)}</span></div>
-        <div class="rep-r" style="background:#fef2f2;color:#991b1b"><span>✂️ நிப் லாபத்தில் கழித்தது</span><span>- ${inr(nipDed)}</span></div>
-      `:''}
-    </div>`;
+    </div>
+
+    <div class="rep-box">
+      <div class="rep-h"><span>📈 2. லாப - நஷ்ட கணக்கு (Profit &amp; Loss)</span><span>தொகை</span></div>
+      <div class="rep-r"><span>1. கடன் வட்டி (+)</span><span class="cr">+ ${inr(totLoanInt)}</span></div>
+      <div class="rep-r"><span>2. டாக்குமெண்ட் கட்டணம் (+)</span><span class="cam">+ ${inr(totDoc)}</span></div>
+      <div class="rep-r" style="background:#f5f3ff;color:#4c1d95"><span>மொத்த வருமானம் (Gross Profit)</span><span>${inr(grossProfit)}</span></div>
+      <div class="rep-r"><span>3. மொத்த செலவுகள் (-)</span><span class="crd">- ${inr(exp)}</span></div>
+      <div class="rep-r"><span>4. டெபாசிட் வட்டி செலுத்தியது (-)</span><span class="crd">- ${inr(totDepIntPaid)}</span></div>
+      ${nipDeductedAmt>0?`<div class="rep-r" style="background:#fef2f2;color:#991b1b"><span>5. நிப் லாபத்தில் கழித்தது (-)</span><span>- ${inr(nipDeductedAmt)}</span></div>`:''}
+      <div class="rep-r rep-prof"><span>📊 நிகர லாபம் (Net Profit)</span><span>${inr(netProfit)}</span></div>
+    </div>
+
+    <div class="rep-box">
+      <div class="rep-h"><span>⚖️ 3. முழு பேலன்ஸ் ஷீட் டேலி</span><span>தொகை</span></div>
+      <div class="rep-r" style="background:#f8fafc;color:#4c1d95;font-size:12px"><span>📦 மொத்த சொத்து (Assets)</span><span></span></div>
+      <div class="rep-r"><span>• தற்போதைய கையிருப்பு (Cash in Hand)</span><span>${inr(cashInHand)}</span></div>
+      <div class="rep-r"><span>• வரவேண்டிய நடப்பு பாக்கி (Active Pending)</span><span>${inr(activePending)}</span></div>
+      ${nipHoldPending>0?`<div class="rep-r rep-nip"><span>• நிப் வாராக்கடன் பாக்கி (கழிக்கப்படாதது)</span><span>${inr(nipHoldPending)}</span></div>`:''}
+      <div class="rep-r"><span>• கைமாத்து கொடுத்த மீதி</span><span>${inr(handGivenPending)}</span></div>
+      <div class="rep-r" style="background:#ede9fe;color:#4c1d95;font-weight:900"><span>மொத்த சொத்து (Total Assets)</span><span>${inr(totalAssets)}</span></div>
+
+      <div class="rep-r" style="background:#f8fafc;color:#4c1d95;font-size:12px"><span>🏛️ மொத்த பொறுப்பு &amp; லாபம் (Liabilities &amp; Equity)</span><span></span></div>
+      <div class="rep-r"><span>• பார்ட்னர்ஸ் நிகர முதலீடு</span><span>${S.capShow?inr(pCap):'₹ •••••'}</span></div>
+      <div class="rep-r"><span>• டெபாசிட் மீதி அசல்</span><span>${inr(depPrincipalBal)}</span></div>
+      <div class="rep-r"><span>• கைமாத்து வாங்கிய மீதி</span><span>${inr(handTakenPending)}</span></div>
+      <div class="rep-r"><span>• நிகர லாபம் (Net Profit)</span><span class="cg">${inr(netProfit)}</span></div>
+      <div class="rep-r" style="background:#ede9fe;color:#4c1d95;font-weight:900"><span>மொத்த பொறுப்பு &amp; லாபம்</span><span>${inr(totalLiabEq)}</span></div>
+      <div class="rep-r rep-prof" style="justify-content:center"><span>${tallyDiff===0?'✅ டேலி (வித்தியாசம்: ₹0)':`⚠️ வித்தியாசம்: ${inr(tallyDiff)}`}</span></div>
+    </div>
+
+    ${S.balNipShow?`
+      <div class="rep-box">
+        <div class="rep-h"><span>⚠️ நிப் (வாராக்கடன்) விவரம்</span><span>தொகை</span></div>
+        <div class="rep-r rep-nip"><span>⚠️ நிப் வாராக்கடன் (கழிக்கப்படாதது)</span><span>${inr(nipHoldPending)}</span></div>
+        <div class="rep-r" style="background:#fef2f2;color:#991b1b"><span>✂️ நிப் லாபத்தில் கழித்தது</span><span>- ${inr(nipDeductedAmt)}</span></div>
+      </div>
+    `:''}`;
 }
 
 function renderPartners(){
   const activePts = S.data.partners.filter(p=>p.status!=='exited');
-  const totActiveCap = activePts.reduce((s,p)=>s+Math.max(0,partnerNet(p)),0);
+  const tot = activePts.reduce((s,p)=>s+Math.max(0,partnerNet(p)),0);
   const t = td();
   $('accBody').innerHTML=`
-    <div class="hero-dark">
-      <div class="txs cgd b8">🤝 நடப்பு பார்ட்னர்ஸ் மொத்த முதலீடு (${activePts.length})</div>
-      <div class="t2xl b9 cw mt4">${inr(totActiveCap)}</div>
-    </div>
+    <div class="hero-dark"><div class="txs cgd b8">🤝 மொத்த நடப்பு முதலீடு (${activePts.length} பார்ட்னர்கள்)</div><div class="t2xl b9 cw mt4">${inr(tot)}</div></div>
     <div class="card fcol gap8">
       <div class="b8 cr tsm">➕ புதிய பார்ட்னர் சேர்</div>
+      <div class="g2"><input type="text" id="ptName" placeholder="பார்ட்னர் பெயர் *"><input type="tel" id="ptPh" placeholder="போன் நம்பர்"></div>
       <div class="g2">
-        <input type="text" id="ptName" placeholder="பார்ட்னர் பெயர் *">
-        <input type="tel" id="ptPh" placeholder="போன் நம்பர்">
-      </div>
-      <div class="g2">
-        <input type="number" id="ptAmt" placeholder="முதலீடு ₹ *" inputmode="numeric">
+        <input type="number" id="ptAmt" placeholder="தொடக்க முதலீடு ₹ *" inputmode="numeric">
         <div class="dmy-date-box"><span class="dmy-icon">📅</span><span class="dmy-val" id="disp_partnerDate">${formatDMY(t)}</span><input type="date" id="partnerDate" class="dmy-native" value="${t}"></div>
       </div>
-      <button type="button" onclick="VD.addPartner()" class="btn b-roy bsm wf">+ பார்ட்னர் சேர்</button>
+      <button type="button" onclick="VD.addPartner()" class="btn b-roy bsm wf">➕ பார்ட்னர் சேர்</button>
     </div>
     ${S.data.partners.map(p=>{
-      const net = partnerNet(p);
-      const isAct = p.status!=='exited';
-      const sharePct = (isAct && totActiveCap>0 && net>0) ? Math.round((net/totActiveCap)*100) : 0;
+      const net = Math.max(0, partnerNet(p)), ex = p.status==='exited';
+      const pct = (!ex && tot>0) ? Math.round((net/tot)*1000)/10 : 0;
+      const pctStr = pct % 1 === 0 ? `${pct}%` : `${pct.toFixed(1)}%`;
       return `<div class="card fcol gap8">
         <div class="flx jcb aic gap8">
           <div class="f1">
             <div class="flx aic gap6 fwrap">
               <span class="tmd b8 cr">${esc(p.name)}</span>
-              <span class="bdg ${isAct?'bg-grn':'bg-sl'}">${isAct?'நடப்பு':'விலகியவர்'}</span>
+              <span class="bdg ${ex?'bg-sl':'bg-grn'}">${ex?'விலகியவர்':'நடப்பு'}</span>
             </div>
-            <div class="txs cm mt4">${p.phone?`📱 ${esc(p.phone)} • `:''}நிகர முதலீடு: <strong class="cr">${inr(net)}</strong></div>
+            <div class="txs cm mt4">${p.phone?`📱 ${esc(p.phone)} • `:''}நிகர முதலீடு: <b class="cr">${inr(net)}</b></div>
           </div>
-          ${isAct ? `<span class="pt-pct-badge s0">${sharePct}%</span>` : ''}
+          ${!ex?`<div class="pt-pct-badge s0">${pctStr}</div>`:''}
         </div>
         <div class="flx gap6 fwrap">
-          ${isAct?`
-            <button type="button" onclick="VD.openPA('${p.id}','add')" class="btn b-grn bxs">➕ கூடுதல் முதலீடு</button>
-            <button type="button" onclick="VD.openPA('${p.id}','partial')" class="btn b-sa bxs">➖ பகுதி விலகல்</button>
-            <button type="button" onclick="VD.openPA('${p.id}','full')" class="btn b-sr bxs">🚪 முழு விலகல்</button>
-          `:`
-            <button type="button" onclick="VD.openPA('${p.id}','rejoin')" class="btn b-roy bxs">🔄 மீண்டும் இணை</button>
-          `}
+          ${!ex?`<button type="button" onclick="VD.openPA('${p.id}','add')" class="btn b-grn bxs">➕ கூடுதல் முதலீடு</button><button type="button" onclick="VD.openPA('${p.id}','partial')" class="btn b-sa bxs">➖ பகுதி விலகல்</button><button type="button" onclick="VD.openPA('${p.id}','full')" class="btn b-sr bxs">🚪 முழு விலகல்</button>`:`<button type="button" onclick="VD.openPA('${p.id}','rejoin')" class="btn b-tel bxs">🔄 மீண்டும் இணை</button>`}
         </div>
+        ${(p.txns||[]).length?`<div class="sub-box fcol gap4">${p.txns.slice(-3).reverse().map(tx=>`<div class="flx jcb txs"><span>${tx.type==='add'?'➕':'➖'} ${formatDMY(tx.date)} ${esc(tx.note||'')}</span><b class="${tx.type==='add'?'cg':'crd'}">${inr(tx.amount)}</b></div>`).join('')}</div>`:''}
       </div>`;
     }).join('')}`;
 }
 
 function renderReport(){
   const days = activeDays();
-  const inRange = dt => (!S.rFrom || dt>=S.rFrom) && (!S.rTo || dt<=S.rTo);
-  const loans = S.data.loans.filter(l=>{
+  const lOpts = [
+    ['all_weekly','அனைத்து வாராந்திரம்'],
+    ...days.map(d=>[d, tr(d)+' லைன்']),
+    ['monthly','மாதவட்டி'],
+    ['all','அனைத்தும்']
+  ];
+  const flt = S.data.loans.filter(l=>{
     if(S.rLine==='all_weekly' && l.kind!=='weekly') return false;
-    else if(S.rLine==='monthly' && l.kind!=='monthly') return false;
-    else if(DAYS.includes(S.rLine) && (l.kind!=='weekly' || l.lineDay!==S.rLine)) return false;
-    return inRange(l.issueDate||'2020-01-01');
+    if(S.rLine==='monthly' && l.kind!=='monthly') return false;
+    if(DAYS.includes(S.rLine) && (l.kind!=='weekly' || l.lineDay!==S.rLine)) return false;
+    if(S.rFrom && l.issueDate < S.rFrom) return false;
+    if(S.rTo && l.issueDate > S.rTo) return false;
+    return true;
   });
-  const totP = loans.reduce((s,l)=>s+calc(l).P,0);
-  const totCol = loans.reduce((s,l)=>s+calc(l).paid,0);
-  const totPend = loans.filter(l=>l.status==='active').reduce((s,l)=>s+calc(l).bal,0);
-  const totInt = loans.reduce((s,l)=>s+calc(l).intAmt,0);
-  const totDoc = loans.reduce((s,l)=>s+calc(l).doc,0);
-  const nipHold = loans.filter(l=>l.status==='nip'&&!l.nipDeducted).reduce((s,l)=>s+calc(l).bal,0);
-  const nipDed = loans.filter(l=>l.status==='nip'&&l.nipDeducted).reduce((s,l)=>s+calc(l).bal,0);
-  const profit = totInt + totDoc - nipDed;
-
+  let prin=0, col=0, pend=0, intr=0, doc=0, nipH=0, nipD=0;
+  flt.forEach(l=>{
+    const m=calc(l); prin+=m.P; col+=m.paid; intr+=m.intAmt; doc+=m.doc;
+    if(l.status==='active') pend+=m.bal;
+    else if(l.status==='nip'){ if(l.nipDeducted) nipD+=m.bal; else nipH+=m.bal; }
+  });
+  const prof = intr + doc, netProf = prof - nipD;
   $('accBody').innerHTML=`
     <div class="card fcol gap8">
-      <div class="b8 cr tmd">📊 ரிப்போர்ட் (Report)</div>
-      <div class="g2">
-        <div>
-          <label class="lbl">லைன் தேர்வு</label>
-          <select id="repLineSel" onchange="VD.setRLine(this.value)">
-            <option value="all_weekly" ${S.rLine==='all_weekly'?'selected':''}>அனைத்து வாராந்திரம்</option>
-            <option value="all" ${S.rLine==='all'?'selected':''}>அனைத்தும்</option>
-            <option value="monthly" ${S.rLine==='monthly'?'selected':''}>மாதவட்டி</option>
-            ${days.map(d=>`<option value="${d}" ${S.rLine===d?'selected':''}>${tr(d)}</option>`).join('')}
-          </select>
-        </div>
-        <div>
-          <label class="lbl">கால அளவு</label>
-          <select id="repPerSel" onchange="VD.setRPer(this.value)">
-            <option value="all" ${S.rPer==='all'?'selected':''}>அனைத்து காலம்</option>
-            <option value="today" ${S.rPer==='today'?'selected':''}>இன்று</option>
-            <option value="week" ${S.rPer==='week'?'selected':''}>கடந்த 7 நாட்கள்</option>
-            <option value="month" ${S.rPer==='month'?'selected':''}>இந்த மாதம்</option>
-          </select>
-        </div>
+      <div class="flx jcb aic">
+        <div class="b8 cr tsm">📊 ரிப்போர்ட் (Report)</div>
+        <button type="button" onclick="VD.togRepNip()" class="btn b-sa bxs">👁️ ${S.repNipShow?'நிப் மறை':'நிப் காட்டு'}</button>
       </div>
-      <div class="flx gap6 aic">
+      <div class="g2">
+        <div><label class="lbl">லைன் தேர்வு</label><select id="repLine" onchange="VD.setRLine(this.value)">${lOpts.map(([v,lbl])=>`<option value="${v}" ${S.rLine===v?'selected':''}>${lbl}</option>`).join('')}</select></div>
+        <div><label class="lbl">கால அளவு</label><select id="repPer" onchange="VD.setRPer(this.value)"><option value="all" ${S.rPer==='all'?'selected':''}>அனைத்து காலம்</option><option value="today" ${S.rPer==='today'?'selected':''}>இன்று</option><option value="week" ${S.rPer==='week'?'selected':''}>கடந்த 7 நாட்கள்</option><option value="month" ${S.rPer==='month'?'selected':''}>இந்த மாதம்</option></select></div>
+      </div>
+      <div class="flx gap6" style="align-items:flex-end">
         <div class="f1"><label class="lbl">தொடக்க தேதி</label><div class="dmy-date-box"><span class="dmy-icon">📅</span><span class="dmy-val" id="disp_repStart">${formatDMY(S.rFrom)}</span><input type="date" id="repStart" class="dmy-native" value="${S.rFrom}"></div></div>
         <div class="f1"><label class="lbl">முடிவு தேதி</label><div class="dmy-date-box"><span class="dmy-icon">📅</span><span class="dmy-val" id="disp_repEnd">${formatDMY(S.rTo)}</span><input type="date" id="repEnd" class="dmy-native" value="${S.rTo}"></div></div>
-        <button type="button" onclick="VD.applyRep()" class="btn b-roy bsm s0" style="margin-top:16px">காட்டு</button>
+        <button type="button" onclick="VD.applyRep()" class="btn b-roy bsm s0">காட்டு</button>
       </div>
     </div>
     <div class="rep-box">
       <div class="rep-h"><span>விவரம்</span><span>தொகை</span></div>
-      <div class="rep-r"><span>1. மொத்த கடன்கள் (Total Loans Issued)</span><span>${loans.length}</span></div>
-      <div class="rep-r"><span>2. மொத்த கடன் தொகை (Total Principal)</span><span class="cr">${inr(totP,true)}</span></div>
-      <div class="rep-r"><span>3. மொத்த வசூல் (Total Collected)</span><span class="cg">${inr(totCol,true)}</span></div>
-      <div class="rep-r"><span>4. வரவேண்டிய பாக்கி (Pending Balance)</span><span class="crd">${inr(totPend,true)}</span></div>
-      <div class="rep-r"><span>5. கடன் வட்டி (Loan Interest)</span><span class="cr">${inr(totInt,true)}</span></div>
-      <div class="rep-r"><span>6. டாக்குமெண்ட் கட்டணம் (Document Charge)</span><span class="cam">${inr(totDoc,true)}</span></div>
-      <div class="rep-r rep-prof"><span>7. Profit (மொத்த லாபம் = வட்டி + டாக்குமெண்ட்)</span><span>${inr(profit,true)}</span></div>
-    </div>
-    <div class="flx jcb aic">
-      <span class="txs cm b8">⚠️ நிப் (வாராக்கடன்) விவரம்</span>
-      <button type="button" onclick="VD.togRepNip()" class="btn b-sa bxs">👁️ ${S.repNipShow?'நிப் மறை':'நிப் காட்டு'}</button>
-    </div>
-    ${S.repNipShow?`
-      <div class="rep-box">
-        <div class="rep-r rep-nip"><span>⚠️ நிப் வாராக்கடன் (கழிக்கப்படாதது)</span><span>${inr(nipHold,true)}</span></div>
-        <div class="rep-r" style="background:#fef2f2;color:#991b1b"><span>✂️ நிப் லாபத்தில் கழித்தது</span><span>- ${inr(nipDed,true)}</span></div>
-      </div>
-    `:''}`;
+      <div class="rep-r"><span>1. மொத்த கடன்கள் (Total Loans Issued)</span><span>${flt.length}</span></div>
+      <div class="rep-r"><span>2. மொத்த கடன் தொகை (Total Principal)</span><span class="cr">${inr(prin,true)}</span></div>
+      <div class="rep-r"><span>3. மொத்த வசூல் (Total Collected)</span><span class="cg">${inr(col,true)}</span></div>
+      <div class="rep-r"><span>4. வரவேண்டிய பாக்கி (Pending Balance)</span><span class="crd">${inr(pend,true)}</span></div>
+      <div class="rep-r"><span>5. கடன் வட்டி (Loan Interest)</span><span class="cr">${inr(intr,true)}</span></div>
+      <div class="rep-r"><span>6. டாக்குமெண்ட் கட்டணம் (Document Charge)</span><span class="cam">${inr(doc,true)}</span></div>
+      <div class="rep-r rep-prof"><span>7. Profit (மொத்த லாபம் = வட்டி + டாக்குமெண்ட்)</span><span>${inr(prof,true)}</span></div>
+      ${S.repNipShow?`
+        <div class="rep-r rep-nip"><span>⚠️ நிப் வாராக்கடன் (கழிக்கப்படாதது)</span><span>${inr(nipH,true)}</span></div>
+        ${nipD>0?`<div class="rep-r" style="background:#fef2f2;color:#991b1b"><span>✂️ நிப் கழிப்பு</span><span>- ${inr(nipD,true)}</span></div><div class="rep-r rep-prof"><span>நிகர லாபம்</span><span>${inr(netProf,true)}</span></div>`:''}
+      `:''}
+    </div>`;
 }
 
 /* ==================== TAB 5: CUSTOMERS ==================== */
@@ -1254,7 +1434,8 @@ async function fbAuthLogin(){
 /* ==================== PUBLIC API (window.VD) ==================== */
 window.VD = {
   toggleLang(){ S.lang=S.lang==='ta'?'en':'ta'; applyI18n(); this.refresh(); },
-  doLogin(){
+  doLogin(ev){
+    if(ev && typeof ev.preventDefault === 'function') ev.preventDefault();
     try{
       if(!S.data) load();
       const u=($('loginUser').value||'').trim(), p=($('loginPass').value||'');
@@ -1485,14 +1666,8 @@ window.VD = {
       <div class="fcol gap6">${payItems}</div>`;
     $('histModal').classList.remove('hidden');
   },
-  startEditPay(lid,pid){
-    S.histLoanId=lid; S.editPayId=pid;
-    this.openHist(lid);
-  },
-  cancelEditPay(lid){
-    S.editPayId=null;
-    this.openHist(lid);
-  },
+  startEditPay(lid,pid){ S.histLoanId=lid; S.editPayId=pid; this.openHist(lid); },
+  cancelEditPay(lid){ S.editPayId=null; this.openHist(lid); },
   saveEditPay(lid,pid){
     const l=S.data.loans.find(x=>x.id===lid); if(!l) return;
     const p=(l.payments||[]).find(x=>x.id===pid); if(!p) return;
@@ -1501,18 +1676,10 @@ window.VD = {
     const note=($('epNote_'+pid)&&$('epNote_'+pid).value.trim())||'';
     if(amt<=0){ toast('சரியான தொகை உள்ளிடவும்','#dc2626'); return; }
     if(!dt){ toast('சரியான தேதி தேர்வு செய்யவும்','#dc2626'); return; }
-    p.amount=amt;
-    p.date=dt;
-    p.note=note;
+    p.amount=amt; p.date=dt; p.note=note;
     if(l.kind==='monthly' && $('epType_'+pid)) p.type=$('epType_'+pid).value;
-    if(l.kind==='weekly' && l.status!=='nip'){
-      l.status = calc(l).bal<=0 ? 'closed' : 'active';
-    }
-    S.editPayId=null;
-    save(true);
-    this.openHist(lid);
-    this.refresh();
-    toast('✅ வசூல் பதிவு திருத்தப்பட்டது');
+    if(l.kind==='weekly' && l.status!=='nip') l.status = calc(l).bal<=0 ? 'closed' : 'active';
+    S.editPayId=null; save(true); this.openHist(lid); this.refresh(); toast('✅ வசூல் பதிவு திருத்தப்பட்டது');
   },
   addPay(id){
     const l=S.data.loans.find(x=>x.id===id); if(!l) return;
@@ -1520,8 +1687,7 @@ window.VD = {
     if(amt<=0) return;
     l.payments=l.payments||[]; l.payments.push({id:uid('p'),date:dt,amount:amt,note});
     if(l.kind==='weekly' && l.status==='active' && calc(l).bal<=0) l.status='closed';
-    S.editPayId=null;
-    save(true); this.openHist(id); this.refresh(); toast('✅ வசூல் சேமிக்கப்பட்டது');
+    S.editPayId=null; save(true); this.openHist(id); this.refresh(); toast('✅ வசூல் சேமிக்கப்பட்டது');
   },
   delPay(lid,pid){
     const l=S.data.loans.find(x=>x.id===lid); if(!l) return;
@@ -1625,6 +1791,114 @@ window.VD = {
     save(true); renderHand(); toast(`✅ ${inr(pay)} திருப்பிப் பதிவானது — கையிருப்பு அப்டேட் ஆனது`);
   },
   delHand(id){ S.data.handLoans=S.data.handLoans.filter(x=>x.id!==id); save(true); renderHand(); },
+
+  /* Deposits */
+  addDeposit(){
+    const name=($('depName').value||'').trim();
+    const amt=Number($('depAmt').value)||0;
+    const rate=Number($('depRate').value)||0;
+    const dt=$('depDate').value||td();
+    if(!name || amt<=0){ toast('பெயர் மற்றும் டெபாசிட் தொகை கட்டாயம்','#dc2626'); return; }
+    S.data.deposits = S.data.deposits || [];
+    S.data.deposits.unshift({
+      id:uid('dep'), name, phone:($('depPh').value||'').trim(), rate, date:dt,
+      note:($('depNote').value||'').trim(),
+      txns:[{id:uid('dtx'), type:'add', amount:amt, date:dt, note:'தொடக்க டெபாசிட்'}]
+    });
+    save(true); renderDeposits(); toast('✅ டெபாசிட் சேமிக்கப்பட்டது — கையிருப்பில் கூடியது');
+  },
+  askDelDeposit(id){
+    const d=(S.data.deposits||[]).find(x=>x.id===id); if(!d) return;
+    this.confirm('🗑️ டெபாசிட்டர் அழிக்கவா?',`"${d.name}" மற்றும் அவரின் அனைத்து டெபாசிட் பதிவுகளையும் நிரந்தரமாக அழிக்கவா?`,()=>{
+      S.data.deposits=(S.data.deposits||[]).filter(x=>x.id!==id);
+      save(true); renderDeposits(); toast('🗑️ டெபாசிட்டர் அழிக்கப்பட்டது','#dc2626');
+    });
+  },
+  openDepAct(id,type){
+    const d=(S.data.deposits||[]).find(x=>x.id===id); if(!d) return;
+    const st=depositStats(d);
+    $('daId').value=id; $('daType').value=type;
+    setDateVal('daDate', td(), 'DD/MM/YYYY');
+    $('daNote').value='';
+    const titles={interest:'💸 மாத வட்டி செலுத்து',add:'➕ கூடுதல் டெபாசிட்',return:'↩️ அசல் திருப்பித் தருதல்'};
+    $('daTitle').textContent=`${d.name} — ${titles[type]||''}`;
+    $('daInfo').textContent=`நடப்பு அசல்: ${inr(st.principal)} • மாத வட்டி (${st.rate}%): ${inr(st.monthlyInt)}`;
+    $('daAmt').value = type==='interest' ? st.monthlyInt : (type==='return' ? st.principal : '');
+    $('depActModal').classList.remove('hidden');
+  },
+  submitDepAct(){
+    const d=(S.data.deposits||[]).find(x=>x.id===$('daId').value); if(!d) return;
+    const type=$('daType').value, dt=$('daDate').value||td(), note=($('daNote').value||'').trim();
+    let amt=Number($('daAmt').value)||0;
+    if(amt<=0){ toast('சரியான தொகை உள்ளிடவும்','#dc2626'); return; }
+    const st=depositStats(d);
+    if(type==='return' && amt>st.principal) amt=st.principal;
+    d.txns=d.txns||[];
+    d.txns.push({id:uid('dtx'), type, amount:amt, date:dt, note:note||(type==='interest'?'மாத வட்டி':type==='add'?'கூடுதல் டெபாசிட்':'அசல் திருப்புதல்')});
+    save(true); this.closeM('depActModal'); renderDeposits();
+    toast(type==='interest'?'💸 டெபாசிட் வட்டி பதிவானது':type==='add'?'➕ கூடுதல் டெபாசிட் பதிவானது':'↩️ அசல் திருப்புதல் பதிவானது');
+  },
+  openDepHist(id){
+    const d=(S.data.deposits||[]).find(x=>x.id===id); if(!d) return;
+    if(S.depHistId!==id){ S.depHistId=id; S.editDepTxId=null; }
+    const st=depositStats(d), t=td();
+    const typeLbl={add:'➕ டெபாசிட் (+)',return:'↩️ அசல் திருப்பு (-)',interest:'💸 வட்டி செலுத்தியது (-)'};
+    $('dhTitle').textContent=`${d.name} — வரலாறு`;
+    const items=(d.txns||[]).length ? d.txns.slice().reverse().map(tx=>{
+      if(S.editDepTxId===tx.id){
+        return `<div class="pay-edit-row">
+          <div class="txs b8 cr">✏️ பதிவு திருத்து (${typeLbl[tx.type]||tx.type})</div>
+          <div class="g2">
+            <div class="dmy-date-box">
+              <span class="dmy-icon">📅</span>
+              <span class="dmy-val" id="disp_edtxDate_${tx.id}">${formatDMY(tx.date||t)}</span>
+              <input type="date" id="edtxDate_${tx.id}" class="dmy-native" value="${esc(tx.date||t)}">
+            </div>
+            <input type="number" id="edtxAmt_${tx.id}" value="${Number(tx.amount)||0}" inputmode="numeric" placeholder="தொகை ₹">
+          </div>
+          <input type="text" id="edtxNote_${tx.id}" value="${esc(tx.note||'')}" placeholder="குறிப்பு">
+          <div class="g2">
+            <button type="button" onclick="VD.saveEditDepTx('${d.id}','${tx.id}')" class="btn b-grn bxs">💾 சேமி</button>
+            <button type="button" onclick="VD.cancelEditDepTx('${d.id}')" class="btn b-out bxs">ரத்து</button>
+          </div>
+        </div>`;
+      }
+      return `<div class="sub-box flx jcb aic gap8">
+        <div class="f1">
+          <div class="tsm b8 ${tx.type==='add'?'cg':'crd'}">${inr(tx.amount)} <span class="bdg ${tx.type==='add'?'bg-grn':tx.type==='interest'?'bg-gld':'bg-rd'}">${typeLbl[tx.type]||tx.type}</span></div>
+          <div class="txs cm">${formatDMY(tx.date)} ${tx.note?`• ${esc(tx.note)}`:''}</div>
+        </div>
+        <div class="flx aic gap6 s0">
+          <button type="button" onclick="VD.startEditDepTx('${d.id}','${tx.id}')" class="btn b-si bxs" title="திருத்து">✏️</button>
+          <button type="button" onclick="VD.delDepTx('${d.id}','${tx.id}')" class="btn b-sr bxs" title="அழி">🗑️</button>
+        </div>
+      </div>`;
+    }).join('') : `<div class="tc cm txs">${tr('noRec')}</div>`;
+    $('dhBody').innerHTML=`
+      <div class="g3"><div class="stat"><div class="txs cm">நடப்பு அசல்</div><div class="tsm b8 cr">${inr(st.principal)}</div></div><div class="stat"><div class="txs cm">மாத வட்டி</div><div class="tsm b8 cam">${inr(st.monthlyInt)}</div></div><div class="stat"><div class="txs cm">செலுத்திய வட்டி</div><div class="tsm b8 crd">${inr(st.intPaid)}</div></div></div>
+      <div class="fcol gap6">${items}</div>`;
+    $('depHistModal').classList.remove('hidden');
+  },
+  startEditDepTx(did,txid){ S.depHistId=did; S.editDepTxId=txid; this.openDepHist(did); },
+  cancelEditDepTx(did){ S.editDepTxId=null; this.openDepHist(did); },
+  saveEditDepTx(did,txid){
+    const d=(S.data.deposits||[]).find(x=>x.id===did); if(!d) return;
+    const tx=(d.txns||[]).find(x=>x.id===txid); if(!tx) return;
+    const amt=Number($('edtxAmt_'+txid)&&$('edtxAmt_'+txid).value)||0;
+    const dt=($('edtxDate_'+txid)&&$('edtxDate_'+txid).value)||'';
+    const note=($('edtxNote_'+txid)&&$('edtxNote_'+txid).value.trim())||'';
+    if(amt<=0){ toast('சரியான தொகை உள்ளிடவும்','#dc2626'); return; }
+    if(!dt){ toast('சரியான தேதி தேர்வு செய்யவும்','#dc2626'); return; }
+    tx.amount=amt; tx.date=dt; tx.note=note;
+    S.editDepTxId=null; save(true); this.openDepHist(did); renderDeposits(); toast('✅ பதிவு திருத்தப்பட்டது');
+  },
+  delDepTx(did,txid){
+    const d=(S.data.deposits||[]).find(x=>x.id===did); if(!d) return;
+    d.txns=(d.txns||[]).filter(x=>x.id!==txid);
+    if(S.editDepTxId===txid) S.editDepTxId=null;
+    save(true); this.openDepHist(did); renderDeposits(); toast('🗑️ பதிவு அழிக்கப்பட்டது','#dc2626');
+  },
+
   addPartner(){
     const name=$('ptName').value.trim(), amt=Number($('ptAmt').value)||0;
     if(!name || amt<=0){ toast('பெயர் & முதலீடு கட்டாயம்','#dc2626'); return; }
@@ -1773,7 +2047,7 @@ window.VD = {
     save(true); toast('🔐 லாகின் விவரம் புதுப்பிக்கப்பட்டது');
   },
   askResetDemo(){ this.confirm('🧪 டெமோ மீட்டமை','அனைத்து டேட்டாவும் டெமோ டேட்டாவாக மாறும். தொடரவா?',()=>{ S.data=demoData(); save(false); this.refresh(); toast('🧪 டெமோ மீட்டமைக்கப்பட்டது'); }); },
-  askClearAll(){ this.confirm('🗑️ அனைத்தும் அழி','அனைத்து கடன்கள், செலவுகள், பார்ட்னர்கள் அழியும். தொடரவா?',()=>{ S.data.loans=[]; S.data.expenses=[]; S.data.handLoans=[]; S.data.partners=[]; save(false); this.refresh(); toast('🗑️ அனைத்தும் அழிக்கப்பட்டது','#dc2626'); }); },
+  askClearAll(){ this.confirm('🗑️ அனைத்தும் அழி','அனைத்து கடன்கள், செலவுகள், டெபாசிட்கள், பார்ட்னர்கள் அழியும். தொடரவா?',()=>{ S.data.loans=[]; S.data.expenses=[]; S.data.handLoans=[]; S.data.deposits=[]; S.data.partners=[]; save(false); this.refresh(); toast('🗑️ அனைத்தும் அழிக்கப்பட்டது','#dc2626'); }); },
 
   /* Modals */
   closeM(id){ $(id).classList.add('hidden'); },
@@ -1783,7 +2057,7 @@ window.VD = {
 };
 
 /* ==================== STATIC EVENT BINDINGS ==================== */
-document.addEventListener('DOMContentLoaded',()=>{
+function init(){
   load();
   applyI18n();
   const bindSearch = (inId,clrId,key,fn) => {
@@ -1797,7 +2071,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   bindSearch('customerSearchInput','customerSearchClear','cQ',renderCustList);
   if($('expFCat')) $('expFCat').addEventListener('change', renderExpenses);
 
-  // rAF-throttled smooth scroll listeners for Android Holo Dark Wheel Picker
   let monRaf = 0, yrRaf = 0;
   const mw = $('expWheelMon'), yw = $('expWheelYr');
   if(mw){
@@ -1831,7 +2104,10 @@ document.addEventListener('DOMContentLoaded',()=>{
     else if(id === 'custDateInput'){ S.cDate = el.value; syncDmyDisplay(id, tr('allDatesBtn')); renderCustList(); }
     else { syncDmyDisplay(id, 'DD/MM/YYYY'); }
   });
-});
+}
+
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
 })();
 </script>
 </body>
