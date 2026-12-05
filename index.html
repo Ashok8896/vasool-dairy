@@ -489,8 +489,16 @@ input:focus,select:focus{border-color:var(--r700);box-shadow:0 0 0 3px rgba(109,
   <div class="m-box">
     <div class="m-hd royal-bg"><div id="paTitle" class="tmd b8 cgd">பார்ட்னர்</div><button type="button" onclick="VD.closeM('paModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#fff">✕</button></div>
     <div class="m-bd">
-      <input type="hidden" id="paId"><input type="hidden" id="paType">
-      <div id="paInfo" class="sub-box"></div>
+      <input type="hidden" id="paId"><input type="hidden" id="paType"><input type="hidden" id="paWType" value="profit_withdraw">
+      <div id="paInfo" class="sub-box txs b8 cr"></div>
+      <div id="paWTypeWrap" class="hidden fcol gap4">
+        <label class="lbl">எடுக்கும் வகை *</label>
+        <div class="seg g2">
+          <button type="button" id="paWTProf" onclick="VD.setPaWType('profit_withdraw')" class="seg-b active">📈 லாபம் எடுத்தல்</button>
+          <button type="button" id="paWTCap" onclick="VD.setPaWType('capital_withdraw')" class="seg-b">💰 முதல் எடுத்தல்</button>
+        </div>
+        <div id="paWHint" class="txs cm">லாபம் எடுத்தல்: முதலீடு &amp; % பங்கு மாறாது; கையிருப்பும் எஞ்சிய லாபமும் கழியும்.</div>
+      </div>
       <div>
         <label class="lbl">தேதி *</label>
         <div class="dmy-date-box">
@@ -499,10 +507,18 @@ input:focus,select:focus{border-color:var(--r700);box-shadow:0 0 0 3px rgba(109,
           <input type="date" id="ptxDate" class="dmy-native">
         </div>
       </div>
-      <div id="paAmtW"><label class="lbl">தொகை (₹) *</label><input type="number" id="paAmt" inputmode="numeric"></div>
-      <div><label class="lbl">குறிப்பு</label><input type="text" id="paNote"></div>
+      <div id="paAmtW"><label class="lbl">தொகை (₹) *</label><input type="number" id="paAmt" inputmode="numeric" placeholder="0"></div>
+      <div><label class="lbl">குறிப்பு</label><input type="text" id="paNote" placeholder="குறிப்பு"></div>
       <button type="button" onclick="VD.submitPA()" class="btn b-roy wf">💾 சேமி</button>
     </div>
+  </div>
+</div>
+
+<!-- Partner History Modal -->
+<div id="ptHistModal" class="m-bg hidden">
+  <div class="m-box">
+    <div class="m-hd royal-bg"><div id="pthTitle" class="tmd b8 cgd trunc">பார்ட்னர் வரலாறு</div><button type="button" onclick="VD.closeM('ptHistModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#fff">✕</button></div>
+    <div id="pthBody" class="m-bd"></div>
   </div>
 </div>
 
@@ -710,14 +726,19 @@ function demoData(){
       {id:'h2',type:'taken',name:'மகேஷ்',phone:'9842212002',amount:10000,repaid:0,date:shift(t,-10),note:'தற்காலிகம்'}
     ],
     deposits:[
-      {id:'dep1',name:'மணிமாறன்',phone:'9842214001',rate:2,date:shift(t,-35),note:'மாதவட்டி டெபாசிட்',txns:[
-        {id:'dt1',type:'add',amount:25000,date:shift(t,-35),note:'தொடக்க டெபாசிட்'},
-        {id:'dt2',type:'interest',amount:500,date:shift(t,-5),note:'மாத வட்டி'}
+      {id:'dep1',name:'கணேசன்',phone:'9842214001',rate:1.5,date:shift(t,-35),note:'மாதவட்டி டெபாசிட்',txns:[
+        {id:'dt1',type:'add',amount:20000,date:shift(t,-35),note:'தொடக்க டெபாசிட்'},
+        {id:'dt2',type:'interest',amount:300,date:shift(t,-5),note:'மாத வட்டி'}
       ]}
     ],
     partners:[
-      {id:'pt1',name:'அசோக்',phone:'9876543210',status:'active',txns:[{id:'t1',type:'add',amount:36000,date:shift(t,-60),note:'தொடக்க முதலீடு'}]},
-      {id:'pt2',name:'குமார்',phone:'9842213001',status:'active',txns:[{id:'t2',type:'add',amount:24000,date:shift(t,-45),note:'கூட்டு முதலீடு'}]}
+      {id:'pt1',name:'அசோக்',phone:'9876543210',status:'active',txns:[
+        {id:'t1',type:'add',amount:24000,date:shift(t,-60),note:'தொடக்க முதலீடு'},
+        {id:'t1p',type:'profit_withdraw',amount:2000,date:shift(t,-3),note:'லாபம் எடுத்தது'}
+      ]},
+      {id:'pt2',name:'பிரகாஷ்',phone:'9842213001',status:'active',txns:[
+        {id:'t2',type:'add',amount:16000,date:shift(t,-45),note:'கூட்டு முதலீடு'}
+      ]}
     ]
   };
 }
@@ -731,7 +752,7 @@ const S = {
   expFilterMonth:'', mpMon:new Date().getMonth(), mpYr:new Date().getFullYear(),
   rLine:'all_weekly', rPer:'all', rFrom:'2020-01-01', rTo:td(),
   capShow:false, balNipShow:false, repNipShow:false, cfFn:null,
-  histLoanId:null, editPayId:null, depHistId:null, editDepTxId:null, data:null
+  histLoanId:null, editPayId:null, depHistId:null, editDepTxId:null, ptHistId:null, editPtTxId:null, data:null
 };
 
 function load(){
@@ -1020,7 +1041,18 @@ function renderExpenses(){
 }
 
 /* ==================== TAB 4: ACCOUNTS (5 SUB-TABS) ==================== */
-const partnerNet = pt => (pt.txns||[]).reduce((s,t)=>s+(t.type==='add'?Number(t.amount):-Number(t.amount)),0);
+function partnerStats(pt){
+  let grossCap=0, capOut=0, profitOut=0;
+  (pt.txns||[]).forEach(tx=>{
+    const a=Number(tx.amount)||0;
+    if(tx.type==='add' || tx.type==='initial' || tx.type==='add_capital') grossCap+=a;
+    else if(tx.type==='profit_withdraw') profitOut+=a;
+    else if(tx.type==='capital_withdraw' || tx.type==='out' || tx.type==='exit') capOut+=a;
+  });
+  const netCap = Math.max(0, grossCap - capOut);
+  return {grossCap, capOut, profitOut, netCap};
+}
+const partnerNet = pt => partnerStats(pt).netCap;
 
 function depositStats(d){
   let added=0, returned=0, intPaid=0;
@@ -1143,7 +1175,18 @@ function renderDeposits(){
 }
 
 function renderBalance(){
-  const pCap = S.data.partners.filter(p=>p.status!=='exited').reduce((s,p)=>s+partnerNet(p),0);
+  let grossPartnerCap=0, totalCapOut=0, totalProfitOut=0;
+  const capDrawRows=[], profitDrawRows=[];
+  (S.data.partners||[]).forEach(p=>{
+    const st = partnerStats(p);
+    grossPartnerCap += st.grossCap;
+    totalCapOut += st.capOut;
+    totalProfitOut += st.profitOut;
+    if(st.profitOut > 0) profitDrawRows.push({name:p.name, amount:st.profitOut});
+    if(st.capOut > 0) capDrawRows.push({name:p.name, amount:st.capOut});
+  });
+  const pCap = Math.max(0, grossPartnerCap - totalCapOut);
+
   const deps = S.data.deposits || [];
   let depPrincipalBal=0, totDepIntPaid=0;
   deps.forEach(d=>{
@@ -1193,17 +1236,23 @@ function renderBalance(){
   const handGivenPending = S.data.handLoans.filter(h=>h.type==='given').reduce((s,h)=>s+Math.max(0,(Number(h.amount)||0)-(Number(h.repaid)||0)),0);
   const handTakenPending = S.data.handLoans.filter(h=>h.type==='taken').reduce((s,h)=>s+Math.max(0,(Number(h.amount)||0)-(Number(h.repaid)||0)),0);
 
-  const cashInHand = pCap + depPrincipalBal + totDoc + totCol + handTakenPending - totP - exp - totDepIntPaid - handGivenPending;
+  const cashInHand = grossPartnerCap - totalCapOut - totalProfitOut + depPrincipalBal + totDoc + totCol + handTakenPending - totP - exp - totDepIntPaid - handGivenPending;
   const grossProfit = totLoanInt + totDoc;
   const netProfit = grossProfit - exp - totDepIntPaid - nipDeductedAmt;
+  const retainedNetProfit = netProfit - totalProfitOut;
 
   const totalAssets = cashInHand + activePending + nipHoldPending + handGivenPending;
-  const totalLiabEq = pCap + depPrincipalBal + handTakenPending + netProfit;
+  const totalLiabEq = pCap + depPrincipalBal + handTakenPending + retainedNetProfit;
   const tallyDiff = Math.round(totalAssets - totalLiabEq);
+
+  const cashPartnerDrawHtml = (profitDrawRows.length || capDrawRows.length)
+    ? profitDrawRows.map(r=>`<div class="rep-r" style="background:#fff7ed;color:#9a3412"><span>• பார்ட்னர்ஸ் பணம் எடுத்தல் — ${esc(r.name)} (லாபம்) (-)</span><span class="crd">- ${inr(r.amount)}</span></div>`).join('')
+      + capDrawRows.map(r=>`<div class="rep-r" style="background:#fef2f2;color:#991b1b"><span>• பார்ட்னர்ஸ் பணம் எடுத்தல் — ${esc(r.name)} (முதல்) (-)</span><span class="crd">- ${inr(r.amount)}</span></div>`).join('')
+    : `<div class="rep-r"><span>• பார்ட்னர்ஸ் பணம் எடுத்தல் (-)</span><span class="crd">- ₹0</span></div>`;
 
   $('accBody').innerHTML=`
     <div class="hero-dark" style="cursor:pointer" onclick="VD.togCap()">
-      <div class="flx jcb aic"><span class="txs cgd b8">பார்ட்னர்ஸ் நிகர முதலீடு (Total Capital)</span><span class="txs cw">👁️ ${S.capShow?'மறை':'காட்டு'}</span></div>
+      <div class="flx jcb aic"><span class="txs cgd b8">பார்ட்னர்ஸ் நிகர முதலீடு (Active Capital)</span><span class="txs cw">👁️ ${S.capShow?'மறை':'காட்டு'}</span></div>
       <div class="t2xl b9 cw mt4">${S.capShow?inr(pCap):'₹ •••••••'}</div>
     </div>
     <div class="flx jcb aic">
@@ -1213,7 +1262,8 @@ function renderBalance(){
 
     <div class="rep-box">
       <div class="rep-h"><span>💰 1. கையிருப்பு கணக்கு (Cash in Hand)</span><span>தொகை</span></div>
-      <div class="rep-r"><span>1. பார்ட்னர்ஸ் நிகர முதலீடு (+)</span><span class="cr">${S.capShow?inr(pCap):'₹ •••••'}</span></div>
+      <div class="rep-r"><span>1. பார்ட்னர்ஸ் மொத்த முதலீடு (+)</span><span class="cr">${S.capShow?inr(grossPartnerCap):'₹ •••••'}</span></div>
+      ${cashPartnerDrawHtml}
       <div class="rep-r"><span>2. டெபாசிட் மீதி அசல் (+)</span><span class="cg">+ ${inr(depPrincipalBal)}</span></div>
       <div class="rep-r"><span>3. டாக்குமெண்ட் கட்டணம் வசூல் (+)</span><span class="cg">+ ${inr(totDoc)}</span></div>
       <div class="rep-r"><span>4. மொத்த கடன் வசூல் (+)</span><span class="cg">+ ${inr(totCol)}</span></div>
@@ -1229,11 +1279,13 @@ function renderBalance(){
       <div class="rep-h"><span>📈 2. லாப - நஷ்ட கணக்கு (Profit &amp; Loss)</span><span>தொகை</span></div>
       <div class="rep-r"><span>1. கடன் வட்டி (+)</span><span class="cr">+ ${inr(totLoanInt)}</span></div>
       <div class="rep-r"><span>2. டாக்குமெண்ட் கட்டணம் (+)</span><span class="cam">+ ${inr(totDoc)}</span></div>
-      <div class="rep-r" style="background:#f5f3ff;color:#4c1d95"><span>மொத்த வருமானம் (Gross Profit)</span><span>${inr(grossProfit)}</span></div>
+      <div class="rep-r" style="background:#f5f3ff;color:#4c1d95"><span>மொத்த லாபம் (Gross Profit)</span><span>${inr(grossProfit)}</span></div>
       <div class="rep-r"><span>3. மொத்த செலவுகள் (-)</span><span class="crd">- ${inr(exp)}</span></div>
       <div class="rep-r"><span>4. டெபாசிட் வட்டி செலுத்தியது (-)</span><span class="crd">- ${inr(totDepIntPaid)}</span></div>
       ${nipDeductedAmt>0?`<div class="rep-r" style="background:#fef2f2;color:#991b1b"><span>5. நிப் லாபத்தில் கழித்தது (-)</span><span>- ${inr(nipDeductedAmt)}</span></div>`:''}
-      <div class="rep-r rep-prof"><span>📊 நிகர லாபம் (Net Profit)</span><span>${inr(netProfit)}</span></div>
+      <div class="rep-r" style="background:#ecfdf5;color:#065f46"><span>நிகர லாபம் (Net Profit)</span><span>${inr(netProfit)}</span></div>
+      ${profitDrawRows.map(r=>`<div class="rep-r" style="background:#fff7ed;color:#9a3412"><span>• பார்ட்னர்ஸ் பணம் எடுத்தல் — ${esc(r.name)} (லாபம்) (-)</span><span class="crd">- ${inr(r.amount)}</span></div>`).join('')}
+      <div class="rep-r rep-prof"><span>📊 ${profitDrawRows.length?'எஞ்சிய நிகர லாபம் (Retained Net Profit)':'நிகர லாபம் (Net Profit)'}</span><span>${inr(retainedNetProfit)}</span></div>
     </div>
 
     <div class="rep-box">
@@ -1249,9 +1301,9 @@ function renderBalance(){
       <div class="rep-r"><span>• பார்ட்னர்ஸ் நிகர முதலீடு</span><span>${S.capShow?inr(pCap):'₹ •••••'}</span></div>
       <div class="rep-r"><span>• டெபாசிட் மீதி அசல்</span><span>${inr(depPrincipalBal)}</span></div>
       <div class="rep-r"><span>• கைமாத்து வாங்கிய மீதி</span><span>${inr(handTakenPending)}</span></div>
-      <div class="rep-r"><span>• நிகர லாபம் (Net Profit)</span><span class="cg">${inr(netProfit)}</span></div>
+      <div class="rep-r"><span>• ${profitDrawRows.length?'எஞ்சிய நிகர லாபம்':'நிகர லாபம்'}</span><span class="cg">${inr(retainedNetProfit)}</span></div>
       <div class="rep-r" style="background:#ede9fe;color:#4c1d95;font-weight:900"><span>மொத்த பொறுப்பு &amp; லாபம்</span><span>${inr(totalLiabEq)}</span></div>
-      <div class="rep-r rep-prof" style="justify-content:center"><span>${tallyDiff===0?'✅ டேலி (வித்தியாசம்: ₹0)':`⚠️ வித்தியாசம்: ${inr(tallyDiff)}`}</span></div>
+      <div class="rep-r rep-prof" style="justify-content:center"><span>${tallyDiff===0?'✅ 100% டேலி (வித்தியாசம்: ₹0)':`⚠️ வித்தியாசம்: ${inr(tallyDiff)}`}</span></div>
     </div>
 
     ${S.balNipShow?`
@@ -1265,7 +1317,7 @@ function renderBalance(){
 
 function renderPartners(){
   const activePts = S.data.partners.filter(p=>p.status!=='exited');
-  const tot = activePts.reduce((s,p)=>s+Math.max(0,partnerNet(p)),0);
+  const tot = activePts.reduce((s,p)=>s+partnerStats(p).netCap,0);
   const t = td();
   $('accBody').innerHTML=`
     <div class="hero-dark"><div class="txs cgd b8">🤝 மொத்த நடப்பு முதலீடு (${activePts.length} பார்ட்னர்கள்)</div><div class="t2xl b9 cw mt4">${inr(tot)}</div></div>
@@ -1279,8 +1331,8 @@ function renderPartners(){
       <button type="button" onclick="VD.addPartner()" class="btn b-roy bsm wf">➕ பார்ட்னர் சேர்</button>
     </div>
     ${S.data.partners.map(p=>{
-      const net = Math.max(0, partnerNet(p)), ex = p.status==='exited';
-      const pct = (!ex && tot>0) ? Math.round((net/tot)*1000)/10 : 0;
+      const st = partnerStats(p), ex = p.status==='exited';
+      const pct = (!ex && tot>0) ? Math.round((st.netCap/tot)*1000)/10 : 0;
       const pctStr = pct % 1 === 0 ? `${pct}%` : `${pct.toFixed(1)}%`;
       return `<div class="card fcol gap8">
         <div class="flx jcb aic gap8">
@@ -1289,14 +1341,21 @@ function renderPartners(){
               <span class="tmd b8 cr">${esc(p.name)}</span>
               <span class="bdg ${ex?'bg-sl':'bg-grn'}">${ex?'விலகியவர்':'நடப்பு'}</span>
             </div>
-            <div class="txs cm mt4">${p.phone?`📱 ${esc(p.phone)} • `:''}நிகர முதலீடு: <b class="cr">${inr(net)}</b></div>
+            <div class="txs cm mt4">${p.phone?`📱 ${esc(p.phone)}`:''}</div>
           </div>
-          ${!ex?`<div class="pt-pct-badge s0">${pctStr}</div>`:''}
+          <div class="flx aic gap6 s0">
+            ${p.phone?`<a href="tel:${nPh(p.phone)}" class="call-a">📞</a>`:''}
+            ${!ex?`<div class="pt-pct-badge">${pctStr}</div>`:''}
+          </div>
+        </div>
+        <div class="g3">
+          <div class="stat"><div class="txs cm">நடப்பு முதல்</div><div class="tsm b8 cr">${inr(st.netCap)}</div></div>
+          <div class="stat"><div class="txs cm">லாபம் எடுத்தது</div><div class="tsm b8 cam">${inr(st.profitOut)}</div></div>
+          <div class="stat"><div class="txs cm">முதல் எடுத்தது</div><div class="tsm b8 crd">${inr(st.capOut)}</div></div>
         </div>
         <div class="flx gap6 fwrap">
-          ${!ex?`<button type="button" onclick="VD.openPA('${p.id}','add')" class="btn b-grn bxs">➕ கூடுதல் முதலீடு</button><button type="button" onclick="VD.openPA('${p.id}','partial')" class="btn b-sa bxs">➖ பகுதி விலகல்</button><button type="button" onclick="VD.openPA('${p.id}','full')" class="btn b-sr bxs">🚪 முழு விலகல்</button>`:`<button type="button" onclick="VD.openPA('${p.id}','rejoin')" class="btn b-tel bxs">🔄 மீண்டும் இணை</button>`}
+          ${!ex?`<button type="button" onclick="VD.openPA('${p.id}','add')" class="btn b-grn bxs">➕ கூடுதல் முதலீடு</button><button type="button" onclick="VD.openPA('${p.id}','withdraw')" class="btn b-amb bxs">💸 பணம் எடுத்தல்</button><button type="button" onclick="VD.openPtHist('${p.id}')" class="btn b-sp bxs">📜 வரலாறு</button><button type="button" onclick="VD.openPA('${p.id}','full')" class="btn b-sr bxs">🚪 முழு விலகல்</button>`:`<button type="button" onclick="VD.openPA('${p.id}','rejoin')" class="btn b-tel bxs">🔄 மீண்டும் இணை</button><button type="button" onclick="VD.openPtHist('${p.id}')" class="btn b-sp bxs">📜 வரலாறு</button>`}
         </div>
-        ${(p.txns||[]).length?`<div class="sub-box fcol gap4">${p.txns.slice(-3).reverse().map(tx=>`<div class="flx jcb txs"><span>${tx.type==='add'?'➕':'➖'} ${formatDMY(tx.date)} ${esc(tx.note||'')}</span><b class="${tx.type==='add'?'cg':'crd'}">${inr(tx.amount)}</b></div>`).join('')}</div>`:''}
       </div>`;
     }).join('')}`;
 }
@@ -1908,22 +1967,104 @@ window.VD = {
   openPA(id,type){
     const p=S.data.partners.find(x=>x.id===id); if(!p) return;
     $('paId').value=id; $('paType').value=type; setDateVal('ptxDate', td(), 'DD/MM/YYYY'); $('paNote').value='';
-    const net=partnerNet(p);
-    $('paTitle').textContent=`${p.name} — ${type==='add'?'➕ கூடுதல் முதலீடு':type==='partial'?'➖ பகுதி விலகல்':type==='full'?'🚪 முழு விலகல்':'🔄 மீண்டும் இணை'}`;
-    $('paInfo').textContent=`தற்போதைய முதலீடு: ${inr(net)}`;
-    $('paAmt').value=type==='full'?net:''; $('paAmtW').classList.toggle('hidden',type==='full');
+    const st=partnerStats(p);
+    const titles={add:'➕ கூடுதல் முதலீடு',withdraw:'💸 பணம் எடுத்தல்',full:'🚪 முழு விலகல்',rejoin:'🔄 மீண்டும் இணை'};
+    $('paTitle').textContent=`${p.name} — ${titles[type]||''}`;
+    $('paInfo').textContent=`நடப்பு முதல்: ${inr(st.netCap)} • லாபம் எடுத்தது: ${inr(st.profitOut)} • முதல் எடுத்தது: ${inr(st.capOut)}`;
+    $('paWTypeWrap').classList.toggle('hidden', type!=='withdraw');
+    if(type==='withdraw') this.setPaWType('profit_withdraw');
+    $('paAmt').value=type==='full'?st.netCap:'';
+    $('paAmtW').classList.toggle('hidden',type==='full');
     $('paModal').classList.remove('hidden');
+  },
+  setPaWType(wt){
+    $('paWType').value=wt;
+    $('paWTProf').classList.toggle('active', wt==='profit_withdraw');
+    $('paWTCap').classList.toggle('active', wt==='capital_withdraw');
+    $('paWHint').textContent = wt==='profit_withdraw'
+      ? 'லாபம் எடுத்தல்: முதலீடு & % பங்கு மாறாது; கையிருப்பும் எஞ்சிய லாபமும் கழியும்.'
+      : 'முதல் எடுத்தல்: நடப்பு முதலீட்டில் கழிந்து % பங்கு தானாக மாறும்; கையிருப்பும் கழியும்.';
   },
   submitPA(){
     const p=S.data.partners.find(x=>x.id===$('paId').value); if(!p) return;
     const type=$('paType').value, dt=$('ptxDate').value||td(), note=$('paNote').value.trim();
-    const amt=type==='full'?partnerNet(p):(Number($('paAmt').value)||0);
+    const st=partnerStats(p);
+    let amt=type==='full'?st.netCap:(Number($('paAmt').value)||0);
     if(amt<=0 && type!=='full'){ toast('தொகை உள்ளிடவும்','#dc2626'); return; }
     p.txns=p.txns||[];
-    if(type==='add'||type==='rejoin'){ p.status='active'; p.txns.push({id:uid('tx'),type:'add',amount:amt,date:dt,note}); }
-    else if(type==='partial'){ p.txns.push({id:uid('tx'),type:'out',amount:amt,date:dt,note}); }
-    else if(type==='full'){ p.status='exited'; if(amt>0) p.txns.push({id:uid('tx'),type:'out',amount:amt,date:dt,note:note||'முழு விலகல்'}); }
-    save(true); this.closeM('paModal'); renderPartners(); toast('✅ பார்ட்னர் கணக்கு புதுப்பிக்கப்பட்டது');
+    if(type==='add'||type==='rejoin'){
+      p.status='active';
+      p.txns.push({id:uid('tx'),type:'add',amount:amt,date:dt,note:note||'கூடுதல் முதலீடு'});
+    } else if(type==='withdraw'){
+      const wt=$('paWType').value||'profit_withdraw';
+      if(wt==='capital_withdraw' && amt>st.netCap){ toast(`நடப்பு முதல் ${inr(st.netCap)} மட்டுமே உள்ளது`,'#dc2626'); return; }
+      p.txns.push({id:uid('tx'),type:wt,amount:amt,date:dt,note:note||(wt==='profit_withdraw'?'லாபம் எடுத்தல்':'முதல் எடுத்தல்')});
+    } else if(type==='full'){
+      p.status='exited';
+      if(amt>0) p.txns.push({id:uid('tx'),type:'capital_withdraw',amount:amt,date:dt,note:note||'முழு விலகல்'});
+    }
+    save(true); this.closeM('paModal'); renderPartners(); toast('✅ பார்ட்னர் கணக்கு & பேலன்ஸ் புதுப்பிக்கப்பட்டது');
+  },
+  openPtHist(id){
+    const p=S.data.partners.find(x=>x.id===id); if(!p) return;
+    if(S.ptHistId!==id){ S.ptHistId=id; S.editPtTxId=null; }
+    const st=partnerStats(p), t=td();
+    const typeLbl={add:'➕ முதலீடு (+)',profit_withdraw:'📈 லாபம் எடுத்தல் (-)',capital_withdraw:'💰 முதல் எடுத்தல் (-)',out:'💰 முதல் எடுத்தல் (-)'};
+    $('pthTitle').textContent=`${p.name} — வரலாறு`;
+    const items=(p.txns||[]).length ? p.txns.slice().reverse().map(tx=>{
+      if(S.editPtTxId===tx.id){
+        return `<div class="pay-edit-row">
+          <div class="txs b8 cr">✏️ பதிவு திருத்து (${typeLbl[tx.type]||tx.type})</div>
+          <div class="g2">
+            <div class="dmy-date-box">
+              <span class="dmy-icon">📅</span>
+              <span class="dmy-val" id="disp_eptDate_${tx.id}">${formatDMY(tx.date||t)}</span>
+              <input type="date" id="eptDate_${tx.id}" class="dmy-native" value="${esc(tx.date||t)}">
+            </div>
+            <input type="number" id="eptAmt_${tx.id}" value="${Number(tx.amount)||0}" inputmode="numeric" placeholder="தொகை ₹">
+          </div>
+          <input type="text" id="eptNote_${tx.id}" value="${esc(tx.note||'')}" placeholder="குறிப்பு">
+          <div class="g2">
+            <button type="button" onclick="VD.saveEditPtTx('${p.id}','${tx.id}')" class="btn b-grn bxs">💾 சேமி</button>
+            <button type="button" onclick="VD.cancelEditPtTx('${p.id}')" class="btn b-out bxs">ரத்து</button>
+          </div>
+        </div>`;
+      }
+      const isAdd = tx.type==='add' || tx.type==='initial' || tx.type==='add_capital';
+      return `<div class="sub-box flx jcb aic gap8">
+        <div class="f1">
+          <div class="tsm b8 ${isAdd?'cg':'crd'}">${inr(tx.amount)} <span class="bdg ${isAdd?'bg-grn':tx.type==='profit_withdraw'?'bg-gld':'bg-rd'}">${typeLbl[tx.type]||tx.type}</span></div>
+          <div class="txs cm">${formatDMY(tx.date)} ${tx.note?`• ${esc(tx.note)}`:''}</div>
+        </div>
+        <div class="flx aic gap6 s0">
+          <button type="button" onclick="VD.startEditPtTx('${p.id}','${tx.id}')" class="btn b-si bxs" title="திருத்து">✏️</button>
+          <button type="button" onclick="VD.delPtTx('${p.id}','${tx.id}')" class="btn b-sr bxs" title="அழி">🗑️</button>
+        </div>
+      </div>`;
+    }).join('') : `<div class="tc cm txs">${tr('noRec')}</div>`;
+    $('pthBody').innerHTML=`
+      <div class="g3"><div class="stat"><div class="txs cm">நடப்பு முதல்</div><div class="tsm b8 cr">${inr(st.netCap)}</div></div><div class="stat"><div class="txs cm">லாபம் எடுத்தது</div><div class="tsm b8 cam">${inr(st.profitOut)}</div></div><div class="stat"><div class="txs cm">முதல் எடுத்தது</div><div class="tsm b8 crd">${inr(st.capOut)}</div></div></div>
+      <div class="fcol gap6">${items}</div>`;
+    $('ptHistModal').classList.remove('hidden');
+  },
+  startEditPtTx(pid,txid){ S.ptHistId=pid; S.editPtTxId=txid; this.openPtHist(pid); },
+  cancelEditPtTx(pid){ S.editPtTxId=null; this.openPtHist(pid); },
+  saveEditPtTx(pid,txid){
+    const p=S.data.partners.find(x=>x.id===pid); if(!p) return;
+    const tx=(p.txns||[]).find(x=>x.id===txid); if(!tx) return;
+    const amt=Number($('eptAmt_'+txid)&&$('eptAmt_'+txid).value)||0;
+    const dt=($('eptDate_'+txid)&&$('eptDate_'+txid).value)||'';
+    const note=($('eptNote_'+txid)&&$('eptNote_'+txid).value.trim())||'';
+    if(amt<=0){ toast('சரியான தொகை உள்ளிடவும்','#dc2626'); return; }
+    if(!dt){ toast('சரியான தேதி தேர்வு செய்யவும்','#dc2626'); return; }
+    tx.amount=amt; tx.date=dt; tx.note=note;
+    S.editPtTxId=null; save(true); this.openPtHist(pid); renderPartners(); toast('✅ பதிவு திருத்தப்பட்டது');
+  },
+  delPtTx(pid,txid){
+    const p=S.data.partners.find(x=>x.id===pid); if(!p) return;
+    p.txns=(p.txns||[]).filter(x=>x.id!==txid);
+    if(S.editPtTxId===txid) S.editPtTxId=null;
+    save(true); this.openPtHist(pid); renderPartners(); toast('🗑️ பதிவு அழிக்கப்பட்டது','#dc2626');
   },
   setRLine(v){ S.rLine=v; renderReport(); },
   setRPer(v){
