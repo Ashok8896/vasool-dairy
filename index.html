@@ -456,7 +456,7 @@ input:focus,select:focus{border-color:var(--r700);box-shadow:0 0 0 3px rgba(109,
           <div><label class="lbl">கடன் அசல் (₹) *</label><input type="number" id="lfPrin" oninput="VD.calcPrev()" inputmode="numeric"></div>
         </div>
         <div class="g3">
-          <div><label class="lbl">வட்டி %</label><input type="number" id="lfInt" value="20" step="0.5" oninput="VD.calcPrev()"></div>
+          <div><label class="lbl">வட்டி %</label><input type="number" id="lfInt" value="25" step="0.5" oninput="VD.calcPrev()"></div>
           <div><label class="lbl">டாக்குமெண்ட் %</label><input type="number" id="lfDoc" value="5" step="0.5" oninput="VD.calcPrev()"></div>
           <div><label class="lbl">வாரங்கள்</label><input type="number" id="lfWks" value="10" oninput="VD.calcPrev()"></div>
         </div>
@@ -974,6 +974,7 @@ function renderLoansList(){
           <button type="button" onclick="VD.openEditLoan('${l.id}')" class="btn b-out bxs">✏️ திருத்து</button>
           ${l.status==='active'?`<button type="button" onclick="VD.openReloan('${l.id}')" class="btn b-tel bxs">➕ மறு கடன்</button><button type="button" onclick="VD.openRenew('${l.id}')" class="btn b-amb bxs">🔄 புதுப்பித்தல்</button><button type="button" onclick="VD.askNip('${l.id}')" class="btn b-sa bxs">⚠️ நிப்</button>`:''}
           ${l.status==='nip'?(l.nipDeducted?`<button type="button" onclick="VD.toggleNipDed('${l.id}',false)" class="btn b-out bxs">↩️ கழிப்பை ரத்து செய்</button>`:`<button type="button" onclick="VD.askNipDed('${l.id}')" class="btn b-red bxs">✂️ லாபத்தில் கழி</button>`)+`<button type="button" onclick="VD.restoreNip('${l.id}')" class="btn b-sg bxs">🔄 நடப்பு வாடிக்கையாளராக மாற்று</button>`:''}
+          <button type="button" onclick="VD.askDelLoan('${l.id}')" class="btn b-sr bxs">🗑️ டெலிட்</button>
         </div>
       </div>
     </div>`;
@@ -1446,13 +1447,14 @@ function renderCustList(){
         </div>
         <div class="flx aic gap6 s0">
           ${c.phone?`<a href="tel:${nPh(c.phone)}" onclick="event.stopPropagation()" class="call-a">📞 அழை</a>`:''}
+          <button type="button" onclick="event.stopPropagation();VD.askDelCustomer('${esc(c.key)}','${esc(c.name)}')" class="btn b-sr bxs" title="வாடிக்கையாளர் டெலிட்">🗑️</button>
           <span class="acc-arr">${op?'▲':'▼'}</span>
         </div>
       </div>
       <div class="acc-b">
         ${c.loans.map(l=>{
           const m=calc(l);
-          return `<div class="sub-box flx jcb aic gap6"><div><div class="tsm b8">#${l.loanNo||1} ${l.isReloan?'• மறு கடன்':''} (${l.kind==='weekly'?tr(l.lineDay):'மாதவட்டி'}) <span class="bdg ${l.status==='active'?'bg-grn':l.status==='nip'?'bg-gld':'bg-sl'}">${l.status}</span></div><div class="txs cm">அசல் ${inr(m.P)} • பாக்கி ${inr(m.bal)} • ${formatDMY(l.issueDate)}</div></div><button type="button" onclick="VD.openHist('${l.id}')" class="btn b-sp bxs s0">📜</button></div>`;
+          return `<div class="sub-box flx jcb aic gap6"><div><div class="tsm b8">#${l.loanNo||1} ${l.isReloan?'• மறு கடன்':''} (${l.kind==='weekly'?tr(l.lineDay):'மாதவட்டி'}) <span class="bdg ${l.status==='active'?'bg-grn':l.status==='nip'?'bg-gld':'bg-sl'}">${l.status}</span></div><div class="txs cm">அசல் ${inr(m.P)} • பாக்கி ${inr(m.bal)} • ${formatDMY(l.issueDate)}</div></div><div class="flx aic gap4 s0"><button type="button" onclick="VD.openHist('${l.id}')" class="btn b-sp bxs" title="வரலாறு">📜</button><button type="button" onclick="VD.askDelLoan('${l.id}')" class="btn b-sr bxs" title="கடன் டெலிட்">🗑️</button></div></div>`;
         }).join('')}
         <button type="button" onclick="VD.openReloan('${firstId}')" class="btn b-tel bxs wf">➕ மறு கடன் கொடு</button>
       </div>
@@ -1577,7 +1579,7 @@ window.VD = {
     $('lfName').value=''; $('lfPhone').value=''; $('lfArea').value='';
     setDateVal('loanFormDate', td(), 'DD/MM/YYYY');
     $('lfDay').value=S.hDay!=='all'?S.hDay:'sun';
-    $('lfPrin').value='10000'; $('lfInt').value='20'; $('lfDoc').value='5'; $('lfWks').value='10';
+    $('lfPrin').value='10000'; $('lfInt').value='25'; $('lfDoc').value='5'; $('lfWks').value='10';
     $('lfMPrin').value='10000'; $('lfMInt').value='3'; $('lfMDoc').value='2'; $('lfGps').value='';
     this.setLKind(kind||'weekly'); $('loanModal').classList.remove('hidden');
   },
@@ -2081,13 +2083,20 @@ window.VD = {
   setCDay(d){ S.cDay=d; renderCustomers(); },
   clearCustDate(){ S.cDate=''; setDateVal('custDateInput','',tr('allDatesBtn')); renderCustList(); },
   togC(k){ S.cOpen[k]=!S.cOpen[k]; renderCustList(); },
-
-  /* Firebase, Telegram & JSON Backup */
-  readFbInputs(){
-    const f=S.data.fb;
-    f.url=$('fbUrl').value.trim(); f.key=$('fbKey').value.trim()||'vasool_dairy_data';
-    f.apiKey=$('fbApi').value.trim(); f.email=$('fbEm').value.trim(); f.pass=$('fbPw').value; f.auto=$('fbAuto').checked;
-    save(false);
+  askDelCustomer(key,name){
+    this.confirm('🗑️ வாடிக்கையாளர் டெலிட்',`"${name}" மற்றும் அவரது அனைத்துக் கடன்களையும் நிரந்தரமாக டெலிட் செய்ய வேண்டுமா?`,()=>{
+      S.data.loans = S.data.loans.filter(l=>cKey(l)!==key);
+      delete S.cOpen[key];
+      save(true); this.refresh(); toast('🗑️ வாடிக்கையாளர் மற்றும் கடன்கள் அழிக்கப்பட்டன','#dc2626');
+    });
+  },
+  askDelLoan(id){
+    const l=S.data.loans.find(x=>x.id===id); if(!l) return;
+    this.confirm('🗑️ கடன் டெலிட்',`"${l.name}" — கடன் #${l.loanNo||1} பதிவை நிரந்தரமாக டெலிட் செய்ய வேண்டுமா?`,()=>{
+      S.data.loans = S.data.loans.filter(x=>x.id!==id);
+      delete S.hOpen[id]; delete S.lOpen[id];
+      save(true); this.refresh(); toast('🗑️ கடன் பதிவு அழிக்கப்பட்டது','#dc2626');
+    });
   },
   async saveFb(){
     this.readFbInputs();
