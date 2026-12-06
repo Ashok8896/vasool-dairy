@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Vasool Dairy — வசூல் டைரி</title>
+<meta name="theme-color" content="#5B21B6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+/* ==================== DESIGN TOKENS & BASE ==================== */
+:root{
+  --bg:#F5F3FF;
+  --card:#FFFFFF;
+  --p950:#2E1065;
+  --p900:#4C1D95;
+  --p800:#5B21B6;
+  --p700:#7C3AED;
+  --p100:#EDE9FE;
+  --p50:#F5F3FF;
+  --gold:#F59E0B;
+  --gold-lt:#FDE047;
+  --grn700:#047857;
+  --grn600:#059669;
+  --grn100:#D1FAE5;
+  --red600:#DC2626;
+  --red100:#FEE2E2;
+  --amb700:#D97706;
+  --amb100:#FEF3C7;
+  --txt:#0F172A;
+  --mut:#475569;
+  --bd:#E2E8F0;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{
+  max-width:100%;overflow-x:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans Tamil',sans-serif;
+  background:var(--bg);color:var(--txt);line-height:1.42;min-height:100vh;
+  font-variant-numeric:tabular-nums;
+}
+button,input,select{font-family:inherit}
+button{cursor:pointer;border:none;background:none}
+a{text-decoration:none}
+input,select{
+  width:100%;padding:9px 11px;border:1.5px solid #CBD5E1;border-radius:11px;
+  font-size:13.5px;background:#FFF;color:var(--txt);outline:none;transition:border-color .15s;
+}
+input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,58,237,.15)}
+.hidden{display:none!important}
+
+/* ==================== LAYOUT SHELL ==================== */
+.auth-wrap{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:16px;background:linear-gradient(135deg,#2E1065,#5B21B6 55%,#7C3AED);
+}
+.auth-card{
+  width:100%;max-width:390px;background:#FFF;border-radius:22px;overflow:hidden;
+  box-shadow:0 20px 50px rgba(0,0,0,.35);border:2px solid var(--gold);
+}
+.auth-head{padding:22px 18px;text-align:center;background:linear-gradient(135deg,#5B21B6,#7C3AED);border-bottom:3px solid var(--gold)}
+.auth-body{padding:18px;display:flex;flex-direction:column;gap:11px}
+
+.app-shell{
+  display:none;min-height:100vh;flex-direction:column;padding-bottom:76px;
+  max-width:480px;margin:0 auto;background:var(--bg);box-shadow:0 0 30px rgba(91,33,182,.12);
+}
+.top-hdr{
+  position:sticky;top:0;z-index:30;padding:10px 12px;
+  background:linear-gradient(135deg,#5B21B6,#7C3AED);color:#FFF;
+  border-bottom:3px solid var(--gold);box-shadow:0 4px 12px rgba(91,33,182,.2);
+}
+.main-cnt{flex:1;padding:10px;display:flex;flex-direction:column;gap:10px}
+.tab-panel{display:none;flex-direction:column;gap:10px}
+.tab-panel.active{display:flex}
+
+.bot-nav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:30;
+  background:#FFF;border-top:1.5px solid var(--bd);box-shadow:0 -4px 16px rgba(15,23,42,.08);
+}
+.bot-grid{display:grid;grid-template-columns:repeat(6,1fr);height:62px}
+.nav-btn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:9.5px;font-weight:700;color:var(--mut);border-top:3px solid transparent;padding:4px 1px;white-space:nowrap;
+}
+.nav-btn.active{color:var(--p800);font-weight:800;background:var(--p50);border-top-color:var(--gold)}
+.nav-ico{font-size:17px;line-height:1}
+
+/* ==================== UNIVERSAL DD/MM/YYYY DATE PICKER ==================== */
+.dmy-box{
+  position:relative;display:flex;align-items:center;gap:6px;
+  background:#FFF;border:1.5px solid #CBD5E1;border-radius:11px;
+  padding:8px 10px;cursor:pointer;min-height:39px;width:100%;overflow:hidden;
+}
+.dmy-val{font-size:13px;font-weight:800;color:var(--p900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;text-align:left;pointer-events:none}
+.dmy-val.empty{color:var(--mut);font-weight:700}
+.dmy-native{position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:2;cursor:pointer;border:0;padding:0;margin:0}
+.dmy-native::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+
+/* ==================== CARDS & SURFACES ==================== */
+.royal-bg{background:linear-gradient(135deg,#5B21B6,#7C3AED);color:#FFF}
+.hero-dark{
+  background:linear-gradient(135deg,#2E1065,#5B21B6 55%,#7C3AED);
+  border:2px solid var(--gold);color:#FFF;border-radius:16px;padding:14px;
+  box-shadow:0 8px 20px rgba(91,33,182,.22);
+}
+.prog-track{width:100%;height:8px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin:10px 0}
+.prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#2DD4BF,#A3E635 55%,#FACC15);transition:width .35s ease}
+.hero-stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:7px 4px;text-align:center}
+.pct-pill{background:var(--gold-lt);color:var(--p950);font-size:13.5px;font-weight:900;padding:5px 10px;border-radius:10px;flex-shrink:0}
+.pt-pct-badge{background:linear-gradient(135deg,#EDE9FE,#DDD6FE);color:var(--p900);border:1.5px solid #C4B5FD;font-size:12.5px;font-weight:900;padding:4px 10px;border-radius:99px;white-space:nowrap}
+
+.card{background:#FFF;border-radius:16px;padding:12px;border:1.5px solid var(--bd);box-shadow:0 2px 8px rgba(15,23,42,.04)}
+.sub-box{background:#F8FAFC;border:1.5px solid var(--bd);border-radius:12px;padding:10px}
+.stat{background:#FFF;border:1px solid var(--bd);border-radius:11px;padding:7px 5px;text-align:center}
+
+/* 4-BOX LOAN SUMMARY GRID (அசல் | கட்ட வேண்டியது | வசூல் | பாக்கி) */
+.stat4-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.stat4{
+  background:#FFF;border:1px solid var(--bd);border-radius:10px;
+  padding:7px 3px;text-align:center;min-width:0;
+}
+.stat4-lbl{font-size:9.5px;font-weight:700;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat4-val{font-size:12.5px;font-weight:900;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ==================== AUTO-WEEKDAY & PILLS ==================== */
+.auto-pill{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:7px 10px;border-radius:11px;
+  font-size:11.5px;font-weight:800;white-space:nowrap;min-height:39px;
+}
+.auto-pill.on{background:linear-gradient(135deg,#059669,#047857);color:#FFF}
+.auto-pill.off{background:#E2E8F0;color:#475569;border:1.5px solid #CBD5E1}
+.auto-hint{background:#F5F3FF;border:1px solid #DDD6FE;color:#4C1D95;border-radius:10px;padding:6px 10px;font-size:11px;font-weight:700}
+
+.pill-bar{display:flex;align-items:center;gap:5px;overflow-x:auto;background:#E2E8F0;padding:5px;border-radius:13px;scrollbar-width:none}
+.pill-bar::-webkit-scrollbar{display:none}
+.day-pill{flex:0 0 auto;padding:7px 11px;border-radius:9px;font-size:12px;font-weight:800;color:#334155;white-space:nowrap;min-height:34px}
+.day-pill.active{background:linear-gradient(135deg,#5B21B6,#7C3AED);color:var(--gold-lt)}
+
+.seg{background:#E2E8F0;padding:4px;border-radius:12px;display:grid;gap:4px}
+.seg-b{padding:7px 3px;border-radius:9px;font-size:11.5px;font-weight:700;color:#334155;min-height:34px;white-space:nowrap}
+.seg.g5 .seg-b{font-size:10px;padding:7px 1px}
+.seg-b.active{background:linear-gradient(135deg,#5B21B6,#7C3AED);color:var(--gold-lt);font-weight:800}
+
+/* ==================== UTILITIES & BUTTONS ==================== */
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.flx{display:flex}.fcol{display:flex;flex-direction:column}.aic{align-items:center}.jcb{justify-content:space-between}.fwrap{flex-wrap:wrap}.f1{flex:1;min-width:0}.s0{flex-shrink:0}
+.gap4{gap:4px}.gap6{gap:6px}.gap8{gap:8px}.gap10{gap:10px}.mt4{margin-top:4px}.mt6{margin-top:6px}.mt8{margin-top:8px}.tc{text-align:center}.wf{width:100%}.trunc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbl{display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:3px}
+.txs{font-size:11.5px}.tsm{font-size:13px}.tmd{font-size:14.5px}.tlg{font-size:17px}.txl{font-size:20px}.t2xl{font-size:24px}
+.b7{font-weight:700}.b8{font-weight:800}.b9{font-weight:900}
+.cw{color:#FFF}.cm{color:var(--mut)}.cr{color:var(--p800)}.cg{color:var(--grn700)}.crd{color:var(--red600)}.cgd{color:var(--gold-lt)}.cam{color:var(--amb700)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:9px 12px;border-radius:11px;font-size:12.5px;font-weight:800;min-height:38px;text-align:center}
+.btn:active{transform:scale(.97)}
+.bsm{padding:7px 10px;font-size:12px;min-height:36px}
+.bxs{padding:5px 8px;font-size:11px;border-radius:8px;min-height:30px}
+.b-roy{background:linear-gradient(135deg,#5B21B6,#7C3AED);color:var(--gold-lt)}
+.b-gld{background:linear-gradient(135deg,#FACC15,#F59E0B);color:var(--p950)}
+.b-grn{background:linear-gradient(135deg,#10B981,#059669);color:#FFF}
+.b-tel{background:linear-gradient(135deg,#0D9488,#0284C7);color:#FFF}
+.b-amb{background:linear-gradient(135deg,#F59E0B,#D97706);color:#FFF}
+.b-red{background:var(--red600);color:#FFF}
+.b-sp{background:var(--p50);color:var(--p800);border:1px solid #C4B5FD}
+.b-sr{background:#FEF2F2;color:var(--red600);border:1px solid #FECACA}
+.b-sa{background:#FFFBEB;color:#92400E;border:1px solid #FCD34D}
+.b-sg{background:#ECFDF5;color:var(--grn700);border:1px solid #A7F3D0}
+.b-si{background:#EEF2FF;color:#4F46E5;border:1px solid #C7D2FE}
+.b-out{background:#FFF;color:var(--txt);border:1.5px solid #CBD5E1}
+.call-a{display:inline-flex;align-items:center;justify-content:center;gap:3px;background:linear-gradient(135deg,#10B981,#059669);color:#FFF!important;padding:6px 10px;border-radius:9px;font-size:11.5px;font-weight:800;white-space:nowrap;min-height:30px}
+
+.bdg{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:7px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.bg-p{background:var(--p100);color:var(--p800)}
+.bg-i{background:#E0E7FF;color:#3730A3}
+.bg-rs{background:#E11D48;color:#FFF}
+.bg-gld{background:var(--amb100);color:#92400E}
+.bg-grn{background:var(--grn100);color:var(--grn700)}
+.bg-rd{background:var(--red100);color:var(--red600)}
+.bg-sl{background:#E2E8F0;color:#334155}
+.bg-fwd{background:#FFEDD5;color:#C2410C;border:1px solid #FDBA74}
+
+.s-wrap{position:relative;flex:1;min-width:0}
+.s-wrap input{padding-right:34px}
+.s-clr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:#E2E8F0;color:#334155;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center}
+
+/* ==================== ACCORDION & LOAN CARDS ==================== */
+.acc{background:#FFF;border-radius:16px;border:1.5px solid var(--bd);overflow:hidden}
+.acc.reloan{border-left:4px solid #E11D48}
+.acc.nip{border-left:4px solid #F59E0B;background:#FFFDF7}
+.acc.shifted{border-color:#FDBA74}
+.acc.open{border-color:var(--p700)}
+.acc-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 11px;cursor:pointer}
+.acc-arr{width:27px;height:27px;border-radius:8px;background:var(--p100);color:var(--p800);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;flex-shrink:0}
+.acc.open .acc-arr{background:var(--p800);color:var(--gold-lt)}
+.acc-b{display:none;border-top:1px dashed #CBD5E1;padding:10px 11px;background:#FAF8FF;flex-direction:column;gap:8px}
+.acc.open .acc-b{display:flex}
+.dash-pay{padding:8px 11px 10px;background:#F8FAFC;border-top:1px dashed #CBD5E1}
+.av{width:38px;height:38px;border-radius:11px;background:var(--p100);color:var(--p800);font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pay-edit-row{background:#F5F3FF;border:1.5px solid var(--p700);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px}
+
+/* ==================== ACCOUNTING TABLES ==================== */
+.rep-box{background:#FFF;border-radius:16px;overflow:hidden;border:1.5px solid #CBD5E1}
+.rep-h{background:linear-gradient(135deg,#5B21B6,#7C3AED);color:var(--gold-lt);padding:10px 13px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800;gap:6px}
+.rep-r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 13px;border-bottom:1px solid #F1F5F9;font-size:12.5px;font-weight:700}
+.rep-r:last-child{border-bottom:none}
+.rep-open{background:#EFF6FF;color:#1E40AF;border-bottom:1.5px solid #BFDBFE}
+.rep-sub{background:#F5F3FF;color:var(--p900);font-weight:800}
+.rep-prof{background:linear-gradient(90deg,#DCFCE7,#FEF9C3);color:#065F46;font-weight:900;font-size:13.5px}
+.rep-nip{background:#FFFBEB;color:#92400E}
+.rep-draw{background:#FFF7ED;color:#9A3412}
+.rep-sec{background:#F8FAFC;color:var(--p800);font-size:12px;font-weight:800}
+.per-step{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--p50);border:1.5px solid #DDD6FE;border-radius:12px;padding:6px 8px}
+.per-step-btn{width:34px;height:34px;border-radius:9px;background:#FFF;border:1.5px solid #C4B5FD;color:var(--p800);font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.per-step-lbl{font-size:13.5px;font-weight:900;color:var(--p900);text-align:center;flex:1}
+.diag{border-radius:10px;padding:8px 10px;font-size:11.5px;font-weight:700;border:1.5px solid #CBD5E1;background:#F8FAFC;color:#334155}
+.diag.ok{background:#ECFDF5;border-color:#34D399;color:#065F46}
+.diag.err{background:#FEF2F2;border-color:#F87171;color:#991B1B}
+
+/* ==================== MODALS & TOASTS ==================== */
+.m-bg{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.68);display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:520px){.m-bg{align-items:center;padding:16px}}
+.m-box{width:100%;max-width:460px;max-height:92vh;background:#FFF;border-radius:20px 20px 0 0;overflow:hidden;display:flex;flex-direction:column}
+@media(min-width:520px){.m-box{border-radius:20px}}
+.m-hd{padding:12px 15px;display:flex;align-items:center;justify-content:space-between;border-bottom:2.5px solid var(--gold)}
+.m-bd{padding:13px 15px;overflow-y:auto;display:flex;flex-direction:column;gap:9px}
+.toast-box{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:6px;width:calc(100% - 28px);max-width:420px;pointer-events:none}
+.toast-i{padding:10px 13px;border-radius:12px;font-size:12.5px;font-weight:800;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.25);color:#FFF}
+
+/* ==================== ANDROID HOLO DARK MONTH & YEAR SCROLL WHEEL ==================== */
+.holo-box{width:100%;max-width:340px;background:#222222;color:#FFFFFF;border-radius:12px;overflow:hidden;box-shadow:0 22px 55px rgba(0,0,0,.65);border:1px solid #3A3A3A}
+.holo-hd{padding:15px 18px;font-size:20px;font-weight:700;color:#33B5E5;border-bottom:2px solid #33B5E5;background:#222222}
+.holo-stage{display:flex;justify-content:center;align-items:center;gap:28px;padding:20px 16px;background:#222222}
+.holo-col-wrap{position:relative;width:112px;height:144px}
+.holo-col-wrap::before,.holo-col-wrap::after{content:'';position:absolute;left:0;right:0;height:2px;background:#33B5E5;pointer-events:none;z-index:3}
+.holo-col-wrap::before{top:48px}
+.holo-col-wrap::after{top:96px}
+.holo-wheel{height:144px;overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.holo-wheel::-webkit-scrollbar{display:none}
+.holo-pad{height:48px;flex-shrink:0}
+.holo-item{height:48px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font-size:18px;font-weight:500;color:#777777;cursor:pointer;user-select:none}
+.holo-item.sel{color:#FFFFFF;font-size:20px;font-weight:600}
+.holo-ft{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #3A3A3A;background:#2B2B2B}
+.holo-ft-btn{padding:14px 10px;font-size:15px;font-weight:700;color:#FFFFFF;text-align:center;min-height:48px}
+.holo-ft-btn.all-b{color:#CBD5E1;border-right:1px solid #3A3A3A;font-size:13.5px}
+</style>
+</head>
+<body>
+<div id="toastBox" class="toast-box"></div>
+
+<!-- ==================== LOGIN SCREEN (VISIBLE BY DEFAULT) ==================== -->
+<div id="loginScreen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-head">
+      <div style="width:60px;height:60px;margin:0 auto 8px">
+        <svg viewBox="0 0 100 100" width="60" height="60">
+          <defs><linearGradient id="lgA" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#5B21B6"/><stop offset="65%" stop-color="#7C3AED"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient></defs>
+          <rect width="100" height="100" rx="24" fill="url(#lgA)" stroke="#FDE047" stroke-width="4"/>
+          <text x="50" y="66" text-anchor="middle" font-size="44" font-weight="900" fill="#FDE047" font-family="system-ui,sans-serif">V₹</text>
+        </svg>
+      </div>
+      <div class="txl b9 cgd">Vasool Dairy</div>
+      <div class="txs cw mt4" style="opacity:.92">வசூல் டைரி — வாராந்திர கடன் &amp; கணக்கு மேலாண்மை</div>
+    </div>
+    <form class="auth-body" onsubmit="VD.login(event)">
+      <div>
+        <div class="tmd b8 cr">உள்நுழைக</div>
+        <div class="txs cm">உங்கள் கணக்கைத் திறக்க விவரங்களை உள்ளிடவும்</div>
+      </div>
+      <div>
+        <label class="lbl">பயனர் பெயர்</label>
+        <input type="text" id="loginUser" value="admin" autocomplete="username">
+      </div>
+      <div>
+        <label class="lbl">கடவுச்சொல்</label>
+        <div class="s-wrap">
+          <input type="password" id="loginPass" value="1234" autocomplete="current-password">
+          <button type="button" id="loginEye" onclick="VD.toggleLoginPass()" class="s-clr" style="background:#F1F5F9" title="காட்டு/மறை">👁️</button>
+        </div>
+      </div>
+      <button type="submit" class="btn b-roy wf">🔓 உள்நுழைக</button>
+      <button type="button" onclick="VD.openForgot()" class="btn b-sp bsm wf">🔑 கடவுச்சொல் மறந்துவிட்டதா?</button>
+      <div class="tc txs cm" style="background:#F8FAFC;padding:8px;border-radius:10px">இயல்புநிலை: <strong>admin</strong> / <strong>1234</strong> • மீட்பு PIN: <strong>0000</strong></div>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP SHELL (HIDDEN UNTIL LOGIN) ==================== -->
+<div id="appShell" class="app-shell">
+  <header class="top-hdr">
+    <div class="flx aic jcb gap8">
+      <div class="flx aic gap8" style="min-width:0">
+        <svg viewBox="0 0 100 100" width="34" height="34" class="s0">
+          <defs><linearGradient id="lgH" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#5B21B6"/><stop offset="65%" stop-color="#7C3AED"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient></defs>
+          <rect width="100" height="100" rx="22" fill="url(#lgH)" stroke="#FDE047" stroke-width="4"/>
+          <text x="50" y="66" text-anchor="middle" font-size="44" font-weight="900" fill="#FDE047" font-family="system-ui,sans-serif">V₹</text>
+        </svg>
+        <div style="min-width:0">
+          <div class="tmd b9 cgd trunc">Vasool Dairy</div>
+          <div class="txs cw trunc" style="opacity:.9">வசூல் டைரி</div>
+        </div>
+      </div>
+      <button type="button" onclick="VD.logout()" class="btn bxs" style="background:rgba(255,255,255,.18);color:#FDE047">🔒 வெளியேறு</button>
+    </div>
+  </header>
+
+  <main class="main-cnt">
+    <!-- TAB 1: DASHBOARD (முகப்பு) -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="hero-dark">
+        <div class="flx jcb aic gap8">
+          <div style="min-width:0">
+            <div class="txs cgd b8">📊 லைன் வசூல் நிலவரம்</div>
+            <div class="flx aic gap6 mt4 fwrap">
+              <span id="heroDay" class="txl b9 cw">ஞாயிறு</span>
+              <span id="heroRatio" class="tsm b8" style="color:#5EEAD4">(₹0 / ₹0)</span>
+            </div>
+          </div>
+          <div id="heroPct" class="pct-pill">0%</div>
+        </div>
+        <div class="prog-track"><div id="heroBar" class="prog-fill" style="width:0%"></div></div>
+        <div class="g4">
+          <div class="hero-stat"><div class="txs cw" style="opacity:.88;font-size:10px">வசூலானது</div><div id="heroCol" class="tsm b9 mt4" style="color:#5EEAD4">₹0</div></div>
+          <div class="hero-stat"><div class="txs cw" style="opacity:.88;font-size:10px">வரவேண்டிய பாக்கி</div><div id="heroPend" class="tsm b9 mt4" style="color:#FACC15">₹0</div></div>
+          <div class="hero-stat"><div class="txs cw" style="opacity:.88;font-size:10px">கட்டியவர்</div><div id="heroPaid" class="tsm b9 cw mt4">0 / 0</div></div>
+          <div class="hero-stat"><div class="txs cw" style="opacity:.88;font-size:10px">தவறியவர்</div><div id="heroMiss" class="tsm b9 mt4" style="color:#FDA4AF">0</div></div>
+        </div>
+      </div>
+
+      <div class="card fcol gap8">
+        <div class="flx aic gap6">
+          <div class="dmy-box f1">
+            <span>📅</span>
+            <span class="dmy-val" id="disp_hDate">06/12/2026</span>
+            <input type="date" id="hDate" class="dmy-native">
+          </div>
+          <span id="hDayBadge" class="bdg bg-p s0" style="padding:9px 10px;font-size:12px">ஞாயிறு</span>
+          <button type="button" id="hAutoBtn" onclick="VD.toggleAutoWeekday()" class="auto-pill on s0">⚡ ஆட்டோ கிழமை: ON</button>
+        </div>
+        <div id="hAutoHint" class="auto-hint"></div>
+        <div class="flx jcb aic gap8">
+          <div>
+            <div id="hColLbl" class="txs cm b8">ஞாயிறு கிழமை வசூல்</div>
+            <div id="hColAmt" class="txl b9 cg">₹0</div>
+          </div>
+          <button type="button" onclick="VD.openLoanModal('new')" class="btn b-gld bsm s0">+ புதிய கடன்</button>
+        </div>
+        <div id="hDayPills" class="pill-bar"></div>
+        <div class="s-wrap">
+          <input type="text" id="hSearch" placeholder="பெயர் / போன் / ஏரியா தேடு..." oninput="VD.onSearch('h',this.value)">
+          <button type="button" id="hSearchClr" class="s-clr hidden" onclick="VD.clrSearch('h')">×</button>
+        </div>
+      </div>
+      <div id="hList" class="fcol gap8"></div>
+    </section>
+
+    <!-- TAB 2: LOANS (கடன்கள்) -->
+    <section id="tab-loans" class="tab-panel">
+      <div id="lSubTabs" class="seg g3"></div>
+      <div id="lDateBox" class="fcol gap6">
+        <div class="flx aic gap6">
+          <div class="dmy-box f1">
+            <span>📅</span>
+            <span class="dmy-val" id="disp_lDate">06/12/2026</span>
+            <input type="date" id="lDate" class="dmy-native">
+          </div>
+          <span id="lDayBadge" class="bdg bg-p s0" style="padding:9px 10px;font-size:12px">ஞாயிறு</span>
+          <button type="button" id="lAutoBtn" onclick="VD.toggleAutoWeekday()" class="auto-pill on s0">⚡ ஆட்டோ கிழமை: ON</button>
+        </div>
+        <div id="lAutoHint" class="auto-hint"></div>
+      </div>
+      <div id="lDayPills" class="pill-bar"></div>
+      <div id="nipInfo" class="hidden"></div>
+      <div class="flx gap6 aic">
+        <div class="s-wrap">
+          <input type="text" id="lSearch" placeholder="பெயர் / போன் / ஏரியா தேடு..." oninput="VD.onSearch('l',this.value)">
+          <button type="button" id="lSearchClr" class="s-clr hidden" onclick="VD.clrSearch('l')">×</button>
+        </div>
+        <button type="button" onclick="VD.openLoanModal('new')" class="btn b-gld bsm s0">+ புதிய கடன்</button>
+      </div>
+      <div id="lList" class="fcol gap8"></div>
+    </section>
+
+    <!-- TAB 3: EXPENSES (செலவு) -->
+    <section id="tab-expenses" class="tab-panel">
+      <div id="expSum" class="g3"></div>
+      <div class="card fcol gap8">
+        <div class="b8 cr tsm">💸 புதிய செலவு பதிவு</div>
+        <div class="g2">
+          <div>
+            <label class="lbl">தேதி *</label>
+            <div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_expDate">06/12/2026</span><input type="date" id="expDate" class="dmy-native"></div>
+          </div>
+          <div>
+            <label class="lbl">வகை *</label>
+            <select id="expCat"></select>
+          </div>
+        </div>
+        <div class="g2">
+          <div><label class="lbl">தொகை (₹) *</label><input type="number" id="expAmt" placeholder="0" inputmode="numeric"></div>
+          <div><label class="lbl">குறிப்பு</label><input type="text" id="expNote" placeholder="விவரம்"></div>
+        </div>
+        <button type="button" onclick="VD.addExpense()" class="btn b-roy bsm wf">➕ செலவு சேமி</button>
+      </div>
+
+      <!-- Existing Category + Android Holo Dark Month & Year Picker -->
+      <div class="flx gap6">
+        <select id="expFCat" onchange="VD.renderExpenses()" style="flex:1"></select>
+        <button type="button" onclick="VD.openExpMonth()" class="dmy-box" style="flex:1;justify-content:space-between">
+          <span class="flx aic gap6" style="min-width:0"><span>📅</span><span class="dmy-val empty" id="expMonLbl">அனைத்து மாதங்கள்</span></span>
+          <span class="txs cm s0">▾</span>
+        </button>
+      </div>
+
+      <!-- NEW: Expenses Date Range Filter -->
+      <div class="sub-box fcol gap6">
+        <div class="flx jcb aic gap6">
+          <span class="txs b8 cr">📆 தேதி ரேஞ்ச் (Date Range)</span>
+          <button type="button" id="expRngClr" onclick="VD.clrExpRange()" class="btn b-sr bxs hidden">✖️ அழி</button>
+        </div>
+        <div class="g2">
+          <div>
+            <label class="lbl">தொடக்கம் (From)</label>
+            <div class="dmy-box">
+              <span>📅</span>
+              <span class="dmy-val empty" id="disp_expFrom">தேதி தேர்வு</span>
+              <input type="date" id="expFrom" class="dmy-native">
+            </div>
+          </div>
+          <div>
+            <label class="lbl">முடிவு (To)</label>
+            <div class="dmy-box">
+              <span>📅</span>
+              <span class="dmy-val empty" id="disp_expTo">தேதி தேர்வு</span>
+              <input type="date" id="expTo" class="dmy-native">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="expFBar" class="sub-box flx jcb aic txs b8 cr hidden"></div>
+      <div id="expList" class="fcol gap8"></div>
+    </section>
+
+    <!-- TAB 4: ACCOUNTS (கணக்குகள்) -->
+    <section id="tab-accounts" class="tab-panel">
+      <div id="accSubTabs" class="seg g5"></div>
+      <div id="accBody" class="fcol gap10"></div>
+    </section>
+
+    <!-- TAB 5: CUSTOMERS (வாடிக்கையாளர்) -->
+    <section id="tab-customers" class="tab-panel">
+      <div class="flx gap6 aic">
+        <div class="s-wrap">
+          <input type="text" id="cSearch" placeholder="பெயர் / போன் / ஏரியா தேடு..." oninput="VD.onSearch('c',this.value)">
+          <button type="button" id="cSearchClr" class="s-clr hidden" onclick="VD.clrSearch('c')">×</button>
+        </div>
+        <button type="button" onclick="VD.openLoanModal('new')" class="btn b-gld bsm s0">+ புதிய கடன்</button>
+      </div>
+      <div id="cList" class="fcol gap8"></div>
+    </section>
+
+    <!-- TAB 6: BACKUP & SECURITY (பேக்கப்) -->
+    <section id="tab-backup" class="tab-panel">
+      <div class="card fcol gap8">
+        <div class="b8 cr tsm">🔐 உள்நுழைவு &amp; பாதுகாப்பு அமைப்புகள்</div>
+        <div class="g2">
+          <div><label class="lbl">பயனர் பெயர்</label><input type="text" id="setU"></div>
+          <div><label class="lbl">கடவுச்சொல்</label><input type="text" id="setP"></div>
+        </div>
+        <div class="g2">
+          <div><label class="lbl">மீட்பு PIN</label><input type="text" id="setPin" maxlength="6" inputmode="numeric"></div>
+          <div><label class="lbl">பாதுகாப்பு பதில்</label><input type="text" id="setSecA"></div>
+        </div>
+        <div><label class="lbl">பாதுகாப்பு கேள்வி</label><input type="text" id="setSecQ"></div>
+        <button type="button" onclick="VD.saveCreds()" class="btn b-roy bsm wf">💾 பாதுகாப்பு அமைப்பு சேமி</button>
+      </div>
+
+      <div class="card fcol gap8">
+        <div class="b8 cr tsm">💾 JSON பேக்கப் &amp; ரீஸ்டோர்</div>
+        <button type="button" onclick="VD.dlJson()" class="btn b-grn bsm wf">⬇️ JSON பேக்கப் பதிவிறக்கு</button>
+        <div>
+          <label class="lbl">⬆️ JSON ரீஸ்டோர்</label>
+          <input type="file" accept=".json,application/json" onchange="VD.impJson(event)">
+        </div>
+      </div>
+
+      <div class="card fcol gap8">
+        <div class="b8 cr tsm">☁️ Firebase &amp; Telegram அமைப்புகள்</div>
+        <input type="url" id="fbUrl" placeholder="Firebase Realtime DB URL">
+        <div class="g2">
+          <input type="text" id="tgTok" placeholder="Telegram Bot Token">
+          <input type="text" id="tgCid" placeholder="Telegram Chat ID">
+        </div>
+        <button type="button" onclick="VD.saveCloud()" class="btn b-sp bsm wf">💾 கிளவுட் அமைப்பு சேமி</button>
+      </div>
+
+      <div class="g2">
+        <button type="button" onclick="VD.askResetDemo()" class="btn b-sa bsm">🔄 டெமோ டேட்டா மீட்டமை</button>
+        <button type="button" onclick="VD.logout()" class="btn b-sr bsm">🚪 வெளியேறு (Logout)</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bot-nav"><div id="botNav" class="bot-grid"></div></nav>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- Forgot Password Modal -->
+<div id="fpModal" class="m-bg hidden" style="z-index:88" onclick="if(event.target===this)VD.closeM('fpModal')">
+  <div class="m-box">
+    <div class="m-hd royal-bg"><div class="tmd b8 cgd">🔑 கடவுச்சொல் மீட்பு</div><button type="button" onclick="VD.closeM('fpModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+    <div class="m-bd">
+      <div class="sub-box txs b7 cr" style="background:#F5F3FF">உங்கள் தொழில் டேட்டா எதுவும் அழியாது. கீழே உள்ள முறையில் புதிய கடவுச்சொல் அமைக்கவும்.</div>
+      <div class="seg g2">
+        <button type="button" id="fpBtnPin" onclick="VD.setFpMode('pin')" class="seg-b active">🔢 மீட்பு PIN</button>
+        <button type="button" id="fpBtnSec" onclick="VD.setFpMode('sec')" class="seg-b">❓ பாதுகாப்பு கேள்வி</button>
+      </div>
+      <input type="hidden" id="fpMode" value="pin">
+      <div id="fpPinBox" class="fcol gap4">
+        <label class="lbl">மீட்பு PIN உள்ளிடவும் (இயல்புநிலை: 0000)</label>
+        <input type="password" id="fpPin" inputmode="numeric" maxlength="6" placeholder="0000">
+      </div>
+      <div id="fpSecBox" class="fcol gap4 hidden">
+        <div id="fpSecQ" class="sub-box txs b8 cr"></div>
+        <label class="lbl">பதில் உள்ளிடவும்</label>
+        <input type="text" id="fpSecA" placeholder="பதில்">
+      </div>
+      <div class="g2">
+        <div><label class="lbl">புதிய கடவுச்சொல் *</label><input type="password" id="fpNew" placeholder="புதிய கடவுச்சொல்"></div>
+        <div><label class="lbl">உறுதி கடவுச்சொல் *</label><input type="password" id="fpConf" placeholder="மீண்டும்"></div>
+      </div>
+      <div id="fpMsg" class="diag hidden"></div>
+      <button type="button" onclick="VD.submitForgot()" class="btn b-grn wf">💾 புதிய கடவுச்சொல் சேமி</button>
+    </div>
+  </div>
+</div>
+
+<!-- Loan Modal -->
+<div id="loanModal" class="m-bg hidden">
+  <div class="m-box">
+    <div class="m-hd royal-bg"><div id="lmTitle" class="tmd b8 cgd">+ புதிய கடன்</div><button type="button" onclick="VD.closeM('loanModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+    <div class="m-bd">
+      <input type="hidden" id="lfId"><input type="hidden" id="lfCid"><input type="hidden" id="lfMode"><input type="hidden" id="lfRenewId"><input type="hidden" id="lfNo">
+      <div id="lfBanner" class="hidden"></div>
+      <div class="g2">
+        <div><label class="lbl">பெயர் *</label><input type="text" id="lfName" placeholder="வாடிக்கையாளர் பெயர்"></div>
+        <div><label class="lbl">போன்</label><input type="tel" id="lfPhone" placeholder="98422..."></div>
+      </div>
+      <div class="g2">
+        <div><label class="lbl">ஏரியா</label><input type="text" id="lfArea" placeholder="ஊர் / தெரு"></div>
+        <div><label class="lbl">வழங்கிய தேதி *</label><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_lfDate">06/12/2026</span><input type="date" id="lfDate" class="dmy-native"></div></div>
+      </div>
+      <div class="g2">
+        <div><label class="lbl">வசூல் கிழமை *</label><select id="lfDay"></select></div>
+        <div><label class="lbl">அசல் (₹) *</label><input type="number" id="lfPrin" oninput="VD.calcLoanPrev(true)" inputmode="numeric"></div>
+      </div>
+      <div class="g3">
+        <div><label class="lbl">வட்டி %</label><input type="number" id="lfInt" value="25" step="0.5" oninput="VD.calcLoanPrev(false)"></div>
+        <div><label class="lbl">டாக்குமெண்ட் ₹</label><input type="number" id="lfDoc" value="500" oninput="VD.calcLoanPrev(false)" inputmode="numeric"></div>
+        <div><label class="lbl">வாரங்கள்</label><input type="number" id="lfWks" value="10" oninput="VD.calcLoanPrev(false)" inputmode="numeric"></div>
+      </div>
+      <div id="lfPrev" class="sub-box txs b8 cr" style="background:#F5F3FF"></div>
+      <button type="button" onclick="VD.saveLoan()" class="btn b-roy wf">💾 கடனைச் சேமி</button>
+    </div>
+  </div>
+</div>
+
+<!-- Loan History Modal -->
+<div id="histModal" class="m-bg hidden">
+  <div class="m-box">
+    <div class="m-hd royal-bg"><div id="hmTitle" class="tmd b8 cgd trunc">வரலாறு</div><button type="button" onclick="VD.closeM('histModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+    <div id="hmBody" class="m-bd"></div>
+  </div>
+</div>
+
+<!-- Deposit Action Modal -->
+<div id="depModal" class="m-bg hidden">
+  <div class="m-box">
+    <div class="m-hd royal-bg"><div id="dmTitle" class="tmd b8 cgd">டெபாசிட்</div><button type="button" onclick="VD.closeM('depModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+    <div class="m-bd">
+      <input type="hidden" id="dmId"><input type="hidden" id="dmType">
+      <div id="dmInfo" class="sub-box txs b8 cr"></div>
+      <div><label class="lbl">தேதி *</label><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_dmDate">06/12/2026</span><input type="date" id="dmDate" class="dmy-native"></div></div>
+      <div><label class="lbl">தொகை (₹) *</label><input type="number" id="dmAmt" inputmode="numeric"></div>
+      <div><label class="lbl">குறிப்பு</label><input type="text" id="dmNote" placeholder="குறிப்பு"></div>
+      <button type="button" onclick="VD.submitDepAct()" class="btn b-roy wf">💾 சேமி</button>
+    </div>
+  </div>
+</div>
+
+<!-- Partner Action Modal -->
+<div id="ptModal" class="m-bg hidden">
+  <div class="m-box">
+    <div class="m-hd royal-bg"><div id="pmTitle" class="tmd b8 cgd">பார்ட்னர்</div><button type="button" onclick="VD.closeM('ptModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+    <div class="m-bd">
+      <input type="hidden" id="pmId"><input type="hidden" id="pmType"><input type="hidden" id="pmWType" value="profit">
+      <div id="pmInfo" class="sub-box txs b8 cr"></div>
+      <div id="pmWBox" class="hidden fcol gap4">
+        <label class="lbl">எடுக்கும் வகை *</label>
+        <div class="seg g2">
+          <button type="button" id="pmWProf" onclick="VD.setPmW('profit')" class="seg-b active">📈 லாபம் எடுத்தல்</button>
+          <button type="button" id="pmWCap" onclick="VD.setPmW('capital')" class="seg-b">💰 முதல் எடுத்தல்</button>
+        </div>
+      </div>
+      <div><label class="lbl">தேதி *</label><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_pmDate">06/12/2026</span><input type="date" id="pmDate" class="dmy-native"></div></div>
+      <div><label class="lbl">தொகை (₹) *</label><input type="number" id="pmAmt" inputmode="numeric"></div>
+      <div><label class="lbl">குறிப்பு</label><input type="text" id="pmNote" placeholder="குறிப்பு"></div>
+      <button type="button" onclick="VD.submitPtAct()" class="btn b-roy wf">💾 சேமி</button>
+    </div>
+  </div>
+</div>
+
+<!-- Generic History Modal (Deposit / Partner / Kaimathu) -->
+<div id="genHistModal" class="m-bg hidden">
+  <div class="m-box">
+    <div class="m-hd royal-bg"><div id="ghTitle" class="tmd b8 cgd trunc">வரலாறு</div><button type="button" onclick="VD.closeM('genHistModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+    <div id="ghBody" class="m-bd"></div>
+  </div>
+</div>
+
+<!-- Android Holo Dark Month & Year Scroll Wheel Modal -->
+<div id="expMonthModal" class="m-bg hidden" style="align-items:center;padding:16px;z-index:80" onclick="if(event.target===this)VD.closeM('expMonthModal')">
+  <div class="holo-box">
+    <div id="holoHead" class="holo-hd">டிசம்பர் 2026</div>
+    <div class="holo-stage">
+      <div class="holo-col-wrap"><div id="wheelMon" class="holo-wheel"></div></div>
+      <div class="holo-col-wrap"><div id="wheelYr" class="holo-wheel"></div></div>
+    </div>
+    <div class="holo-ft">
+      <button type="button" onclick="VD.clrExpMonth()" class="holo-ft-btn all-b">அனைத்து மாதங்கள்</button>
+      <button type="button" onclick="VD.applyExpMonth()" class="holo-ft-btn">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Confirmation Modal -->
+<div id="cfModal" class="m-bg hidden" style="z-index:90">
+  <div class="m-box" style="max-width:380px">
+    <div class="m-hd royal-bg"><div id="cfTitle" class="tmd b8 cgd">உறுதிப்படுத்தல்</div><button type="button" onclick="VD.closeCf()" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+    <div class="m-bd">
+      <div id="cfMsg" class="tsm b7"></div>
+      <div class="g2 mt4">
+        <button type="button" onclick="VD.closeCf()" class="btn b-out bsm">ரத்து</button>
+        <button type="button" onclick="VD.runCf()" class="btn b-roy bsm">உறுதி செய்</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ==================== SAFE STORAGE (NEVER THROWS IN SANDBOX) ==================== */
+const memDB = {};
+const SafeStore = {
+  get(k){ try{ return window.localStorage.getItem(k); }catch(e){ return memDB[k] || null; } },
+  set(k,v){ memDB[k] = v; try{ window.localStorage.setItem(k,v); }catch(e){} }
+};
+
+/* ==================== CONSTANTS & HELPERS ==================== */
+const SK = 'vasool_dairy_v16';
+const TODAY = '2026-12-06'; // Sunday
+const DAYS = ['ஞாயிறு','திங்கள்','செவ்வாய்','புதன்','வியாழன்','வெள்ளி','சனி'];
+const MON_F = ['ஜனவரி','பிப்ரவரி','மார்ச்','ஏப்ரல்','மே','ஜூன்','ஜூலை','ஆகஸ்ட்','செப்டம்பர்','அக்டோபர்','நவம்பர்','டிசம்பர்'];
+const MON_S = ['ஜன','பிப்','மார்','ஏப்','மே','ஜூன்','ஜூலை','ஆக','செப்','அக்','நவ','டிச'];
+const YEARS = Array.from({length:16}, (_,i)=>2020+i);
+const EXP_CATS = ['பெட்ரோல்','சம்பளம்','வாடகை','போன் / நெட்','டீ / உணவு','ஸ்டேஷனரி','மற்றவை'];
+const ROW_H = 48;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const escJs = s => String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+const uid = p => p+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6);
+const nPh = p => String(p||'').replace(/[^0-9+]/g,'');
+const pad2 = n => String(n).padStart(2,'0');
+const inr = n => { const v = Math.round(Number(n)||0); return (v<0?'-₹':'₹') + Math.abs(v).toLocaleString('en-IN'); };
+
+function parseD(iso){
+  const p = String(iso||TODAY).split('-').map(Number);
+  return (p.length===3 && !isNaN(p[0])) ? new Date(p[0], p[1]-1, p[2]) : new Date(2026,11,6);
+}
+function toIso(d){ return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
+function fmtD(iso){
+  if(!iso) return '';
+  const p = String(iso).split('-');
+  return p.length===3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+}
+function getDow(iso){ return parseD(iso).getDay(); }
+function addDays(iso, n){ const d = parseD(iso); d.setDate(d.getDate()+n); return toIso(d); }
+function daysBetween(sIso, eIso){ return Math.max(1, Math.round((parseD(eIso) - parseD(sIso)) / 86400000) + 1); }
+function lastDayOfMon(y, m){ return toIso(new Date(y, m+1, 0)); }
+
+function syncDateUI(id, emptyTxt){
+  const inp = $(id), sp = $('disp_'+id);
+  if(!inp || !sp) return;
+  if(inp.value){ sp.textContent = fmtD(inp.value); sp.classList.remove('empty'); }
+  else { sp.textContent = emptyTxt || 'DD/MM/YYYY'; sp.classList.add('empty'); }
+}
+function setDateUI(id, iso, emptyTxt){
+  const inp = $(id); if(inp) inp.value = iso || '';
+  syncDateUI(id, emptyTxt);
+}
+
+function toast(msg, col){
+  const b = $('toastBox'); if(!b) return;
+  const el = document.createElement('div');
+  el.className = 'toast-i'; el.style.background = col || '#059669'; el.textContent = msg;
+  b.appendChild(el);
+  setTimeout(()=>{ if(el.parentNode) el.remove(); }, 2600);
+}
+
+/* Reusable 4-Box Summary Grid (அசல் | கட்ட வேண்டியது | வசூல் | பாக்கி) */
+function renderStat4(m){
+  return `<div class="stat4-grid">
+    <div class="stat4"><div class="stat4-lbl">அசல்</div><div class="stat4-val">${inr(m.P)}</div></div>
+    <div class="stat4"><div class="stat4-lbl">கட்ட வேண்டியது</div><div class="stat4-val cr">${inr(m.tot)}</div></div>
+    <div class="stat4"><div class="stat4-lbl">வசூல்</div><div class="stat4-val cg">${inr(m.paid)}</div></div>
+    <div class="stat4"><div class="stat4-lbl">பாக்கி</div><div class="stat4-val crd">${inr(m.bal)}</div></div>
+  </div>`;
+}
+
+/* ==================== SHARED AUTO FORWARD-ONLY WEEKDAY ==================== */
+function getTargetCollectionDate(baseDateStr, loanWeekdayIndex){
+  const base = baseDateStr || TODAY;
+  const wd = Number(loanWeekdayIndex);
+  if(!S.autoWeekday || isNaN(wd) || wd<0 || wd>6) return {date:base, shifted:false, dayName:DAYS[wd]||''};
+  const bd = getDow(base);
+  if(bd === wd) return {date:base, shifted:false, dayName:DAYS[wd]||''};
+  const diff = (wd - bd + 7) % 7; // Strictly forward 1..6 days
+  return {date:addDays(base, diff), shifted:true, dayName:DAYS[wd]||''};
+}
+
+/* ==================== DEMO DATA ==================== */
+function demoData(){
+  return {
+    creds:{user:'admin', pass:'1234', pin:'0000', secQ:'உங்கள் தொழில் பெயர் என்ன?', secA:'vasool'},
+    cloud:{fbUrl:'', tgTok:'', tgCid:''},
+    loans:[
+      {
+        id:'ln_1', cid:'c_sen', no:1, reloan:false, status:'active',
+        name:'செந்தில் குமார்', phone:'9842211001', area:'சிங்காநல்லூர்',
+        day:0, date:'2026-11-22', principal:10000, intPct:25, docFee:500, weeks:10,
+        nipDed:false, nipDedDate:'',
+        payments:[
+          {id:'p_1', date:'2026-11-22', amount:1250, note:'வாரம் 1'},
+          {id:'p_2', date:'2026-11-29', amount:1250, note:'வாரம் 2'},
+          {id:'p_3', date:'2026-12-06', amount:1250, note:'வாரம் 3'}
+        ]
+      },
+      {
+        id:'ln_2', cid:'c_arun', no:2, reloan:false, status:'active',
+        name:'அருண்', phone:'9842211002', area:'காந்திபுரம்',
+        day:0, date:'2026-11-29', principal:10000, intPct:25, docFee:500, weeks:10,
+        nipDed:false, nipDedDate:'',
+        payments:[{id:'p_4', date:'2026-12-03', amount:1250, note:'வாரம் 1'}]
+      },
+      {
+        id:'ln_3', cid:'c_kar', no:3, reloan:false, status:'active',
+        name:'கார்த்திக்', phone:'9842211003', area:'உக்கடம்',
+        day:1, date:'2026-11-16', principal:20000, intPct:25, docFee:1000, weeks:10,
+        nipDed:false, nipDedDate:'',
+        payments:[
+          {id:'p_5', date:'2026-11-23', amount:2500, note:'வாரம் 1'},
+          {id:'p_6', date:'2026-11-30', amount:2500, note:'வாரம் 2'}
+        ]
+      }
+    ],
+    expenses:[
+      {id:'ex_1', date:'2026-12-05', cat:'பெட்ரோல்', amount:350, note:'லைன் வண்டி பெட்ரோல்'},
+      {id:'ex_2', date:'2026-12-02', cat:'டீ / உணவு', amount:180, note:'கலெக்ஷன் டீ'},
+      {id:'ex_3', date:'2026-11-18', cat:'சம்பளம்', amount:2000, note:'நவம்பர் சம்பளம்'},
+      {id:'ex_4', date:'2026-10-20', cat:'ஸ்டேஷனரி', amount:650, note:'அக்டோபர் நோட்டு & பில்'}
+    ],
+    handLoans:[
+      {
+        id:'hl_1', type:'taken', name:'சுரேஷ்', phone:'9842212001',
+        amount:5000, date:'2026-11-10', note:'அவசர கைமாத்து',
+        repayments:[{id:'hr_1', date:'2026-11-25', amount:2000, note:'பகுதி திருப்புதல்'}]
+      }
+    ],
+    deposits:[
+      {
+        id:'dep_1', name:'வேலுசாமி', phone:'9842214001', rate:2, date:'2026-10-05', note:'மாதவட்டி டெபாசிட்',
+        txns:[
+          {id:'dt_1', type:'add', amount:20000, date:'2026-10-05', note:'தொடக்க டெபாசிட்'},
+          {id:'dt_2', type:'interest', amount:400, date:'2026-11-05', note:'அக்டோபர் வட்டி'},
+          {id:'dt_3', type:'interest', amount:400, date:'2026-12-05', note:'நவம்பர் வட்டி'}
+        ]
+      }
+    ],
+    partners:[
+      {
+        id:'pt_1', name:'அசோக்', phone:'9876543210',
+        txns:[
+          {id:'ptx_1', type:'add', amount:24000, date:'2026-10-01', note:'தொடக்க முதலீடு'},
+          {id:'ptx_2', type:'profit', amount:1000, date:'2026-12-02', note:'லாபம் எடுத்தல்'}
+        ]
+      },
+      {
+        id:'pt_2', name:'குமார்', phone:'9842213001',
+        txns:[{id:'ptx_3', type:'add', amount:16000, date:'2026-10-01', note:'கூட்டு முதலீடு'}]
+      }
+    ]
+  };
+}
+
+/* ==================== APP STATE ==================== */
+const S = {
+  tab:'home',
+  autoWeekday:true,
+  selDate:TODAY,
+  selDay:getDow(TODAY),
+  hQ:'', lQ:'', cQ:'',
+  hOpen:{}, lOpen:{}, cOpen:{},
+  lSub:'weekly',
+  expMon:'', expFrom:'', expTo:'', mpMon:11, mpYr:2026,
+  aSub:'balance',
+  capShow:true, balNipShow:true, repNipShow:true,
+  balMode:'all', balY:2026, balM:11, balFrom:'2026-12-01', balTo:TODAY,
+  repMode:'all', repY:2026, repM:11, repFrom:'2026-12-01', repTo:TODAY,
+  histLoanId:null, editPayId:null,
+  ghKind:null, ghId:null, ghEditId:null,
+  cfFn:null,
+  data:null
+};
+
+function load(){
+  try{
+    const raw = SafeStore.get(SK);
+    S.data = raw ? JSON.parse(raw) : demoData();
+  }catch(e){ S.data = demoData(); }
+  if(!S.data || !Array.isArray(S.data.loans)) S.data = demoData();
+  if(!S.data.creds) S.data.creds = {user:'admin', pass:'1234', pin:'0000', secQ:'உங்கள் தொழில் பெயர் என்ன?', secA:'vasool'};
+  if(!S.data.cloud) S.data.cloud = {fbUrl:'', tgTok:'', tgCid:''};
+}
+function save(){ SafeStore.set(SK, JSON.stringify(S.data)); }
+
+/* ==================== LOAN & ACCOUNTING MATH ==================== */
+function cKey(l){ return l.cid || ((l.name||'').trim().toLowerCase()+'|'+nPh(l.phone)); }
+function calcLoan(l){
+  const P = Math.round(Number(l.principal)||0);
+  const ip = Number(l.intPct)||0;
+  const intAmt = Math.round(P * ip / 100);
+  const tot = P + intAmt;
+  const wks = Math.max(1, Number(l.weeks)||10);
+  const due = Math.round(tot / wks);
+  const docFee = Math.round(Number(l.docFee)||0);
+  const paid = (l.payments||[]).reduce((s,p)=>s+Math.round(Number(p.amount)||0), 0);
+  const bal = Math.max(0, tot - paid);
+  return {P, ip, intAmt, tot, wks, due, docFee, paid, bal};
+}
+function paidOn(l, iso){ return (l.payments||[]).filter(p=>p.date===iso).reduce((s,p)=>s+Math.round(Number(p.amount)||0), 0); }
+
+function ptStats(p){
+  let add=0, capOut=0, profOut=0;
+  (p.txns||[]).forEach(t=>{
+    const a = Math.round(Number(t.amount)||0);
+    if(t.type==='add') add+=a;
+    else if(t.type==='capital') capOut+=a;
+    else if(t.type==='profit') profOut+=a;
+  });
+  return {add, capOut, profOut, netCap:Math.max(0, add-capOut)};
+}
+function depStats(d){
+  let add=0, ret=0, intr=0;
+  (d.txns||[]).forEach(t=>{
+    const a = Math.round(Number(t.amount)||0);
+    if(t.type==='add') add+=a;
+    else if(t.type==='return') ret+=a;
+    else if(t.type==='interest') intr+=a;
+  });
+  const prin = Math.max(0, add-ret);
+  const rate = Number(d.rate)||0;
+  return {prin, ret, intr, rate, monInt:Math.round(prin*rate/100)};
+}
+function hlStats(h){
+  const rep = (h.repayments||[]).reduce((s,r)=>s+Math.round(Number(r.amount)||0), 0);
+  return {rep, bal:Math.max(0, Math.round(Number(h.amount)||0)-rep)};
+}
+
+/* Exact Cumulative Accounting Snapshot up to cutoffIso (Guarantees ₹0 Tally) */
+function zeroSnap(){
+  return {
+    ptIn:0, ptCapOut:0, ptNetCap:0, ptProfOut:0,
+    depIn:0, depOut:0, depBal:0, depInt:0,
+    hlTakIn:0, hlTakRep:0, hlTakBal:0,
+    hlGivOut:0, hlGivRep:0, hlGivBal:0,
+    lnPrin:0, lnInt:0, lnDoc:0, lnCol:0, lnNipDed:0, actPend:0, nipPend:0,
+    exp:0, cash:0, gross:0, netProf:0, retProf:0
+  };
+}
+function snapUpTo(cutoff){
+  const cut = cutoff || '9999-12-31';
+  const r = zeroSnap();
+  (S.data.partners||[]).forEach(p=>{
+    (p.txns||[]).forEach(t=>{
+      if((t.date||'')>cut) return;
+      const a = Math.round(Number(t.amount)||0);
+      if(t.type==='add') r.ptIn+=a;
+      else if(t.type==='capital') r.ptCapOut+=a;
+      else if(t.type==='profit') r.ptProfOut+=a;
+    });
+  });
+  r.ptNetCap = r.ptIn - r.ptCapOut;
+
+  (S.data.deposits||[]).forEach(d=>{
+    (d.txns||[]).forEach(t=>{
+      if((t.date||'')>cut) return;
+      const a = Math.round(Number(t.amount)||0);
+      if(t.type==='add') r.depIn+=a;
+      else if(t.type==='return') r.depOut+=a;
+      else if(t.type==='interest') r.depInt+=a;
+    });
+  });
+  r.depBal = r.depIn - r.depOut;
+
+  (S.data.handLoans||[]).forEach(h=>{
+    if((h.date||'')<=cut){
+      const a = Math.round(Number(h.amount)||0);
+      if(h.type==='taken') r.hlTakIn+=a; else r.hlGivOut+=a;
+    }
+    (h.repayments||[]).forEach(rp=>{
+      if((rp.date||'')>cut) return;
+      const a = Math.round(Number(rp.amount)||0);
+      if(h.type==='taken') r.hlTakRep+=a; else r.hlGivRep+=a;
+    });
+  });
+  r.hlTakBal = r.hlTakIn - r.hlTakRep;
+  r.hlGivBal = r.hlGivOut - r.hlGivRep;
+
+  (S.data.loans||[]).forEach(l=>{
+    if((l.date||'')>cut) return;
+    const m = calcLoan(l);
+    const paid = (l.payments||[]).filter(p=>(p.date||'')<=cut).reduce((s,p)=>s+Math.round(Number(p.amount)||0), 0);
+    const excess = Math.max(0, paid - m.tot);
+    const rem = Math.max(0, m.tot - paid);
+    r.lnPrin += m.P;
+    r.lnDoc += m.docFee;
+    r.lnCol += paid;
+    r.lnInt += m.intAmt + excess;
+    const isDed = !!(l.nipDed && (l.nipDedDate||l.date||'')<=cut);
+    if(isDed) r.lnNipDed += rem;
+    else if(l.status==='nip') r.nipPend += rem;
+    else r.actPend += rem;
+  });
+
+  (S.data.expenses||[]).forEach(e=>{
+    if((e.date||'')<=cut) r.exp += Math.round(Number(e.amount)||0);
+  });
+
+  r.cash = r.ptNetCap + r.depBal + r.lnDoc + r.lnCol + r.hlTakBal
+           - r.lnPrin - r.exp - r.depInt - r.hlGivBal - r.ptProfOut;
+  r.gross = r.lnInt + r.lnDoc;
+  r.netProf = r.gross - r.exp - r.depInt - r.lnNipDed;
+  r.retProf = r.netProf - r.ptProfOut;
+  return r;
+}
+
+function ptDrawsInRange(sIso, eIso){
+  const s = sIso||'0000-01-01', e = eIso||'9999-12-31';
+  const prof = {}, cap = {};
+  (S.data.partners||[]).forEach(p=>{
+    (p.txns||[]).forEach(t=>{
+      if((t.date||'')<s || (t.date||'')>e) return;
+      const a = Math.round(Number(t.amount)||0);
+      if(t.type==='profit') prof[p.name] = (prof[p.name]||0)+a;
+      else if(t.type==='capital') cap[p.name] = (cap[p.name]||0)+a;
+    });
+  });
+  return {
+    prof:Object.keys(prof).map(name=>({name, amount:prof[name]})),
+    cap:Object.keys(cap).map(name=>({name, amount:cap[name]}))
+  };
+}
+
+/* ==================== RENDERERS ==================== */
+function renderNav(){
+  const items = [['home','🏠','முகப்பு'],['loans','📋','கடன்கள்'],['expenses','💸','செலவு'],['accounts','📊','கணக்குகள்'],['customers','👥','வாடிக்கையாளர்'],['backup','☁️','பேக்கப்']];
+  $('botNav').innerHTML = items.map(([k,ico,lbl])=>
+    `<button type="button" class="nav-btn ${S.tab===k?'active':''}" onclick="VD.switchTab('${k}')"><span class="nav-ico">${ico}</span><span>${lbl}</span></button>`
+  ).join('');
+}
+
+function renderDayPills(elId){
+  const el = $(elId); if(!el) return;
+  let h = `<button type="button" class="day-pill ${S.selDay==='all'?'active':''}" onclick="VD.setDay('all')">அனைத்து</button>`;
+  DAYS.forEach((d,i)=>{ h += `<button type="button" class="day-pill ${S.selDay===i?'active':''}" onclick="VD.setDay(${i})">${d}</button>`; });
+  el.innerHTML = h;
+}
+
+function renderAutoUI(btnId, hintId){
+  const b = $(btnId), h = $(hintId), dow = getDow(S.selDate);
+  if(b){ b.className = `auto-pill ${S.autoWeekday?'on':'off'} s0`; b.textContent = S.autoWeekday?'⚡ ஆட்டோ கிழமை: ON':'⚡ ஆட்டோ கிழமை: OFF'; }
+  if(h){
+    h.textContent = S.autoWeekday
+      ? `⚡ ${fmtD(S.selDate)} (${DAYS[dow]}): வேறு கிழமை வாடிக்கையாளருக்கு அடுத்த கிழமையில் முன்னோக்கிப் பதியும்.`
+      : `📌 சாதாரண முறை: அனைவருக்கும் ${fmtD(S.selDate)} தேதியிலேயே வசூல் பதியும்.`;
+  }
+}
+
+/* TAB 1: DASHBOARD */
+function renderHome(){
+  setDateUI('hDate', S.selDate);
+  $('hDayBadge').textContent = DAYS[getDow(S.selDate)];
+  renderAutoUI('hAutoBtn', 'hAutoHint');
+  renderDayPills('hDayPills');
+
+  const act = S.data.loans.filter(l=>l.status==='active');
+  const line = S.selDay==='all' ? act : act.filter(l=>Number(l.day)===S.selDay);
+  let target=0, col=0, paidCnt=0;
+  line.forEach(l=>{
+    const m = calcLoan(l), eff = getTargetCollectionDate(S.selDate, l.day), pd = paidOn(l, eff.date);
+    target += m.due; col += pd; if(pd>0) paidCnt++;
+  });
+  const pct = target>0 ? Math.min(100, Math.round(col/target*100)) : 0;
+  $('heroDay').textContent = S.selDay==='all' ? 'அனைத்து லைன்' : DAYS[S.selDay];
+  $('heroRatio').textContent = `(${inr(col)} / ${inr(target)})`;
+  $('heroPct').textContent = `${pct}%`;
+  $('heroBar').style.width = `${pct}%`;
+  $('heroCol').textContent = inr(col);
+  $('heroPend').textContent = inr(Math.max(0, target-col));
+  $('heroPaid').textContent = `${paidCnt} / ${line.length}`;
+  $('heroMiss').textContent = String(Math.max(0, line.length-paidCnt));
+  $('hColLbl').textContent = S.selDay==='all' ? `அனைத்து வசூல் (${fmtD(S.selDate)})` : `${DAYS[S.selDay]} கிழமை வசூல்`;
+  $('hColAmt').textContent = inr(col);
+
+  const q = S.hQ.trim().toLowerCase();
+  const list = line.filter(l=>!q || `${l.name} ${l.phone} ${l.area}`.toLowerCase().includes(q));
+  if(!list.length){ $('hList').innerHTML = `<div class="card tc cm tsm">நடப்பு கடன்கள் இல்லை</div>`; return; }
+
+  $('hList').innerHTML = list.map(l=>{
+    const m = calcLoan(l), eff = getTargetCollectionDate(S.selDate, l.day), pd = paidOn(l, eff.date), op = !!S.hOpen[l.id];
+    return `<div class="acc ${l.reloan?'reloan':''} ${eff.shifted?'shifted':''} ${op?'open':''}">
+      <div class="acc-h" onclick="VD.togOpen('h','${l.id}')">
+        <div class="flx aic gap8 f1">
+          <div class="av">${esc((l.name||'?')[0])}</div>
+          <div class="f1">
+            <div class="flx aic gap4 fwrap">
+              <span class="tmd b8 cr">${esc(l.name)}</span>
+              <span class="bdg bg-i">#${l.no||1}</span>
+              <span class="bdg bg-p">${DAYS[l.day]}</span>
+              ${eff.shifted?`<span class="bdg bg-fwd">⏭️ அடுத்த ${eff.dayName}</span>`:''}
+            </div>
+            <div class="flx aic gap6 mt4 fwrap">
+              ${pd>0?`<span class="bdg bg-grn">✅ ${fmtD(eff.date)}: ${inr(pd)}</span>`:`<span class="bdg bg-rd">பாக்கி: ${inr(m.bal)}</span>`}
+              <span class="txs cm">📍 ${esc(l.area||'-')}</span>
+            </div>
+          </div>
+        </div>
+        <div class="flx aic gap4 s0">
+          ${l.phone?`<a href="tel:${nPh(l.phone)}" onclick="event.stopPropagation()" class="call-a">📞</a>`:''}
+          <span class="acc-arr">${op?'▲':'▼'}</span>
+        </div>
+      </div>
+      <div class="dash-pay">
+        <div class="flx gap6 aic">
+          <input type="number" id="hq_${l.id}" value="${Math.min(m.due,m.bal)||m.due}" inputmode="numeric" style="flex:1">
+          <button type="button" onclick="VD.quickPay('${l.id}','hq')" class="btn b-grn bsm s0">💵 வசூல் (${fmtD(eff.date)})</button>
+        </div>
+      </div>
+      <div class="acc-b">
+        <div class="txs cm">📍 ${esc(l.area||'-')}${l.phone?` • 📞 ${esc(l.phone)}`:''} • வட்டி: ${inr(m.intAmt)} • டாக்: ${inr(m.docFee)}</div>
+        ${renderStat4(m)}
+        <div class="flx gap6 fwrap">
+          <button type="button" onclick="VD.openHist('${l.id}')" class="btn b-sp bxs">📜 வரலாறு</button>
+          <button type="button" onclick="VD.openLoanModal('edit','${l.id}')" class="btn b-out bxs">✏️ திருத்து</button>
+          <button type="button" onclick="VD.openLoanModal('reloan','${l.id}')" class="btn b-tel bxs">➕ மறு கடன்</button>
+          <button type="button" onclick="VD.openLoanModal('renew','${l.id}')" class="btn b-amb bxs">🔄 புதுப்பித்தல்</button>
+          <button type="button" onclick="VD.askNip('${l.id}')" class="btn b-sa bxs">⚠️ நிப்</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* TAB 2: LOANS */
+function renderLoans(){
+  $('lSubTabs').innerHTML = [['weekly','வாராந்திரம்'],['closed','முடிந்தது'],['nip','நிப்']].map(([k,lbl])=>
+    `<button type="button" class="seg-b ${S.lSub===k?'active':''}" onclick="VD.setLSub('${k}')">${lbl}</button>`
+  ).join('');
+  const isW = S.lSub==='weekly';
+  $('lDateBox').classList.toggle('hidden', !isW);
+  if(isW){
+    setDateUI('lDate', S.selDate);
+    $('lDayBadge').textContent = DAYS[getDow(S.selDate)];
+    renderAutoUI('lAutoBtn', 'lAutoHint');
+  }
+  renderDayPills('lDayPills');
+
+  const nips = S.data.loans.filter(l=>l.status==='nip');
+  if(S.lSub==='nip'){
+    $('nipInfo').className = 'card'; $('nipInfo').style.background = '#FFFBEB';
+    $('nipInfo').innerHTML = `<div class="b8 cam tsm">⚠️ நிப் கடன்கள் (${nips.length})</div><div class="txs cm mt4">தேவைப்பட்டால் "✂️ லாபத்தில் கழி" அல்லது "🔄 நடப்பு வாடிக்கையாளராக மாற்று" பயன்படுத்தலாம்.</div>`;
+  } else { $('nipInfo').className = 'hidden'; }
+
+  const q = S.lQ.trim().toLowerCase();
+  const list = S.data.loans.filter(l=>{
+    if(S.lSub==='weekly' && l.status!=='active') return false;
+    if(S.lSub==='closed' && l.status!=='closed') return false;
+    if(S.lSub==='nip' && l.status!=='nip') return false;
+    if(S.selDay!=='all' && Number(l.day)!==S.selDay) return false;
+    if(q && !`${l.name} ${l.phone} ${l.area}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if(!list.length){ $('lList').innerHTML = `<div class="card tc cm tsm">பதிவுகள் இல்லை</div>`; return; }
+
+  $('lList').innerHTML = list.map(l=>{
+    const m = calcLoan(l), op = !!S.lOpen[l.id];
+    const eff = isW ? getTargetCollectionDate(S.selDate, l.day) : {date:TODAY, shifted:false, dayName:DAYS[l.day]};
+    const pd = paidOn(l, eff.date);
+    return `<div class="acc ${l.status==='nip'?'nip':(l.reloan?'reloan':'')} ${eff.shifted?'shifted':''} ${op?'open':''}">
+      <div class="acc-h" onclick="VD.togOpen('l','${l.id}')">
+        <div class="flx aic gap8 f1">
+          <div class="av">${esc((l.name||'?')[0])}</div>
+          <div class="f1">
+            <div class="flx aic gap4 fwrap">
+              <span class="tmd b8 cr">${esc(l.name)}</span>
+              <span class="bdg ${l.reloan?'bg-rs':'bg-i'}">#${l.no||1}</span>
+              <span class="bdg bg-p">${DAYS[l.day]}</span>
+              ${eff.shifted?`<span class="bdg bg-fwd">⏭️ அடுத்த ${eff.dayName}</span>`:''}
+            </div>
+            <div class="flx aic gap6 mt4 fwrap">
+              ${pd>0?`<span class="bdg bg-grn">✅ ${fmtD(eff.date)}: ${inr(pd)}</span>`:`<span class="bdg ${l.status==='closed'?'bg-grn':'bg-rd'}">பாக்கி: ${inr(m.bal)}</span>`}
+              <span class="txs cm">${fmtD(l.date)}</span>
+              ${l.status==='nip'?`<span class="bdg ${l.nipDed?'bg-rd':'bg-gld'}">${l.nipDed?'✅ லாபத்தில் கழிக்கப்பட்டது':'⚠️ நிப்'}</span>`:''}
+            </div>
+          </div>
+        </div>
+        <div class="flx aic gap4 s0">
+          ${l.phone?`<a href="tel:${nPh(l.phone)}" onclick="event.stopPropagation()" class="call-a">📞</a>`:''}
+          <span class="acc-arr">${op?'▲':'▼'}</span>
+        </div>
+      </div>
+      <div class="acc-b">
+        <div class="txs cm">📍 ${esc(l.area||'-')}${l.phone?` • 📞 ${esc(l.phone)}`:''} • வட்டி: ${inr(m.intAmt)} • டாக்: ${inr(m.docFee)}</div>
+        ${renderStat4(m)}
+        ${(l.status==='active'||l.status==='nip')?`
+          <div class="flx gap6 aic">
+            <input type="number" id="lq_${l.id}" value="${Math.min(m.due,m.bal)||m.due}" inputmode="numeric" style="flex:1">
+            <button type="button" onclick="VD.quickPay('${l.id}','lq')" class="btn b-grn bsm s0">💵 வசூல் (${fmtD(eff.date)})</button>
+          </div>`:''}
+        <div class="flx gap6 fwrap">
+          <button type="button" onclick="VD.openHist('${l.id}')" class="btn b-sp bxs">📜 வரலாறு</button>
+          <button type="button" onclick="VD.openLoanModal('edit','${l.id}')" class="btn b-out bxs">✏️ திருத்து</button>
+          ${l.status==='active'?`
+            <button type="button" onclick="VD.openLoanModal('reloan','${l.id}')" class="btn b-tel bxs">➕ மறு கடன்</button>
+            <button type="button" onclick="VD.openLoanModal('renew','${l.id}')" class="btn b-amb bxs">🔄 புதுப்பித்தல்</button>
+            <button type="button" onclick="VD.askNip('${l.id}')" class="btn b-sa bxs">⚠️ நிப்</button>
+          `:''}
+          ${l.status==='nip'?`
+            ${l.nipDed
+              ? `<button type="button" onclick="VD.setNipDed('${l.id}',false)" class="btn b-out bxs">↩️ கழிப்பு ரத்து</button>`
+              : `<button type="button" onclick="VD.askNipDed('${l.id}')" class="btn b-red bxs">✂️ லாபத்தில் கழி</button>`}
+            <button type="button" onclick="VD.restoreNip('${l.id}')" class="btn b-sg bxs">🔄 நடப்பு வாடிக்கையாளராக மாற்று</button>
+          `:''}
+          <button type="button" onclick="VD.askDelLoan('${l.id}')" class="btn b-sr bxs">🗑️ டெலிட்</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* TAB 3: EXPENSES (MONTH/YEAR HOLO WHEEL + DATE RANGE FILTER) */
+function fmtMon(ym){
+  if(!ym) return 'அனைத்து மாதங்கள்';
+  const p = ym.split('-'); return `${MON_F[Number(p[1])-1]||''} ${p[0]}`;
+}
+function syncHoloUI(){
+  $('holoHead').textContent = `${MON_F[S.mpMon]} ${S.mpYr}`;
+  $('wheelMon').querySelectorAll('.holo-item').forEach((el,i)=>el.classList.toggle('sel', i===S.mpMon));
+  $('wheelYr').querySelectorAll('.holo-item').forEach((el,i)=>el.classList.toggle('sel', YEARS[i]===S.mpYr));
+}
+function renderExpenses(){
+  const prev = $('expFCat').value || 'all';
+  if(!$('expCat').options.length){
+    $('expCat').innerHTML = EXP_CATS.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    setDateUI('expDate', TODAY);
+  }
+  $('expFCat').innerHTML = `<option value="all">அனைத்து வகை</option>` + EXP_CATS.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  $('expFCat').value = EXP_CATS.includes(prev) ? prev : 'all';
+
+  $('expMonLbl').textContent = fmtMon(S.expMon);
+  $('expMonLbl').classList.toggle('empty', !S.expMon);
+
+  setDateUI('expFrom', S.expFrom, 'தேதி தேர்வு');
+  setDateUI('expTo', S.expTo, 'தேதி தேர்வு');
+  const hasRange = !!(S.expFrom || S.expTo);
+  $('expRngClr').classList.toggle('hidden', !hasRange);
+
+  const ym = TODAY.slice(0,7);
+  const eT = S.data.expenses.filter(e=>e.date===TODAY).reduce((s,e)=>s+Number(e.amount), 0);
+  const eM = S.data.expenses.filter(e=>(e.date||'').startsWith(ym)).reduce((s,e)=>s+Number(e.amount), 0);
+  const eA = S.data.expenses.reduce((s,e)=>s+Number(e.amount), 0);
+  $('expSum').innerHTML = `
+    <div class="stat"><div class="txs cm">இன்று</div><div class="tsm b9 crd">${inr(eT)}</div></div>
+    <div class="stat"><div class="txs cm">இந்த மாதம்</div><div class="tsm b9 crd">${inr(eM)}</div></div>
+    <div class="stat"><div class="txs cm">மொத்தம்</div><div class="tsm b9 cr">${inr(eA)}</div></div>`;
+
+  const fc = $('expFCat').value;
+  const list = S.data.expenses.filter(e=>{
+    if(fc!=='all' && e.cat!==fc) return false;
+    if(hasRange){
+      const d = e.date || '';
+      if(S.expFrom && d < S.expFrom) return false;
+      if(S.expTo && d > S.expTo) return false;
+    } else if(S.expMon && !(e.date||'').startsWith(S.expMon)){
+      return false;
+    }
+    return true;
+  });
+  const fTot = list.reduce((s,e)=>s+Number(e.amount), 0);
+
+  if(fc!=='all' || S.expMon || hasRange){
+    const perLbl = hasRange
+      ? `${S.expFrom?fmtD(S.expFrom):'தொடக்கம்'} – ${S.expTo?fmtD(S.expTo):'இன்று'}`
+      : fmtMon(S.expMon);
+    $('expFBar').classList.remove('hidden');
+    $('expFBar').innerHTML = `<span>${perLbl} • ${fc==='all'?'அனைத்து வகை':esc(fc)} (${list.length})</span><span class="crd">${inr(fTot)}</span>`;
+  } else {
+    $('expFBar').classList.add('hidden');
+  }
+
+  $('expList').innerHTML = list.length ? list.map(e=>`
+    <div class="card flx jcb aic gap8">
+      <div class="f1">
+        <div class="tsm b8 cr">${esc(e.cat)} <span class="crd">${inr(e.amount)}</span></div>
+        <div class="txs cm">${fmtD(e.date)}${e.note?` • ${esc(e.note)}`:''}</div>
+      </div>
+      <button type="button" onclick="VD.delExp('${e.id}')" class="btn b-sr bxs">🗑️</button>
+    </div>`).join('') : `<div class="card tc cm tsm">செலவுகள் இல்லை</div>`;
+}
+
+/* TAB 4: ACCOUNTS (5 SUB-TABS) */
+function renderAccounts(){
+  $('accSubTabs').innerHTML = [['hand','கைமாத்து'],['deposit','டெபாசிட்'],['balance','பேலன்ஸ்'],['partners','பார்ட்னர்ஸ்'],['report','ரிப்போர்ட்']].map(([k,lbl])=>
+    `<button type="button" class="seg-b ${S.aSub===k?'active':''}" onclick="VD.setASub('${k}')">${lbl}</button>`
+  ).join('');
+  if(S.aSub==='hand') renderHand();
+  else if(S.aSub==='deposit') renderDeposits();
+  else if(S.aSub==='balance') renderBalance();
+  else if(S.aSub==='partners') renderPartners();
+  else renderReport();
+}
+
+function renderHand(){
+  const giv = S.data.handLoans.filter(h=>h.type==='given').reduce((s,h)=>s+hlStats(h).bal, 0);
+  const tak = S.data.handLoans.filter(h=>h.type==='taken').reduce((s,h)=>s+hlStats(h).bal, 0);
+  $('accBody').innerHTML = `
+    <div class="g2">
+      <div class="stat"><div class="txs cm">கொடுத்தது பாக்கி (-)</div><div class="tlg b9 crd">${inr(giv)}</div></div>
+      <div class="stat"><div class="txs cm">வாங்கியது பாக்கி (+)</div><div class="tlg b9 cg">${inr(tak)}</div></div>
+    </div>
+    <div class="card fcol gap8">
+      <div class="b8 cr tsm">🤝 புதிய கைமாத்து</div>
+      <div class="g2">
+        <select id="hlType"><option value="given">கொடுத்தது (-)</option><option value="taken">வாங்கியது (+)</option></select>
+        <div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_hlDate">${fmtD(TODAY)}</span><input type="date" id="hlDate" class="dmy-native" value="${TODAY}"></div>
+      </div>
+      <div class="g2"><input type="text" id="hlName" placeholder="பெயர் *"><input type="number" id="hlAmt" placeholder="தொகை ₹ *" inputmode="numeric"></div>
+      <div class="g2"><input type="tel" id="hlPh" placeholder="போன்"><input type="text" id="hlNote" placeholder="குறிப்பு"></div>
+      <button type="button" onclick="VD.addHand()" class="btn b-roy bsm wf">➕ கைமாத்து சேர்</button>
+    </div>
+    ${S.data.handLoans.map(h=>{
+      const st = hlStats(h);
+      return `<div class="card fcol gap6">
+        <div class="flx jcb aic gap8">
+          <div class="f1">
+            <div class="flx aic gap4"><span class="tsm b8 cr">${esc(h.name)}</span><span class="bdg ${h.type==='given'?'bg-rd':'bg-grn'}">${h.type==='given'?'கொடுத்தது (-)':'வாங்கியது (+)'}</span></div>
+            <div class="txs cm mt4">${fmtD(h.date)} • அசல் ${inr(h.amount)} • திருப்பியது ${inr(st.rep)} • பாக்கி ${inr(st.bal)}</div>
+          </div>
+          <div class="flx gap4 s0">
+            <button type="button" onclick="VD.openGenHist('hand','${h.id}')" class="btn b-sp bxs">📜</button>
+            <button type="button" onclick="VD.askDelHand('${h.id}')" class="btn b-sr bxs">🗑️</button>
+          </div>
+        </div>
+        ${st.bal>0?`<div class="flx gap6"><input type="number" id="hlr_${h.id}" value="${st.bal}" inputmode="numeric" style="flex:1"><button type="button" onclick="VD.repayHand('${h.id}')" class="btn b-grn bxs s0">💵 திருப்பி பதிவு</button></div>`:'<div class="txs b8 cg">✅ முடிந்தது</div>'}
+      </div>`;
+    }).join('')}`;
+}
+
+function renderDeposits(){
+  const deps = S.data.deposits;
+  let tp=0, tm=0, ti=0;
+  deps.forEach(d=>{ const s=depStats(d); tp+=s.prin; tm+=s.monInt; ti+=s.intr; });
+  $('accBody').innerHTML = `
+    <div class="hero-dark">
+      <div class="txs cgd b8">🏦 தொழில் டெபாசிட் (மாதவட்டி)</div>
+      <div class="g3 mt8">
+        <div class="hero-stat"><div class="txs cw" style="font-size:10px">நடப்பு அசல்</div><div class="tsm b9 mt4" style="color:#5EEAD4">${inr(tp)}</div></div>
+        <div class="hero-stat"><div class="txs cw" style="font-size:10px">மாத வட்டி</div><div class="tsm b9 mt4" style="color:#FACC15">${inr(tm)}</div></div>
+        <div class="hero-stat"><div class="txs cw" style="font-size:10px">செலுத்திய வட்டி</div><div class="tsm b9 mt4" style="color:#FDA4AF">${inr(ti)}</div></div>
+      </div>
+    </div>
+    <div class="card fcol gap8">
+      <div class="b8 cr tsm">➕ புதிய டெபாசிட் சேர்</div>
+      <div class="g2"><input type="text" id="depName" placeholder="பெயர் *"><input type="tel" id="depPh" placeholder="போன்"></div>
+      <div class="g2"><input type="number" id="depAmt" placeholder="அசல் ₹ *" inputmode="numeric"><input type="number" id="depRate" value="2" step="0.25" placeholder="மாதவட்டி %"></div>
+      <div class="g2">
+        <div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_depDate">${fmtD(TODAY)}</span><input type="date" id="depDate" class="dmy-native" value="${TODAY}"></div>
+        <input type="text" id="depNote" placeholder="குறிப்பு">
+      </div>
+      <button type="button" onclick="VD.addDeposit()" class="btn b-roy bsm wf">➕ டெபாசிட் சேர்</button>
+    </div>
+    ${deps.map(d=>{
+      const s = depStats(d);
+      return `<div class="card fcol gap8">
+        <div class="flx jcb aic gap8">
+          <div class="f1">
+            <div class="flx aic gap4 fwrap"><span class="tmd b8 cr">${esc(d.name)}</span><span class="bdg bg-gld">${s.rate}% / மாதம்</span></div>
+            <div class="txs cm mt4">${fmtD(d.date)}${d.phone?` • 📱 ${esc(d.phone)}`:''}</div>
+          </div>
+          <div class="flx gap4 s0">
+            ${d.phone?`<a href="tel:${nPh(d.phone)}" class="call-a">📞</a>`:''}
+            <button type="button" onclick="VD.askDelDep('${d.id}')" class="btn b-sr bxs">🗑️</button>
+          </div>
+        </div>
+        <div class="g3">
+          <div class="stat"><div class="txs cm">அசல்</div><div class="tsm b8 cr">${inr(s.prin)}</div></div>
+          <div class="stat"><div class="txs cm">மாத வட்டி</div><div class="tsm b8 cam">${inr(s.monInt)}</div></div>
+          <div class="stat"><div class="txs cm">செலுத்திய வட்டி</div><div class="tsm b8 crd">${inr(s.intr)}</div></div>
+        </div>
+        <div class="flx gap6 fwrap">
+          <button type="button" onclick="VD.openDepAct('${d.id}','interest')" class="btn b-amb bxs">💸 வட்டி செலுத்து</button>
+          <button type="button" onclick="VD.openDepAct('${d.id}','add')" class="btn b-grn bxs">➕ கூடுதல்</button>
+          <button type="button" onclick="VD.openDepAct('${d.id}','return')" class="btn b-sa bxs">↩️ அசல் திருப்பு</button>
+          <button type="button" onclick="VD.openGenHist('dep','${d.id}')" class="btn b-sp bxs">📜 வரலாறு</button>
+        </div>
+      </div>`;
+    }).join('')}`;
+}
+
+function getBalPeriod(){
+  if(S.balMode==='all') return {start:null, end:'9999-12-31', lbl:'அனைத்து காலம்', endLbl:'இன்று வரை'};
+  if(S.balMode==='month'){
+    const st = `${S.balY}-${pad2(S.balM+1)}-01`, en = lastDayOfMon(S.balY, S.balM);
+    return {start:st, end:en, lbl:`${MON_F[S.balM]} ${S.balY}`, endLbl:`${fmtD(en)} வரை`};
+  }
+  if(S.balMode==='year') return {start:`${S.balY}-01-01`, end:`${S.balY}-12-31`, lbl:`${S.balY} வருடம்`, endLbl:`31/12/${S.balY} வரை`};
+  return {start:S.balFrom, end:S.balTo, lbl:`${fmtD(S.balFrom)} – ${fmtD(S.balTo)}`, endLbl:`${fmtD(S.balTo)} வரை`};
+}
+
+function renderBalance(){
+  const per = getBalPeriod(), isAll = S.balMode==='all';
+  const op = isAll ? zeroSnap() : snapUpTo(addDays(per.start, -1));
+  const en = snapUpTo(per.end);
+  const dr = ptDrawsInRange(per.start, per.end);
+
+  const pInt = en.lnInt - op.lnInt, pDoc = en.lnDoc - op.lnDoc, pGross = pInt + pDoc;
+  const pExp = en.exp - op.exp, pDepInt = en.depInt - op.depInt, pNipDed = en.lnNipDed - op.lnNipDed;
+  const pNet = pGross - pExp - pDepInt - pNipDed;
+  const pProfOut = en.ptProfOut - op.ptProfOut;
+  const pRet = pNet - pProfOut;
+
+  const totAssets = S.balNipShow ? (en.cash + en.actPend + en.nipPend + en.hlGivBal) : (en.cash + en.actPend + en.hlGivBal);
+  const eqProf = S.balNipShow ? en.retProf : (en.retProf - en.nipPend);
+  const totLiab = en.ptNetCap + en.depBal + en.hlTakBal + eqProf;
+  const diff = Math.round(totAssets - totLiab);
+
+  let perCtrl = '';
+  if(S.balMode==='month') perCtrl = `<div class="per-step"><button type="button" onclick="VD.stepBalM(-1)" class="per-step-btn">‹</button><div class="per-step-lbl">📅 ${MON_F[S.balM]} ${S.balY}</div><button type="button" onclick="VD.stepBalM(1)" class="per-step-btn">›</button></div>`;
+  else if(S.balMode==='year') perCtrl = `<div class="per-step"><button type="button" onclick="VD.stepBalY(-1)" class="per-step-btn">‹</button><div class="per-step-lbl">📅 ${S.balY} வருடம்</div><button type="button" onclick="VD.stepBalY(1)" class="per-step-btn">›</button></div>`;
+  else if(S.balMode==='custom') perCtrl = `<div class="g2"><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_balFrom">${fmtD(S.balFrom)}</span><input type="date" id="balFrom" class="dmy-native" value="${S.balFrom}"></div><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_balTo">${fmtD(S.balTo)}</span><input type="date" id="balTo" class="dmy-native" value="${S.balTo}"></div></div>`;
+
+  $('accBody').innerHTML = `
+    <div class="hero-dark" style="cursor:pointer" onclick="VD.togCap()">
+      <div class="flx jcb aic"><span class="txs cgd b8">பார்ட்னர்ஸ் நிகர முதலீடு (Total Capital)</span><span class="txs cw">👁️ ${S.capShow?'மறை':'காட்டு'}</span></div>
+      <div class="t2xl b9 cw mt4">${S.capShow?inr(en.ptNetCap):'₹ •••••'}</div>
+    </div>
+    <div class="card fcol gap8">
+      <div class="flx jcb aic"><span class="txs cr b8">⚖️ பேலன்ஸ் ஷீட் &amp; கையிருப்பு</span><button type="button" onclick="VD.togBalNip()" class="btn b-sa bxs">👁️ ${S.balNipShow?'நிப் மறை':'நிப் காட்டு'}</button></div>
+      <div class="seg g4">
+        <button type="button" onclick="VD.setBalMode('all')" class="seg-b ${S.balMode==='all'?'active':''}">அனைத்து காலம்</button>
+        <button type="button" onclick="VD.setBalMode('month')" class="seg-b ${S.balMode==='month'?'active':''}">இந்த மாதம்</button>
+        <button type="button" onclick="VD.setBalMode('year')" class="seg-b ${S.balMode==='year'?'active':''}">இந்த வருடம்</button>
+        <button type="button" onclick="VD.setBalMode('custom')" class="seg-b ${S.balMode==='custom'?'active':''}">தனிப்பயன்</button>
+      </div>
+      ${perCtrl}
+    </div>
+
+    <div class="rep-box">
+      <div class="rep-h"><span>💰 1. கையிருப்பு கணக்கு (${per.lbl})</span><span>தொகை</span></div>
+      ${!isAll?`<div class="rep-r rep-open"><span>📌 முந்தைய கையிருப்பு (தொடக்க இருப்பு)</span><span>${inr(op.cash)}</span></div>`:''}
+      <div class="rep-r"><span>1. பார்ட்னர்ஸ் முதலீடு (+)</span><span class="cr">${S.capShow?'+ '+inr(en.ptIn-op.ptIn):'₹ •••'}</span></div>
+      <div class="rep-r"><span>2. டெபாசிட் அசல் வரவு (+)</span><span class="cg">+ ${inr(en.depIn-op.depIn)}</span></div>
+      <div class="rep-r"><span>3. டாக்குமெண்ட் கட்டணம் (+)</span><span class="cg">+ ${inr(pDoc)}</span></div>
+      <div class="rep-r"><span>4. மொத்த கடன் வசூல் (+)</span><span class="cg">+ ${inr(en.lnCol-op.lnCol)}</span></div>
+      <div class="rep-r"><span>5. கைமாத்து வரவு (+)</span><span class="cg">+ ${inr((en.hlTakIn-op.hlTakIn)+(en.hlGivRep-op.hlGivRep))}</span></div>
+      <div class="rep-r"><span>6. மொத்த கடன் வழங்கியது (-)</span><span class="crd">- ${inr(en.lnPrin-op.lnPrin)}</span></div>
+      <div class="rep-r"><span>7. மொத்த செலவுகள் (-)</span><span class="crd">- ${inr(pExp)}</span></div>
+      <div class="rep-r"><span>8. டெபாசிட் வட்டி (-)</span><span class="crd">- ${inr(pDepInt)}</span></div>
+      ${(en.depOut-op.depOut)>0?`<div class="rep-r"><span>9. டெபாசிட் அசல் திருப்பியது (-)</span><span class="crd">- ${inr(en.depOut-op.depOut)}</span></div>`:''}
+      <div class="rep-r"><span>10. கைமாத்து கொடுத்தது/திருப்பியது (-)</span><span class="crd">- ${inr((en.hlGivOut-op.hlGivOut)+(en.hlTakRep-op.hlTakRep))}</span></div>
+      ${dr.prof.map(r=>`<div class="rep-r rep-draw"><span>• பார்ட்னர்ஸ் பணம் எடுத்தல் — ${esc(r.name)} (லாபம்) (-)</span><span class="crd">- ${inr(r.amount)}</span></div>`).join('')}
+      ${dr.cap.map(r=>`<div class="rep-r" style="background:#FEF2F2;color:#991B1B"><span>• பார்ட்னர்ஸ் பணம் எடுத்தல் — ${esc(r.name)} (முதல்) (-)</span><span class="crd">- ${inr(r.amount)}</span></div>`).join('')}
+      <div class="rep-r rep-prof"><span>💰 முடிவு கையிருப்பு (Cash in Hand)</span><span>${inr(en.cash)}</span></div>
+    </div>
+
+    <div class="rep-box">
+      <div class="rep-h"><span>📈 2. லாப - நஷ்ட கணக்கு (${per.lbl})</span><span>தொகை</span></div>
+      <div class="rep-r"><span>கடன் வட்டி (+)</span><span class="cr">+ ${inr(pInt)}</span></div>
+      <div class="rep-r"><span>டாக்குமெண்ட் கட்டணம் (+)</span><span class="cam">+ ${inr(pDoc)}</span></div>
+      <div class="rep-r rep-sub"><span>மொத்த வருமானம் (Gross Profit)</span><span>${inr(pGross)}</span></div>
+      <div class="rep-r"><span>மொத்த செலவுகள் (-)</span><span class="crd">- ${inr(pExp)}</span></div>
+      <div class="rep-r"><span>டெபாசிட் வட்டி (-)</span><span class="crd">- ${inr(pDepInt)}</span></div>
+      ${pNipDed>0?`<div class="rep-r" style="background:#FEF2F2;color:#991B1B"><span>நிப் லாபத்தில் கழித்தது (-)</span><span>- ${inr(pNipDed)}</span></div>`:''}
+      <div class="rep-r" style="background:#ECFDF5;color:#065F46"><span>நிகர லாபம் (Net Profit)</span><span>${inr(pNet)}</span></div>
+      ${dr.prof.map(r=>`<div class="rep-r rep-draw"><span>• பார்ட்னர்ஸ் பணம் எடுத்தல் — ${esc(r.name)} (லாபம்) (-)</span><span class="crd">- ${inr(r.amount)}</span></div>`).join('')}
+      <div class="rep-r rep-prof"><span>எஞ்சிய லாபம்</span><span>${inr(pRet)}</span></div>
+    </div>
+
+    <div class="rep-box">
+      <div class="rep-h"><span>⚖️ 3. முழு பேலன்ஸ் ஷீட் டேலி (${per.endLbl})</span><span>தொகை</span></div>
+      <div class="rep-r rep-sec"><span>📦 சொத்துகள் (Assets)</span><span></span></div>
+      <div class="rep-r"><span>• முடிவு கையிருப்பு</span><span>${inr(en.cash)}</span></div>
+      <div class="rep-r"><span>• வரவேண்டிய நடப்பு பாக்கி</span><span>${inr(en.actPend)}</span></div>
+      ${S.balNipShow && en.nipPend>0?`<div class="rep-r rep-nip"><span>• நிப் பாக்கி</span><span>${inr(en.nipPend)}</span></div>`:''}
+      <div class="rep-r"><span>• கைமாத்து கொடுத்த மீதி</span><span>${inr(en.hlGivBal)}</span></div>
+      <div class="rep-r rep-sub"><span>மொத்த சொத்து (Total Assets)</span><span>${inr(totAssets)}</span></div>
+      <div class="rep-r rep-sec"><span>🏛️ பொறுப்புகள் &amp; மூலதனம்</span><span></span></div>
+      <div class="rep-r"><span>• பார்ட்னர்ஸ் நிகர முதலீடு</span><span>${S.capShow?inr(en.ptNetCap):'₹ •••'}</span></div>
+      <div class="rep-r"><span>• டெபாசிட் மீதி அசல்</span><span>${inr(en.depBal)}</span></div>
+      <div class="rep-r"><span>• கைமாத்து வாங்கிய மீதி</span><span>${inr(en.hlTakBal)}</span></div>
+      <div class="rep-r"><span>• எஞ்சிய மொத்த நிகர லாபம்</span><span class="cg">${inr(eqProf)}</span></div>
+      <div class="rep-r rep-sub"><span>மொத்த பொறுப்பு &amp; லாபம்</span><span>${inr(totLiab)}</span></div>
+      <div class="rep-r rep-prof" style="justify-content:center"><span>${diff===0?'✅ 100% டேலி (வித்தியாசம்: ₹0)':`⚠️ வித்தியாசம்: ${inr(diff)}`}</span></div>
+    </div>`;
+}
+
+function renderPartners(){
+  const pts = S.data.partners;
+  const tot = pts.reduce((s,p)=>s+ptStats(p).netCap, 0);
+  $('accBody').innerHTML = `
+    <div class="hero-dark"><div class="txs cgd b8">🤝 மொத்த பார்ட்னர்ஸ் முதலீடு</div><div class="t2xl b9 cw mt4">${inr(tot)}</div></div>
+    <div class="card fcol gap8">
+      <div class="b8 cr tsm">➕ பார்ட்னர் சேர்</div>
+      <div class="g2"><input type="text" id="ptName" placeholder="பெயர் *"><input type="tel" id="ptPh" placeholder="போன்"></div>
+      <div class="g2">
+        <input type="number" id="ptAmt" placeholder="முதலீடு ₹ *" inputmode="numeric">
+        <div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_ptDate">${fmtD(TODAY)}</span><input type="date" id="ptDate" class="dmy-native" value="${TODAY}"></div>
+      </div>
+      <button type="button" onclick="VD.addPartner()" class="btn b-roy bsm wf">➕ பார்ட்னர் சேர்</button>
+    </div>
+    ${pts.map(p=>{
+      const s = ptStats(p);
+      const pct = tot>0 ? Math.round(s.netCap/tot*1000)/10 : 0;
+      return `<div class="card fcol gap8">
+        <div class="flx jcb aic gap8">
+          <div><div class="tmd b8 cr">${esc(p.name)}</div><div class="txs cm">${p.phone?`📱 ${esc(p.phone)}`:''}</div></div>
+          <div class="pt-pct-badge">${pct%1===0?pct:pct.toFixed(1)}%</div>
+        </div>
+        <div class="g3">
+          <div class="stat"><div class="txs cm">நடப்பு முதல்</div><div class="tsm b8 cr">${inr(s.netCap)}</div></div>
+          <div class="stat"><div class="txs cm">லாபம் எடுத்தது</div><div class="tsm b8 cam">${inr(s.profOut)}</div></div>
+          <div class="stat"><div class="txs cm">முதல் எடுத்தது</div><div class="tsm b8 crd">${inr(s.capOut)}</div></div>
+        </div>
+        <div class="flx gap6 fwrap">
+          <button type="button" onclick="VD.openPtAct('${p.id}','add')" class="btn b-grn bxs">➕ முதலீடு சேர்</button>
+          <button type="button" onclick="VD.openPtAct('${p.id}','withdraw')" class="btn b-amb bxs">💸 பணம் எடுத்தல்</button>
+          <button type="button" onclick="VD.openGenHist('pt','${p.id}')" class="btn b-sp bxs">📜 வரலாறு</button>
+          <button type="button" onclick="VD.askDelPartner('${p.id}','${escJs(p.name)}')" class="btn b-sr bxs">🗑️ டெலிட்</button>
+        </div>
+      </div>`;
+    }).join('')}`;
+}
+
+function renderReport(){
+  let s='0000-01-01', e='9999-12-31', lbl='அனைத்து காலம்', daysLbl='';
+  if(S.repMode==='month'){
+    s=`${S.repY}-${pad2(S.repM+1)}-01`; e=lastDayOfMon(S.repY,S.repM);
+    S.repFrom=s; S.repTo=e;
+    lbl=`${MON_F[S.repM]} ${S.repY}`; daysLbl=`${daysBetween(s,e)} நாட்கள்`;
+  } else if(S.repMode==='year'){
+    s=`${S.repY}-01-01`; e=`${S.repY}-12-31`;
+    S.repFrom=s; S.repTo=e;
+    lbl=`${S.repY} வருடம்`; daysLbl=`${daysBetween(s,e)} நாட்கள்`;
+  } else if(S.repMode==='custom'){
+    if(S.repFrom > S.repTo) S.repTo = S.repFrom;
+    s=S.repFrom; e=S.repTo;
+    const dc = daysBetween(s,e);
+    lbl=`${fmtD(s)} – ${fmtD(e)}`; daysLbl=`${dc} ${dc===1?'நாள்':'நாட்கள்'}`;
+  }
+
+  const issued = S.data.loans.filter(l=>(l.date||'')>=s && (l.date||'')<=e);
+  const prin = issued.reduce((a,l)=>a+calcLoan(l).P, 0);
+  const intr = issued.reduce((a,l)=>a+calcLoan(l).intAmt, 0);
+  const doc = issued.reduce((a,l)=>a+calcLoan(l).docFee, 0);
+  let col=0, nipHold=0, nipDed=0;
+  S.data.loans.forEach(l=>{
+    (l.payments||[]).forEach(p=>{ if((p.date||'')>=s && (p.date||'')<=e) col+=Math.round(Number(p.amount)||0); });
+    if(l.status==='nip'){
+      const m = calcLoan(l);
+      if(l.nipDed && (l.nipDedDate||l.date||'')>=s && (l.nipDedDate||l.date||'')<=e) nipDed+=m.bal;
+      else if(!l.nipDed && (l.date||'')>=s && (l.date||'')<=e) nipHold+=m.bal;
+    }
+  });
+  const exp = S.data.expenses.filter(x=>(x.date||'')>=s && (x.date||'')<=e).reduce((a,x)=>a+Math.round(Number(x.amount)||0), 0);
+  let depInt=0;
+  S.data.deposits.forEach(d=>(d.txns||[]).forEach(t=>{ if(t.type==='interest' && (t.date||'')>=s && (t.date||'')<=e) depInt+=Math.round(Number(t.amount)||0); }));
+  const net = intr + doc - exp - depInt - nipDed;
+
+  let stepCtrl='';
+  if(S.repMode==='month') stepCtrl = `<div class="per-step"><button type="button" onclick="VD.stepRepM(-1)" class="per-step-btn">‹</button><div class="per-step-lbl">📅 ${MON_F[S.repM]} ${S.repY}</div><button type="button" onclick="VD.stepRepM(1)" class="per-step-btn">›</button></div>`;
+  else if(S.repMode==='year') stepCtrl = `<div class="per-step"><button type="button" onclick="VD.stepRepY(-1)" class="per-step-btn">‹</button><div class="per-step-lbl">📅 ${S.repY} வருடம்</div><button type="button" onclick="VD.stepRepY(1)" class="per-step-btn">›</button></div>`;
+
+  const isQ = d => S.repMode==='custom' && S.repTo===TODAY && S.repFrom===addDays(TODAY,-(d-1));
+  const fVal = S.repMode==='all' ? '' : s;
+  const tVal = S.repMode==='all' ? '' : e;
+
+  $('accBody').innerHTML = `
+    <div class="card fcol gap8">
+      <div class="flx jcb aic gap6">
+        <span class="txs cr b8">📊 ரிப்போர்ட் (${lbl})</span>
+        <button type="button" onclick="VD.togRepNip()" class="btn b-sa bxs s0">👁️ ${S.repNipShow?'நிப் மறை':'நிப் காட்டு'}</button>
+      </div>
+      <div class="seg g4">
+        <button type="button" onclick="VD.setRepMode('all')" class="seg-b ${S.repMode==='all'?'active':''}">அனைத்து காலம்</button>
+        <button type="button" onclick="VD.setRepMode('month')" class="seg-b ${S.repMode==='month'?'active':''}">இந்த மாதம்</button>
+        <button type="button" onclick="VD.setRepMode('year')" class="seg-b ${S.repMode==='year'?'active':''}">இந்த வருடம்</button>
+        <button type="button" onclick="VD.setRepMode('custom')" class="seg-b ${S.repMode==='custom'?'active':''}">📅 தேதி ரேஞ்ச்</button>
+      </div>
+      ${stepCtrl}
+      <div class="sub-box fcol gap6">
+        <div class="flx jcb aic gap6">
+          <span class="txs b8 cr">📆 நாட்கள் ரேஞ்ச் தேர்வு</span>
+          ${daysLbl?`<span class="bdg bg-p">${daysLbl}</span>`:''}
+        </div>
+        <div class="g2">
+          <div>
+            <label class="lbl">தொடக்க தேதி (From)</label>
+            <div class="dmy-box"><span>📅</span><span class="dmy-val ${fVal?'':'empty'}" id="disp_repFrom">${fVal?fmtD(fVal):'தேதி தேர்வு'}</span><input type="date" id="repFrom" class="dmy-native" value="${fVal}"></div>
+          </div>
+          <div>
+            <label class="lbl">முடிவு தேதி (To)</label>
+            <div class="dmy-box"><span>📅</span><span class="dmy-val ${tVal?'':'empty'}" id="disp_repTo">${tVal?fmtD(tVal):'தேதி தேர்வு'}</span><input type="date" id="repTo" class="dmy-native" value="${tVal}"></div>
+          </div>
+        </div>
+        <div class="g3">
+          <button type="button" onclick="VD.setRepQuick(1)" class="btn ${isQ(1)?'b-roy':'b-sp'} bxs">இன்று (1 நாள்)</button>
+          <button type="button" onclick="VD.setRepQuick(7)" class="btn ${isQ(7)?'b-roy':'b-sp'} bxs">7 நாட்கள்</button>
+          <button type="button" onclick="VD.setRepQuick(30)" class="btn ${isQ(30)?'b-roy':'b-sp'} bxs">30 நாட்கள்</button>
+        </div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="stat"><div class="txs cm">வழங்கிய கடன்கள் (${issued.length})</div><div class="tmd b9 cr mt4">${inr(prin)}</div></div>
+      <div class="stat"><div class="txs cm">மொத்த வசூல்</div><div class="tmd b9 cg mt4">${inr(col)}</div></div>
+      <div class="stat"><div class="txs cm">செலவு + டெ.வட்டி</div><div class="tmd b9 crd mt4">${inr(exp+depInt)}</div></div>
+      <div class="stat"><div class="txs cm">நிகர லாபம்</div><div class="tmd b9 ${net>=0?'cg':'crd'} mt4">${inr(net)}</div></div>
+    </div>
+    <div class="rep-box">
+      <div class="rep-h"><span>📊 விவரம்</span><span>தொகை</span></div>
+      <div class="rep-r"><span>கடன் அசல்</span><span class="cr">${inr(prin)}</span></div>
+      <div class="rep-r"><span>கடன் வட்டி (+)</span><span class="cr">+ ${inr(intr)}</span></div>
+      <div class="rep-r"><span>டாக்குமெண்ட் கட்டணம் (+)</span><span class="cam">+ ${inr(doc)}</span></div>
+      <div class="rep-r"><span>மொத்த வசூல்</span><span class="cg">${inr(col)}</span></div>
+      <div class="rep-r"><span>செலவுகள் (-)</span><span class="crd">- ${inr(exp)}</span></div>
+      <div class="rep-r"><span>டெபாசிட் வட்டி (-)</span><span class="crd">- ${inr(depInt)}</span></div>
+      ${S.repNipShow?`<div class="rep-r rep-nip"><span>⚠️ நிப் பாக்கி</span><span>${inr(nipHold)}</span></div>`:''}
+      ${S.repNipShow && nipDed>0?`<div class="rep-r" style="background:#FEF2F2;color:#991B1B"><span>✂️ நிப் கழித்தது (-)</span><span>- ${inr(nipDed)}</span></div>`:''}
+      <div class="rep-r rep-prof"><span>நிகர லாபம்</span><span>${inr(net)}</span></div>
+    </div>`;
+}
+
+/* TAB 5: CUSTOMERS */
+function renderCustomers(){
+  const q = S.cQ.trim().toLowerCase(), map = {};
+  S.data.loans.forEach(l=>{
+    if(q && !`${l.name} ${l.phone} ${l.area}`.toLowerCase().includes(q)) return;
+    const k = cKey(l);
+    if(!map[k]) map[k] = {key:k, name:l.name, phone:l.phone, area:l.area, loans:[]};
+    map[k].loans.push(l);
+  });
+  const list = Object.values(map);
+  $('cList').innerHTML = list.length ? list.map(c=>{
+    const op = !!S.cOpen[c.key];
+    const pend = c.loans.reduce((s,l)=>s+(l.status==='active'?calcLoan(l).bal:0), 0);
+    return `<div class="acc ${op?'open':''}">
+      <div class="acc-h" onclick="VD.togOpen('c','${escJs(c.key)}')">
+        <div class="flx aic gap8 f1">
+          <div class="av">${esc((c.name||'?')[0])}</div>
+          <div class="f1">
+            <div class="tmd b8 cr">${esc(c.name)}</div>
+            <div class="txs cm mt4">📍 ${esc(c.area||'-')} • பாக்கி: <strong class="crd">${inr(pend)}</strong></div>
+          </div>
+        </div>
+        <div class="flx aic gap4 s0">
+          ${c.phone?`<a href="tel:${nPh(c.phone)}" onclick="event.stopPropagation()" class="call-a">📞 அழை</a>`:''}
+          <button type="button" onclick="event.stopPropagation();VD.askDelCust('${escJs(c.key)}','${escJs(c.name)}')" class="btn b-sr bxs">🗑️</button>
+          <span class="acc-arr">${op?'▲':'▼'}</span>
+        </div>
+      </div>
+      <div class="acc-b">
+        ${c.loans.map(l=>{
+          const m = calcLoan(l);
+          return `<div class="sub-box fcol gap6">
+            <div class="flx jcb aic gap6">
+              <div>
+                <div class="tsm b8 cr">#${l.no||1} (${DAYS[l.day]}) • ${fmtD(l.date)}</div>
+                <div class="txs cm">வட்டி: ${inr(m.intAmt)} • டாக்: ${inr(m.docFee)}</div>
+              </div>
+              <div class="flx gap4"><button type="button" onclick="VD.openHist('${l.id}')" class="btn b-sp bxs">📜</button><button type="button" onclick="VD.askDelLoan('${l.id}')" class="btn b-sr bxs">🗑️</button></div>
+            </div>
+            ${renderStat4(m)}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('') : `<div class="card tc cm tsm">வாடிக்கையாளர்கள் இல்லை</div>`;
+}
+
+/* TAB 6: BACKUP */
+function renderBackup(){
+  const c = S.data.creds, cl = S.data.cloud;
+  $('setU').value = c.user||'admin'; $('setP').value = c.pass||'1234';
+  $('setPin').value = c.pin||'0000'; $('setSecQ').value = c.secQ||''; $('setSecA').value = c.secA||'';
+  $('fbUrl').value = cl.fbUrl||''; $('tgTok').value = cl.tgTok||''; $('tgCid').value = cl.tgCid||'';
+}
+
+/* ==================== PUBLIC API (window.VD) ==================== */
+window.VD = {
+  login(ev){
+    if(ev) ev.preventDefault();
+    if(!S.data) load();
+    const u = ($('loginUser').value||'').trim(), p = $('loginPass').value||'';
+    if(u === S.data.creds.user && p === S.data.creds.pass){
+      $('loginScreen').style.display = 'none';
+      $('appShell').style.display = 'flex';
+      this.switchTab(S.tab || 'home');
+      toast('✅ வரவேற்கிறோம்! Vasool Dairy திறந்தது');
+    } else { toast('பயனர் பெயர் அல்லது கடவுச்சொல் தவறு', '#DC2626'); }
+  },
+  logout(){
+    $('appShell').style.display = 'none';
+    $('loginScreen').style.display = 'flex';
+  },
+  toggleLoginPass(){
+    const i = $('loginPass'), b = $('loginEye');
+    const show = i.type === 'password';
+    i.type = show ? 'text' : 'password';
+    b.textContent = show ? '🙈' : '👁️';
+  },
+  openForgot(){
+    if(!S.data) load();
+    $('fpPin').value=''; $('fpSecA').value=''; $('fpNew').value=''; $('fpConf').value='';
+    $('fpSecQ').textContent = '❓ ' + (S.data.creds.secQ || 'உங்கள் தொழில் பெயர் என்ன?');
+    $('fpMsg').className = 'diag hidden';
+    this.setFpMode('pin');
+    $('fpModal').classList.remove('hidden');
+  },
+  setFpMode(m){
+    $('fpMode').value = m;
+    $('fpBtnPin').classList.toggle('active', m==='pin');
+    $('fpBtnSec').classList.toggle('active', m==='sec');
+    $('fpPinBox').classList.toggle('hidden', m!=='pin');
+    $('fpSecBox').classList.toggle('hidden', m!=='sec');
+  },
+  submitForgot(){
+    const c = S.data.creds, m = $('fpMode').value, np = ($('fpNew').value||'').trim(), cp = ($('fpConf').value||'').trim(), box = $('fpMsg');
+    if(m==='pin' && ($('fpPin').value||'').trim() !== String(c.pin||'0000')){
+      box.className='diag err'; box.textContent='❌ மீட்பு PIN தவறானது!'; return;
+    }
+    if(m==='sec' && ($('fpSecA').value||'').trim().toLowerCase() !== String(c.secA||'vasool').toLowerCase()){
+      box.className='diag err'; box.textContent='❌ பாதுகாப்பு பதில் தவறானது!'; return;
+    }
+    if(np.length<3 || np!==cp){
+      box.className='diag err'; box.textContent='❌ புதிய கடவுச்சொல் குறைந்தது 3 எழுத்து & பொருந்த வேண்டும்!'; return;
+    }
+    S.data.creds.pass = np; save();
+    $('loginUser').value = c.user; $('loginPass').value = np;
+    box.className='diag ok'; box.innerHTML=`✅ புதிய கடவுச்சொல் சேமிக்கப்பட்டது! பயனர் பெயர்: <strong>${esc(c.user)}</strong>`;
+    toast('✅ கடவுச்சொல் மாற்றப்பட்டது');
+    setTimeout(()=>this.closeM('fpModal'), 1500);
+  },
+
+  switchTab(k){
+    S.tab = k;
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    const el = $('tab-'+k); if(el) el.classList.add('active');
+    renderNav();
+    if(k==='home') renderHome();
+    else if(k==='loans') renderLoans();
+    else if(k==='expenses') renderExpenses();
+    else if(k==='accounts') renderAccounts();
+    else if(k==='customers') renderCustomers();
+    else if(k==='backup') renderBackup();
+  },
+  refresh(){ this.switchTab(S.tab); },
+
+  toggleAutoWeekday(){
+    S.autoWeekday = !S.autoWeekday;
+    this.refresh();
+    toast(S.autoWeekday?'⚡ ஆட்டோ கிழமை ON':'📌 ஆட்டோ கிழமை OFF', S.autoWeekday?'#059669':'#475569');
+  },
+  setDay(d){ S.selDay = d; this.refresh(); },
+  setLSub(s){ S.lSub = s; renderLoans(); },
+  togOpen(kind, id){
+    const map = kind==='h'?S.hOpen:(kind==='l'?S.lOpen:S.cOpen);
+    map[id] = !map[id];
+    this.refresh();
+  },
+  onSearch(kind, val){
+    S[kind+'Q'] = val;
+    $(kind+'SearchClr').classList.toggle('hidden', !val);
+    this.refresh();
+  },
+  clrSearch(kind){
+    $(kind+'Search').value = ''; S[kind+'Q'] = '';
+    $(kind+'SearchClr').classList.add('hidden');
+    this.refresh();
+  },
+
+  quickPay(id, pref){
+    const l = S.data.loans.find(x=>x.id===id); if(!l) return;
+    const amt = Math.round(Number($(pref+'_'+id).value)||0);
+    if(amt<=0){ toast('சரியான தொகை உள்ளிடவும்','#DC2626'); return; }
+    const eff = getTargetCollectionDate(S.selDate, l.day);
+    l.payments.push({id:uid('pay'), date:eff.date, amount:amt, note:eff.shifted?`வசூல் (அடுத்த ${eff.dayName})`:'வசூல்'});
+    if(l.status==='active' && calcLoan(l).bal<=0) l.status = 'closed';
+    save(); this.refresh();
+    toast(`✅ ${l.name}: ${inr(amt)} (${fmtD(eff.date)}) வசூல் சேமிக்கப்பட்டது`);
+  },
+
+  /* Loan Modal */
+  openLoanModal(mode, refId){
+    $('lfDay').innerHTML = DAYS.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+    const maxNo = S.data.loans.reduce((m,x)=>Math.max(m, Number(x.no)||0), 0);
+    $('lfId').value=''; $('lfCid').value=''; $('lfMode').value=mode; $('lfRenewId').value=''; $('lfNo').value=String(maxNo+1);
+    $('lfBanner').className='hidden';
+
+    if(mode==='edit'){
+      const l = S.data.loans.find(x=>x.id===refId); if(!l) return;
+      $('lmTitle').textContent = `✏️ திருத்து — ${l.name}`;
+      $('lfId').value=l.id; $('lfCid').value=cKey(l); $('lfNo').value=String(l.no||1);
+      $('lfName').value=l.name; $('lfPhone').value=l.phone||''; $('lfArea').value=l.area||'';
+      setDateUI('lfDate', l.date); $('lfDay').value=String(l.day);
+      $('lfPrin').value=l.principal; $('lfInt').value=l.intPct; $('lfDoc').value=l.docFee; $('lfWks').value=l.weeks;
+    } else {
+      const ref = refId ? S.data.loans.find(x=>x.id===refId) : null;
+      $('lfName').value = ref?ref.name:''; $('lfPhone').value = ref?(ref.phone||''):''; $('lfArea').value = ref?(ref.area||''):'';
+      $('lfCid').value = ref?cKey(ref):'';
+      setDateUI('lfDate', TODAY);
+      $('lfDay').value = String(ref ? ref.day : (S.selDay==='all'?getDow(TODAY):S.selDay));
+      $('lfPrin').value='10000'; $('lfInt').value='25'; $('lfDoc').value='500'; $('lfWks').value='10';
+      if(mode==='reloan' && ref){ $('lmTitle').textContent=`➕ மறு கடன் — ${ref.name}`; }
+      else if(mode==='renew' && ref){ $('lmTitle').textContent=`🔄 புதுப்பித்தல் — ${ref.name}`; $('lfRenewId').value=ref.id; }
+      else { $('lmTitle').textContent='+ புதிய கடன்'; }
+    }
+    this.calcLoanPrev(false);
+    $('loanModal').classList.remove('hidden');
+  },
+  calcLoanPrev(autoDoc){
+    const P = Math.round(Number($('lfPrin').value)||0);
+    if(autoDoc && !$('lfId').value) $('lfDoc').value = Math.round(P*0.05);
+    const ip = Number($('lfInt').value)||0, doc = Math.round(Number($('lfDoc').value)||0), w = Math.max(1, Number($('lfWks').value)||10);
+    const intA = Math.round(P*ip/100), tot = P+intA;
+    $('lfPrev').textContent = `கட்ட வேண்டியது: ${inr(tot)} (வட்டி ${inr(intA)}) • வாரம்: ${inr(Math.round(tot/w))} • கையில் தருவது: ${inr(P-doc)}`;
+  },
+  saveLoan(){
+    const name = ($('lfName').value||'').trim(), P = Math.round(Number($('lfPrin').value)||0);
+    if(!name || P<=0){ toast('பெயர் மற்றும் அசல் கட்டாயம்','#DC2626'); return; }
+    const id = $('lfId').value, mode = $('lfMode').value;
+    const obj = {
+      id:id||uid('ln'), cid:$('lfCid').value||uid('c'), no:Number($('lfNo').value)||1,
+      reloan:mode==='reloan', status:'active', name, phone:($('lfPhone').value||'').trim(),
+      area:($('lfArea').value||'').trim(), day:Number($('lfDay').value)||0,
+      date:$('lfDate').value||TODAY, principal:P, intPct:Number($('lfInt').value)||0,
+      docFee:Math.round(Number($('lfDoc').value)||0), weeks:Math.max(1, Number($('lfWks').value)||10),
+      nipDed:false, nipDedDate:''
+    };
+    if(id){
+      const i = S.data.loans.findIndex(x=>x.id===id);
+      if(i>=0) S.data.loans[i] = Object.assign({}, S.data.loans[i], obj, {status:S.data.loans[i].status, payments:S.data.loans[i].payments});
+    } else {
+      obj.payments = [];
+      if(mode==='renew' && $('lfRenewId').value){
+        const old = S.data.loans.find(x=>x.id===$('lfRenewId').value); if(old) old.status='closed';
+      }
+      S.data.loans.unshift(obj);
+    }
+    save(); this.closeM('loanModal'); this.refresh();
+    toast('✅ கடன் சேமிக்கப்பட்டது');
+  },
+
+  /* Loan History Modal (with 4-Box Summary & Inline Edit/Delete) */
+  openHist(id){
+    const l = S.data.loans.find(x=>x.id===id); if(!l) return;
+    if(S.histLoanId!==id){ S.histLoanId=id; S.editPayId=null; }
+    const m = calcLoan(l), eff = getTargetCollectionDate(S.selDate, l.day);
+    $('hmTitle').textContent = `${l.name} - கடன் #${l.no||1}`;
+    const rows = l.payments.slice().reverse().map(p=>{
+      if(S.editPayId===p.id){
+        return `<div class="pay-edit-row">
+          <div class="txs b8 cr">✏️ வசூல் திருத்து</div>
+          <div class="g2">
+            <div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_epD_${p.id}">${fmtD(p.date)}</span><input type="date" id="epD_${p.id}" class="dmy-native" value="${p.date}"></div>
+            <input type="number" id="epA_${p.id}" value="${p.amount}" inputmode="numeric">
+          </div>
+          <input type="text" id="epN_${p.id}" value="${esc(p.note||'')}" placeholder="குறிப்பு">
+          <div class="g2">
+            <button type="button" onclick="VD.saveEditPay('${l.id}','${p.id}')" class="btn b-grn bxs">💾 சேமி</button>
+            <button type="button" onclick="VD.cancelEditPay('${l.id}')" class="btn b-out bxs">ரத்து</button>
+          </div>
+        </div>`;
+      }
+      return `<div class="sub-box flx jcb aic gap8">
+        <div><div class="tsm b8 cg">${inr(p.amount)}</div><div class="txs cm">${fmtD(p.date)}${p.note?` • ${esc(p.note)}`:''}</div></div>
+        <div class="flx gap6">
+          <button type="button" onclick="VD.startEditPay('${l.id}','${p.id}')" class="btn b-si bxs">✏️</button>
+          <button type="button" onclick="VD.delPay('${l.id}','${p.id}')" class="btn b-sr bxs">🗑️</button>
+        </div>
+      </div>`;
+    }).join('') || `<div class="tc cm txs">பதிவுகள் இல்லை</div>`;
+
+    $('hmBody').innerHTML = `
+      ${renderStat4(m)}
+      <div class="sub-box fcol gap6">
+        <div class="txs b8 cr">💵 புதிய வசூல் பதிவு</div>
+        <div class="g2">
+          <div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_hpD">${fmtD(eff.date)}</span><input type="date" id="hpD" class="dmy-native" value="${eff.date}"></div>
+          <input type="number" id="hpA" value="${Math.min(m.due,m.bal)||m.due}" inputmode="numeric">
+        </div>
+        <input type="text" id="hpN" placeholder="குறிப்பு">
+        <button type="button" onclick="VD.addPay('${l.id}')" class="btn b-grn bsm wf">💾 வசூல் சேமி</button>
+      </div>
+      <div class="fcol gap6">${rows}</div>`;
+    $('histModal').classList.remove('hidden');
+  },
+  addPay(id){
+    const l = S.data.loans.find(x=>x.id===id); if(!l) return;
+    const a = Math.round(Number($('hpA').value)||0), d = $('hpD').value||TODAY;
+    if(a<=0) return;
+    l.payments.push({id:uid('pay'), date:d, amount:a, note:($('hpN').value||'').trim()});
+    if(l.status==='active' && calcLoan(l).bal<=0) l.status='closed';
+    save(); this.openHist(id); this.refresh(); toast('✅ வசூல் சேமிக்கப்பட்டது');
+  },
+  startEditPay(lid, pid){ S.editPayId=pid; this.openHist(lid); },
+  cancelEditPay(lid){ S.editPayId=null; this.openHist(lid); },
+  saveEditPay(lid, pid){
+    const l = S.data.loans.find(x=>x.id===lid); if(!l) return;
+    const p = l.payments.find(x=>x.id===pid); if(!p) return;
+    const a = Math.round(Number($('epA_'+pid).value)||0), d = $('epD_'+pid).value;
+    if(a<=0 || !d) return;
+    p.amount=a; p.date=d; p.note=($('epN_'+pid).value||'').trim();
+    if(l.status!=='nip') l.status = calcLoan(l).bal<=0?'closed':'active';
+    S.editPayId=null; save(); this.openHist(lid); this.refresh(); toast('✅ திருத்தப்பட்டது');
+  },
+  delPay(lid, pid){
+    const l = S.data.loans.find(x=>x.id===lid); if(!l) return;
+    l.payments = l.payments.filter(p=>p.id!==pid);
+    if(l.status==='closed' && calcLoan(l).bal>0) l.status='active';
+    save(); this.openHist(lid); this.refresh();
+  },
+
+  /* NIP & Delete Loan */
+  askNip(id){ this.confirm('⚠️ நிப்','இந்த கடனை நிப் பிரிவுக்கு மாற்றவா?',()=>{ const l=S.data.loans.find(x=>x.id===id); if(l){ l.status='nip'; l.nipDed=false; save(); this.refresh(); toast('⚠️ நிப் மாற்றப்பட்டது','#D97706'); } }); },
+  askNipDed(id){ this.confirm('✂️ லாபத்தில் கழி','இந்த நிப் பாக்கியை லாபத்தில் கழிக்கவா?',()=>this.setNipDed(id,true)); },
+  setNipDed(id, v){ const l=S.data.loans.find(x=>x.id===id); if(l){ l.nipDed=v; l.nipDedDate=v?TODAY:''; save(); this.refresh(); toast(v?'✂️ லாபத்தில் கழிக்கப்பட்டது':'↩️ ரத்து செய்யப்பட்டது'); } },
+  restoreNip(id){ const l=S.data.loans.find(x=>x.id===id); if(l){ l.status='active'; l.nipDed=false; l.nipDedDate=''; save(); this.refresh(); toast('🔄 நடப்பு வாடிக்கையாளராக மாற்றப்பட்டது'); } },
+  askDelLoan(id){ this.confirm('🗑️ கடன் டெலிட்','இந்த கடனை நிரந்தரமாக டெலிட் செய்யவா?',()=>{ S.data.loans=S.data.loans.filter(x=>x.id!==id); save(); this.refresh(); toast('🗑️ அழிக்கப்பட்டது','#DC2626'); }); },
+  askDelCust(k, name){ this.confirm('🗑️ வாடிக்கையாளர் டெலிட்',`"${name}" மற்றும் அவரது அனைத்துக் கடன்களையும் அழிக்கவா?`,()=>{ S.data.loans=S.data.loans.filter(l=>cKey(l)!==k); save(); this.refresh(); toast('🗑️ அழிக்கப்பட்டது','#DC2626'); }); },
+
+  /* Expenses, Holo Wheel & Date Range */
+  renderExpenses(){ renderExpenses(); },
+  addExpense(){
+    const a = Math.round(Number($('expAmt').value)||0);
+    if(a<=0){ toast('தொகை உள்ளிடவும்','#DC2626'); return; }
+    S.data.expenses.unshift({id:uid('ex'), date:$('expDate').value||TODAY, cat:$('expCat').value, amount:a, note:($('expNote').value||'').trim()});
+    $('expAmt').value=''; $('expNote').value=''; save(); renderExpenses(); toast('✅ செலவு சேமிக்கப்பட்டது');
+  },
+  delExp(id){ S.data.expenses=S.data.expenses.filter(e=>e.id!==id); save(); renderExpenses(); },
+  openExpMonth(){
+    if(S.expMon){ S.mpYr=Number(S.expMon.slice(0,4)); S.mpMon=Number(S.expMon.slice(5,7))-1; }
+    else { S.mpYr=2026; S.mpMon=11; }
+    $('wheelMon').innerHTML = `<div class="holo-pad"></div>`+MON_S.map((m,i)=>`<div class="holo-item" onclick="VD.pickWheel('m',${i})">${m}</div>`).join('')+`<div class="holo-pad"></div>`;
+    $('wheelYr').innerHTML = `<div class="holo-pad"></div>`+YEARS.map((y,i)=>`<div class="holo-item" onclick="VD.pickWheel('y',${i})">${y}</div>`).join('')+`<div class="holo-pad"></div>`;
+    $('expMonthModal').classList.remove('hidden');
+    requestAnimationFrame(()=>{
+      $('wheelMon').scrollTop = S.mpMon * ROW_H;
+      $('wheelYr').scrollTop = Math.max(0, YEARS.indexOf(S.mpYr)) * ROW_H;
+      syncHoloUI();
+    });
+  },
+  pickWheel(k, i){
+    if(k==='m'){ S.mpMon=i; $('wheelMon').scrollTo({top:i*ROW_H, behavior:'smooth'}); }
+    else { S.mpYr=YEARS[i]; $('wheelYr').scrollTo({top:i*ROW_H, behavior:'smooth'}); }
+    syncHoloUI();
+  },
+  applyExpMonth(){
+    S.expFrom=''; S.expTo='';
+    S.expMon=`${S.mpYr}-${pad2(S.mpMon+1)}`;
+    this.closeM('expMonthModal');
+    renderExpenses();
+  },
+  clrExpMonth(){
+    S.expMon=''; S.expFrom=''; S.expTo='';
+    this.closeM('expMonthModal');
+    renderExpenses();
+  },
+  clrExpRange(){
+    S.expFrom=''; S.expTo='';
+    renderExpenses();
+  },
+
+  /* Accounts */
+  setASub(s){ S.aSub=s; renderAccounts(); },
+  togCap(){ S.capShow=!S.capShow; renderBalance(); },
+  togBalNip(){ S.balNipShow=!S.balNipShow; renderBalance(); },
+  setBalMode(m){ S.balMode=m; renderBalance(); },
+  stepBalM(d){ const dt=new Date(S.balY,S.balM+d,1); S.balY=dt.getFullYear(); S.balM=dt.getMonth(); renderBalance(); },
+  stepBalY(d){ S.balY+=d; renderBalance(); },
+  togRepNip(){ S.repNipShow=!S.repNipShow; renderReport(); },
+  setRepMode(m){
+    S.repMode=m;
+    if(m==='custom'){
+      if(!S.repFrom) S.repFrom=`${TODAY.slice(0,7)}-01`;
+      if(!S.repTo) S.repTo=TODAY;
+      if(S.repFrom>S.repTo) S.repTo=S.repFrom;
+    }
+    renderReport();
+  },
+  setRepQuick(days){
+    S.repTo = TODAY;
+    S.repFrom = addDays(TODAY, -(Math.max(1, Number(days)||1) - 1));
+    S.repMode = 'custom';
+    renderReport();
+  },
+  stepRepM(d){ const dt=new Date(S.repY,S.repM+d,1); S.repY=dt.getFullYear(); S.repM=dt.getMonth(); renderReport(); },
+  stepRepY(d){ S.repY+=d; renderReport(); },
+
+  addHand(){
+    const name=($('hlName').value||'').trim(), a=Math.round(Number($('hlAmt').value)||0);
+    if(!name||a<=0){ toast('பெயர் & தொகை கட்டாயம்','#DC2626'); return; }
+    S.data.handLoans.unshift({id:uid('hl'), type:$('hlType').value, name, phone:($('hlPh').value||'').trim(), amount:a, date:$('hlDate').value||TODAY, note:($('hlNote').value||'').trim(), repayments:[]});
+    save(); renderHand(); toast('✅ சேமிக்கப்பட்டது');
+  },
+  repayHand(id){
+    const h=S.data.handLoans.find(x=>x.id===id); if(!h) return;
+    const a=Math.min(hlStats(h).bal, Math.round(Number($('hlr_'+id).value)||0)); if(a<=0) return;
+    h.repayments.push({id:uid('hr'), date:TODAY, amount:a, note:'திருப்பி'}); save(); renderHand(); toast('✅ பதிவானது');
+  },
+  askDelHand(id){ this.confirm('🗑️ கைமாத்து அழி','இந்த பதிவை அழிக்கவா?',()=>{ S.data.handLoans=S.data.handLoans.filter(x=>x.id!==id); save(); renderHand(); }); },
+
+  addDeposit(){
+    const name=($('depName').value||'').trim(), a=Math.round(Number($('depAmt').value)||0), dt=$('depDate').value||TODAY;
+    if(!name||a<=0){ toast('பெயர் & அசல் கட்டாயம்','#DC2626'); return; }
+    S.data.deposits.unshift({id:uid('dep'), name, phone:($('depPh').value||'').trim(), rate:Number($('depRate').value)||0, date:dt, note:($('depNote').value||'').trim(), txns:[{id:uid('dt'), type:'add', amount:a, date:dt, note:'தொடக்க டெபாசிட்'}]});
+    save(); renderDeposits(); toast('✅ டெபாசிட் சேமிக்கப்பட்டது');
+  },
+  askDelDep(id){ this.confirm('🗑️ டெபாசிட்டர் டெலிட்','இந்த டெபாசிட்டர் மற்றும் அனைத்துப் பதிவுகளையும் அழிக்கவா?',()=>{ S.data.deposits=S.data.deposits.filter(x=>x.id!==id); save(); renderDeposits(); }); },
+  openDepAct(id, type){
+    const d=S.data.deposits.find(x=>x.id===id); if(!d) return;
+    const s=depStats(d);
+    $('dmId').value=id; $('dmType').value=type; setDateUI('dmDate', TODAY); $('dmNote').value='';
+    $('dmTitle').textContent = `${d.name} — ${type==='interest'?'💸 வட்டி செலுத்து':type==='add'?'➕ கூடுதல்':'↩️ அசல் திருப்பு'}`;
+    $('dmInfo').textContent = `நடப்பு அசல்: ${inr(s.prin)} • மாத வட்டி: ${inr(s.monInt)}`;
+    $('dmAmt').value = type==='interest'?s.monInt:(type==='return'?s.prin:'');
+    $('depModal').classList.remove('hidden');
+  },
+  submitDepAct(){
+    const d=S.data.deposits.find(x=>x.id===$('dmId').value); if(!d) return;
+    const type=$('dmType').value, a=Math.round(Number($('dmAmt').value)||0); if(a<=0) return;
+    d.txns.push({id:uid('dt'), type, amount:a, date:$('dmDate').value||TODAY, note:($('dmNote').value||'').trim()});
+    save(); this.closeM('depModal'); renderDeposits(); toast('✅ சேமிக்கப்பட்டது');
+  },
+
+  addPartner(){
+    const name=($('ptName').value||'').trim(), a=Math.round(Number($('ptAmt').value)||0);
+    if(!name||a<=0){ toast('பெயர் & முதலீடு கட்டாயம்','#DC2626'); return; }
+    S.data.partners.push({id:uid('pt'), name, phone:($('ptPh').value||'').trim(), txns:[{id:uid('ptx'), type:'add', amount:a, date:$('ptDate').value||TODAY, note:'முதலீடு'}]});
+    save(); renderPartners(); toast('✅ பார்ட்னர் சேர்க்கப்பட்டார்');
+  },
+  openPtAct(id, type){
+    const p=S.data.partners.find(x=>x.id===id); if(!p) return;
+    const s=ptStats(p);
+    $('pmId').value=id; $('pmType').value=type; setDateUI('pmDate', TODAY); $('pmAmt').value=''; $('pmNote').value='';
+    $('pmTitle').textContent = `${p.name} — ${type==='add'?'➕ முதலீடு சேர்':'💸 பணம் எடுத்தல்'}`;
+    $('pmInfo').textContent = `நடப்பு முதல்: ${inr(s.netCap)} • லாபம் எடுத்தது: ${inr(s.profOut)}`;
+    $('pmWBox').classList.toggle('hidden', type!=='withdraw');
+    if(type==='withdraw') this.setPmW('profit');
+    $('ptModal').classList.remove('hidden');
+  },
+  setPmW(w){
+    $('pmWType').value=w;
+    $('pmWProf').classList.toggle('active', w==='profit');
+    $('pmWCap').classList.toggle('active', w==='capital');
+  },
+  submitPtAct(){
+    const p=S.data.partners.find(x=>x.id===$('pmId').value); if(!p) return;
+    const type=$('pmType').value==='add'?'add':$('pmWType').value;
+    const a=Math.round(Number($('pmAmt').value)||0); if(a<=0) return;
+    p.txns.push({id:uid('ptx'), type, amount:a, date:$('pmDate').value||TODAY, note:($('pmNote').value||'').trim()});
+    save(); this.closeM('ptModal'); renderPartners(); toast('✅ பார்ட்னர் கணக்கு புதுப்பிக்கப்பட்டது');
+  },
+  askDelPartner(id, name){
+    this.confirm(
+      '🗑️ பார்ட்னர் டெலிட்',
+      `"${name}" பார்ட்னரை டெலிட் செய்யவா? இவரது முதலீடு மற்றும் பணம் எடுத்தல் பதிவுகள் அனைத்தும் நீக்கப்பட்டு, மீதமுள்ள பார்ட்னர்களின் % பங்கு மற்றும் பேலன்ஸ் ஷீட் தானாகப் புதுப்பிக்கப்படும்.`,
+      ()=>{
+        S.data.partners = S.data.partners.filter(x=>x.id!==id);
+        save();
+        renderPartners();
+        toast(`🗑️ "${name}" பார்ட்னர் அழிக்கப்பட்டார்`, '#DC2626');
+      }
+    );
+  },
+
+  /* Generic History Modal for Deposit / Partner / Kaimathu (with Edit & Delete) */
+  openGenHist(kind, id){
+    S.ghKind=kind; S.ghId=id; S.ghEditId=null;
+    this.renderGenHist();
+    $('genHistModal').classList.remove('hidden');
+  },
+  renderGenHist(){
+    const kind=S.ghKind, id=S.ghId;
+    const listObj = kind==='dep'?S.data.deposits:(kind==='pt'?S.data.partners:S.data.handLoans);
+    const item = listObj.find(x=>x.id===id); if(!item) return;
+    const arr = kind==='hand' ? item.repayments : item.txns;
+    $('ghTitle').textContent = `${item.name} — வரலாறு`;
+    $('ghBody').innerHTML = arr.length ? arr.slice().reverse().map(t=>{
+      if(S.ghEditId===t.id){
+        return `<div class="pay-edit-row">
+          <div class="g2">
+            <div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_ghD_${t.id}">${fmtD(t.date)}</span><input type="date" id="ghD_${t.id}" class="dmy-native" value="${t.date}"></div>
+            <input type="number" id="ghA_${t.id}" value="${t.amount}" inputmode="numeric">
+          </div>
+          <input type="text" id="ghN_${t.id}" value="${esc(t.note||'')}" placeholder="குறிப்பு">
+          <div class="g2">
+            <button type="button" onclick="VD.saveGenEdit('${t.id}')" class="btn b-grn bxs">💾 சேமி</button>
+            <button type="button" onclick="VD.cancelGenEdit()" class="btn b-out bxs">ரத்து</button>
+          </div>
+        </div>`;
+      }
+      return `<div class="sub-box flx jcb aic gap8">
+        <div><div class="tsm b8 ${t.type==='add'?'cg':'crd'}">${inr(t.amount)}</div><div class="txs cm">${fmtD(t.date)}${t.note?` • ${esc(t.note)}`:''}</div></div>
+        <div class="flx gap6">
+          ${kind!=='hand'?`<button type="button" onclick="VD.startGenEdit('${t.id}')" class="btn b-si bxs">✏️</button>`:''}
+          <button type="button" onclick="VD.delGenTx('${t.id}')" class="btn b-sr bxs">🗑️</button>
+        </div>
+      </div>`;
+    }).join('') : `<div class="tc cm txs">பதிவுகள் இல்லை</div>`;
+  },
+  startGenEdit(tid){ S.ghEditId=tid; this.renderGenHist(); },
+  cancelGenEdit(){ S.ghEditId=null; this.renderGenHist(); },
+  saveGenEdit(tid){
+    const listObj = S.ghKind==='dep'?S.data.deposits:S.data.partners;
+    const item = listObj.find(x=>x.id===S.ghId); if(!item) return;
+    const t = item.txns.find(x=>x.id===tid); if(!t) return;
+    const a = Math.round(Number($('ghA_'+tid).value)||0), d = $('ghD_'+tid).value;
+    if(a<=0||!d) return;
+    t.amount=a; t.date=d; t.note=($('ghN_'+tid).value||'').trim();
+    S.ghEditId=null; save(); this.renderGenHist(); renderAccounts(); toast('✅ திருத்தப்பட்டது');
+  },
+  delGenTx(tid){
+    const listObj = S.ghKind==='dep'?S.data.deposits:(S.ghKind==='pt'?S.data.partners:S.data.handLoans);
+    const item = listObj.find(x=>x.id===S.ghId); if(!item) return;
+    if(S.ghKind==='hand') item.repayments = item.repayments.filter(x=>x.id!==tid);
+    else item.txns = item.txns.filter(x=>x.id!==tid);
+    save(); this.renderGenHist(); renderAccounts();
+  },
+
+  /* Backup & Security */
+  saveCreds(){
+    S.data.creds = {
+      user:($('setU').value||'').trim()||'admin',
+      pass:$('setP').value||'1234',
+      pin:($('setPin').value||'').trim()||'0000',
+      secQ:($('setSecQ').value||'').trim()||'உங்கள் தொழில் பெயர் என்ன?',
+      secA:($('setSecA').value||'').trim()||'vasool'
+    };
+    save(); toast('🔐 பாதுகாப்பு அமைப்புகள் சேமிக்கப்பட்டன');
+  },
+  saveCloud(){
+    S.data.cloud = {fbUrl:($('fbUrl').value||'').trim(), tgTok:($('tgTok').value||'').trim(), tgCid:($('tgCid').value||'').trim()};
+    save(); toast('☁️ கிளவுட் அமைப்புகள் சேமிக்கப்பட்டன');
+  },
+  dlJson(){
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(S.data,null,2)],{type:'application/json'}));
+    a.download = `vasool-dairy-${TODAY}.json`; a.click();
+    toast('⬇️ JSON பேக்கப் பதிவிறக்கம் ஆனது');
+  },
+  impJson(ev){
+    const f = ev.target.files && ev.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = e=>{
+      try{
+        const d = JSON.parse(e.target.result);
+        if(!d || !Array.isArray(d.loans)) throw new Error();
+        S.data = d; save(); this.refresh(); toast('✅ JSON ரீஸ்டோர் வெற்றி!');
+      }catch(err){ toast('தவறான JSON கோப்பு','#DC2626'); }
+    };
+    r.readAsText(f);
+  },
+  askResetDemo(){ this.confirm('🔄 டெமோ மீட்டமை','அனைத்து டேட்டாவும் டெமோ டேட்டாவாக மாறும். தொடரவா?',()=>{ S.data=demoData(); save(); this.refresh(); toast('🔄 டெமோ மீட்டமைக்கப்பட்டது'); }); },
+
+  closeM(id){ const el=$(id); if(el) el.classList.add('hidden'); },
+  confirm(t, m, fn){ $('cfTitle').textContent=t; $('cfMsg').textContent=m; S.cfFn=fn; $('cfModal').classList.remove('hidden'); },
+  closeCf(){ $('cfModal').classList.add('hidden'); S.cfFn=null; },
+  runCf(){ const f=S.cfFn; this.closeCf(); if(f) f(); }
+};
+
+/* ==================== INITIALIZATION ==================== */
+function init(){
+  try{
+    load();
+    renderNav();
+
+    // Holo Dark Scroll Wheel listeners (Month & Year)
+    const mw = $('wheelMon'), yw = $('wheelYr');
+    if(mw){
+      mw.addEventListener('scroll', ()=>{
+        const idx = Math.max(0, Math.min(11, Math.round(mw.scrollTop / ROW_H)));
+        if(S.mpMon !== idx){ S.mpMon = idx; syncHoloUI(); }
+      }, {passive:true});
+    }
+    if(yw){
+      yw.addEventListener('scroll', ()=>{
+        const idx = Math.max(0, Math.min(YEARS.length - 1, Math.round(yw.scrollTop / ROW_H)));
+        if(S.mpYr !== YEARS[idx]){ S.mpYr = YEARS[idx]; syncHoloUI(); }
+      }, {passive:true});
+    }
+
+    // Global DD/MM/YYYY date input change handler
+    document.addEventListener('change', (ev)=>{
+      const el = ev.target;
+      if(!el || !el.classList || !el.classList.contains('dmy-native')) return;
+      if(el.id==='hDate' || el.id==='lDate'){
+        S.selDate = el.value || TODAY;
+        if(S.autoWeekday) S.selDay = getDow(S.selDate);
+        VD.refresh();
+      }
+      else if(el.id==='expFrom'){
+        S.expFrom = el.value || '';
+        if(S.expFrom){
+          S.expMon = '';
+          if(S.expTo && S.expFrom > S.expTo) S.expTo = S.expFrom;
+        }
+        renderExpenses();
+      }
+      else if(el.id==='expTo'){
+        S.expTo = el.value || '';
+        if(S.expTo){
+          S.expMon = '';
+          if(S.expFrom && S.expTo < S.expFrom) S.expFrom = S.expTo;
+        }
+        renderExpenses();
+      }
+      else if(el.id==='balFrom'){
+        S.balFrom = el.value || S.balFrom;
+        if(S.balFrom > S.balTo) S.balTo = S.balFrom;
+        renderBalance();
+      }
+      else if(el.id==='balTo'){
+        S.balTo = el.value || S.balTo;
+        if(S.balTo < S.balFrom) S.balFrom = S.balTo;
+        renderBalance();
+      }
+      else if(el.id==='repFrom'){
+        if(el.value){
+          S.repFrom = el.value;
+          if(S.repMode!=='custom') S.repTo = (S.repTo && S.repTo>=S.repFrom) ? S.repTo : TODAY;
+          if(S.repFrom > S.repTo) S.repTo = S.repFrom;
+          S.repMode = 'custom';
+          renderReport();
+        }
+      }
+      else if(el.id==='repTo'){
+        if(el.value){
+          S.repTo = el.value;
+          if(S.repMode!=='custom') S.repFrom = (S.repFrom && S.repFrom<=S.repTo) ? S.repFrom : S.repTo;
+          if(S.repTo < S.repFrom) S.repFrom = S.repTo;
+          S.repMode = 'custom';
+          renderReport();
+        }
+      }
+      else {
+        syncDateUI(el.id);
+      }
+    });
+  }catch(err){
+    console.error('Vasool Dairy Init Error:', err);
+    toast('பிழை: ' + (err && err.message ? err.message : 'Init error'), '#DC2626');
+  }
+}
+
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+})();
+</script>
+</body>
+</html>
