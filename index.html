@@ -112,6 +112,15 @@ input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,
 .sub-box{background:#F8FAFC;border:1.5px solid var(--bd);border-radius:12px;padding:10px}
 .stat{background:#FFF;border:1px solid var(--bd);border-radius:11px;padding:7px 5px;text-align:center}
 
+/* 4-BOX LOAN SUMMARY GRID (அசல் | கட்ட வேண்டியது | வசூல் | பாக்கி) */
+.stat4-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.stat4{
+  background:#FFF;border:1px solid var(--bd);border-radius:10px;
+  padding:7px 3px;text-align:center;min-width:0;
+}
+.stat4-lbl{font-size:9.5px;font-weight:700;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat4-val{font-size:12.5px;font-weight:900;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 /* ==================== AUTO-WEEKDAY & PILLS ==================== */
 .auto-pill{
   display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:7px 10px;border-radius:11px;
@@ -393,6 +402,8 @@ input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,
         </div>
         <button type="button" onclick="VD.addExpense()" class="btn b-roy bsm wf">➕ செலவு சேமி</button>
       </div>
+
+      <!-- Existing Category + Android Holo Dark Month & Year Picker -->
       <div class="flx gap6">
         <select id="expFCat" onchange="VD.renderExpenses()" style="flex:1"></select>
         <button type="button" onclick="VD.openExpMonth()" class="dmy-box" style="flex:1;justify-content:space-between">
@@ -400,6 +411,33 @@ input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,
           <span class="txs cm s0">▾</span>
         </button>
       </div>
+
+      <!-- NEW: Expenses Date Range Filter -->
+      <div class="sub-box fcol gap6">
+        <div class="flx jcb aic gap6">
+          <span class="txs b8 cr">📆 தேதி ரேஞ்ச் (Date Range)</span>
+          <button type="button" id="expRngClr" onclick="VD.clrExpRange()" class="btn b-sr bxs hidden">✖️ அழி</button>
+        </div>
+        <div class="g2">
+          <div>
+            <label class="lbl">தொடக்கம் (From)</label>
+            <div class="dmy-box">
+              <span>📅</span>
+              <span class="dmy-val empty" id="disp_expFrom">தேதி தேர்வு</span>
+              <input type="date" id="expFrom" class="dmy-native">
+            </div>
+          </div>
+          <div>
+            <label class="lbl">முடிவு (To)</label>
+            <div class="dmy-box">
+              <span>📅</span>
+              <span class="dmy-val empty" id="disp_expTo">தேதி தேர்வு</span>
+              <input type="date" id="expTo" class="dmy-native">
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div id="expFBar" class="sub-box flx jcb aic txs b8 cr hidden"></div>
       <div id="expList" class="fcol gap8"></div>
     </section>
@@ -623,7 +661,7 @@ const SafeStore = {
 };
 
 /* ==================== CONSTANTS & HELPERS ==================== */
-const SK = 'vasool_dairy_v15';
+const SK = 'vasool_dairy_v16';
 const TODAY = '2026-12-06'; // Sunday
 const DAYS = ['ஞாயிறு','திங்கள்','செவ்வாய்','புதன்','வியாழன்','வெள்ளி','சனி'];
 const MON_F = ['ஜனவரி','பிப்ரவரி','மார்ச்','ஏப்ரல்','மே','ஜூன்','ஜூலை','ஆகஸ்ட்','செப்டம்பர்','அக்டோபர்','நவம்பர்','டிசம்பர்'];
@@ -661,9 +699,9 @@ function syncDateUI(id, emptyTxt){
   if(inp.value){ sp.textContent = fmtD(inp.value); sp.classList.remove('empty'); }
   else { sp.textContent = emptyTxt || 'DD/MM/YYYY'; sp.classList.add('empty'); }
 }
-function setDateUI(id, iso){
+function setDateUI(id, iso, emptyTxt){
   const inp = $(id); if(inp) inp.value = iso || '';
-  syncDateUI(id);
+  syncDateUI(id, emptyTxt);
 }
 
 function toast(msg, col){
@@ -672,6 +710,16 @@ function toast(msg, col){
   el.className = 'toast-i'; el.style.background = col || '#059669'; el.textContent = msg;
   b.appendChild(el);
   setTimeout(()=>{ if(el.parentNode) el.remove(); }, 2600);
+}
+
+/* Reusable 4-Box Summary Grid (அசல் | கட்ட வேண்டியது | வசூல் | பாக்கி) */
+function renderStat4(m){
+  return `<div class="stat4-grid">
+    <div class="stat4"><div class="stat4-lbl">அசல்</div><div class="stat4-val">${inr(m.P)}</div></div>
+    <div class="stat4"><div class="stat4-lbl">கட்ட வேண்டியது</div><div class="stat4-val cr">${inr(m.tot)}</div></div>
+    <div class="stat4"><div class="stat4-lbl">வசூல்</div><div class="stat4-val cg">${inr(m.paid)}</div></div>
+    <div class="stat4"><div class="stat4-lbl">பாக்கி</div><div class="stat4-val crd">${inr(m.bal)}</div></div>
+  </div>`;
 }
 
 /* ==================== SHARED AUTO FORWARD-ONLY WEEKDAY ==================== */
@@ -697,51 +745,34 @@ function demoData(){
         day:0, date:'2026-11-22', principal:10000, intPct:25, docFee:500, weeks:10,
         nipDed:false, nipDedDate:'',
         payments:[
-          {id:'p_1', date:'2026-11-29', amount:1250, note:'வாரம் 1'},
-          {id:'p_2', date:'2026-12-06', amount:1250, note:'வாரம் 2'}
+          {id:'p_1', date:'2026-11-22', amount:1250, note:'வாரம் 1'},
+          {id:'p_2', date:'2026-11-29', amount:1250, note:'வாரம் 2'},
+          {id:'p_3', date:'2026-12-06', amount:1250, note:'வாரம் 3'}
         ]
       },
       {
         id:'ln_2', cid:'c_arun', no:2, reloan:false, status:'active',
-        name:'அருண்', phone:'9842211002', area:'கவுண்டம்பாளையம்',
+        name:'அருண்', phone:'9842211002', area:'காந்திபுரம்',
         day:0, date:'2026-11-29', principal:10000, intPct:25, docFee:500, weeks:10,
         nipDed:false, nipDedDate:'',
-        payments:[{id:'p_3', date:'2026-12-03', amount:1250, note:'வாரம் 1'}]
+        payments:[{id:'p_4', date:'2026-12-03', amount:1250, note:'வாரம் 1'}]
       },
       {
-        id:'ln_3', cid:'c_muru', no:3, reloan:false, status:'active',
-        name:'முருகன்', phone:'9842211003', area:'காந்திபுரம்',
-        day:1, date:'2026-11-16', principal:8000, intPct:25, docFee:400, weeks:10,
+        id:'ln_3', cid:'c_kar', no:3, reloan:false, status:'active',
+        name:'கார்த்திக்', phone:'9842211003', area:'உக்கடம்',
+        day:1, date:'2026-11-16', principal:20000, intPct:25, docFee:1000, weeks:10,
         nipDed:false, nipDedDate:'',
         payments:[
-          {id:'p_4', date:'2026-11-23', amount:1000, note:'வாரம் 1'},
-          {id:'p_5', date:'2026-11-30', amount:1000, note:'வாரம் 2'}
+          {id:'p_5', date:'2026-11-23', amount:2500, note:'வாரம் 1'},
+          {id:'p_6', date:'2026-11-30', amount:2500, note:'வாரம் 2'}
         ]
-      },
-      {
-        id:'ln_4', cid:'c_lak', no:4, reloan:false, status:'active',
-        name:'லட்சுமி', phone:'9842211004', area:'பீளமேடு',
-        day:3, date:'2026-10-21', principal:6000, intPct:25, docFee:300, weeks:10,
-        nipDed:false, nipDedDate:'',
-        payments:[
-          {id:'p_6', date:'2026-10-28', amount:750, note:'வாரம் 1'},
-          {id:'p_7', date:'2026-11-04', amount:750, note:'வாரம் 2'},
-          {id:'p_8', date:'2026-11-11', amount:750, note:'வாரம் 3'},
-          {id:'p_9', date:'2026-11-18', amount:750, note:'வாரம் 4'}
-        ]
-      },
-      {
-        id:'ln_5', cid:'c_ram', no:5, reloan:false, status:'nip',
-        name:'ரமேஷ்', phone:'9842211005', area:'உக்கடம்',
-        day:5, date:'2026-10-09', principal:6000, intPct:25, docFee:300, weeks:10,
-        nipDed:false, nipDedDate:'',
-        payments:[{id:'p_10', date:'2026-10-16', amount:750, note:'வாரம் 1'}]
       }
     ],
     expenses:[
       {id:'ex_1', date:'2026-12-05', cat:'பெட்ரோல்', amount:350, note:'லைன் வண்டி பெட்ரோல்'},
-      {id:'ex_2', date:'2026-11-18', cat:'சம்பளம்', amount:2000, note:'நவம்பர் சம்பளம்'},
-      {id:'ex_3', date:'2026-10-20', cat:'வாடகை', amount:1500, note:'அக்டோபர் ஆபீஸ் வாடகை'}
+      {id:'ex_2', date:'2026-12-02', cat:'டீ / உணவு', amount:180, note:'கலெக்ஷன் டீ'},
+      {id:'ex_3', date:'2026-11-18', cat:'சம்பளம்', amount:2000, note:'நவம்பர் சம்பளம்'},
+      {id:'ex_4', date:'2026-10-20', cat:'ஸ்டேஷனரி', amount:650, note:'அக்டோபர் நோட்டு & பில்'}
     ],
     handLoans:[
       {
@@ -769,7 +800,7 @@ function demoData(){
         ]
       },
       {
-        id:'pt_2', name:'கார்த்திக்', phone:'9842213001',
+        id:'pt_2', name:'குமார்', phone:'9842213001',
         txns:[{id:'ptx_3', type:'add', amount:16000, date:'2026-10-01', note:'கூட்டு முதலீடு'}]
       }
     ]
@@ -785,7 +816,7 @@ const S = {
   hQ:'', lQ:'', cQ:'',
   hOpen:{}, lOpen:{}, cOpen:{},
   lSub:'weekly',
-  expMon:'', mpMon:11, mpYr:2026,
+  expMon:'', expFrom:'', expTo:'', mpMon:11, mpYr:2026,
   aSub:'balance',
   capShow:true, balNipShow:true, repNipShow:true,
   balMode:'all', balY:2026, balM:11, balFrom:'2026-12-01', balTo:TODAY,
@@ -1031,11 +1062,8 @@ function renderHome(){
         </div>
       </div>
       <div class="acc-b">
-        <div class="g3">
-          <div class="stat"><div class="txs cm">அசல்</div><div class="tsm b8">${inr(m.P)}</div></div>
-          <div class="stat"><div class="txs cm">வசூல்</div><div class="tsm b8 cg">${inr(m.paid)}</div></div>
-          <div class="stat"><div class="txs cm">பாக்கி</div><div class="tsm b8 crd">${inr(m.bal)}</div></div>
-        </div>
+        <div class="txs cm">📍 ${esc(l.area||'-')}${l.phone?` • 📞 ${esc(l.phone)}`:''} • வட்டி: ${inr(m.intAmt)} • டாக்: ${inr(m.docFee)}</div>
+        ${renderStat4(m)}
         <div class="flx gap6 fwrap">
           <button type="button" onclick="VD.openHist('${l.id}')" class="btn b-sp bxs">📜 வரலாறு</button>
           <button type="button" onclick="VD.openLoanModal('edit','${l.id}')" class="btn b-out bxs">✏️ திருத்து</button>
@@ -1107,12 +1135,8 @@ function renderLoans(){
         </div>
       </div>
       <div class="acc-b">
-        <div class="txs cm">📍 ${esc(l.area||'-')}${l.phone?` • 📞 ${esc(l.phone)}`:''} • வட்டி: ${m.ip}% • டாக்: ${inr(m.docFee)}</div>
-        <div class="g3">
-          <div class="stat"><div class="txs cm">அசல்</div><div class="tsm b8">${inr(m.P)}</div></div>
-          <div class="stat"><div class="txs cm">வசூல்</div><div class="tsm b8 cg">${inr(m.paid)}</div></div>
-          <div class="stat"><div class="txs cm">பாக்கி</div><div class="tsm b8 crd">${inr(m.bal)}</div></div>
-        </div>
+        <div class="txs cm">📍 ${esc(l.area||'-')}${l.phone?` • 📞 ${esc(l.phone)}`:''} • வட்டி: ${inr(m.intAmt)} • டாக்: ${inr(m.docFee)}</div>
+        ${renderStat4(m)}
         ${(l.status==='active'||l.status==='nip')?`
           <div class="flx gap6 aic">
             <input type="number" id="lq_${l.id}" value="${Math.min(m.due,m.bal)||m.due}" inputmode="numeric" style="flex:1">
@@ -1139,7 +1163,7 @@ function renderLoans(){
   }).join('');
 }
 
-/* TAB 3: EXPENSES & ANDROID HOLO DARK SCROLL WHEEL */
+/* TAB 3: EXPENSES (MONTH/YEAR HOLO WHEEL + DATE RANGE FILTER) */
 function fmtMon(ym){
   if(!ym) return 'அனைத்து மாதங்கள்';
   const p = ym.split('-'); return `${MON_F[Number(p[1])-1]||''} ${p[0]}`;
@@ -1161,6 +1185,11 @@ function renderExpenses(){
   $('expMonLbl').textContent = fmtMon(S.expMon);
   $('expMonLbl').classList.toggle('empty', !S.expMon);
 
+  setDateUI('expFrom', S.expFrom, 'தேதி தேர்வு');
+  setDateUI('expTo', S.expTo, 'தேதி தேர்வு');
+  const hasRange = !!(S.expFrom || S.expTo);
+  $('expRngClr').classList.toggle('hidden', !hasRange);
+
   const ym = TODAY.slice(0,7);
   const eT = S.data.expenses.filter(e=>e.date===TODAY).reduce((s,e)=>s+Number(e.amount), 0);
   const eM = S.data.expenses.filter(e=>(e.date||'').startsWith(ym)).reduce((s,e)=>s+Number(e.amount), 0);
@@ -1171,12 +1200,28 @@ function renderExpenses(){
     <div class="stat"><div class="txs cm">மொத்தம்</div><div class="tsm b9 cr">${inr(eA)}</div></div>`;
 
   const fc = $('expFCat').value;
-  const list = S.data.expenses.filter(e=>(fc==='all'||e.cat===fc) && (!S.expMon||(e.date||'').startsWith(S.expMon)));
+  const list = S.data.expenses.filter(e=>{
+    if(fc!=='all' && e.cat!==fc) return false;
+    if(hasRange){
+      const d = e.date || '';
+      if(S.expFrom && d < S.expFrom) return false;
+      if(S.expTo && d > S.expTo) return false;
+    } else if(S.expMon && !(e.date||'').startsWith(S.expMon)){
+      return false;
+    }
+    return true;
+  });
   const fTot = list.reduce((s,e)=>s+Number(e.amount), 0);
-  if(fc!=='all' || S.expMon){
+
+  if(fc!=='all' || S.expMon || hasRange){
+    const perLbl = hasRange
+      ? `${S.expFrom?fmtD(S.expFrom):'தொடக்கம்'} – ${S.expTo?fmtD(S.expTo):'இன்று'}`
+      : fmtMon(S.expMon);
     $('expFBar').classList.remove('hidden');
-    $('expFBar').innerHTML = `<span>${fmtMon(S.expMon)} • ${fc==='all'?'அனைத்து வகை':esc(fc)} (${list.length})</span><span class="crd">${inr(fTot)}</span>`;
-  } else { $('expFBar').classList.add('hidden'); }
+    $('expFBar').innerHTML = `<span>${perLbl} • ${fc==='all'?'அனைத்து வகை':esc(fc)} (${list.length})</span><span class="crd">${inr(fTot)}</span>`;
+  } else {
+    $('expFBar').classList.add('hidden');
+  }
 
   $('expList').innerHTML = list.length ? list.map(e=>`
     <div class="card flx jcb aic gap8">
@@ -1550,9 +1595,15 @@ function renderCustomers(){
       <div class="acc-b">
         ${c.loans.map(l=>{
           const m = calcLoan(l);
-          return `<div class="sub-box flx jcb aic gap6">
-            <div><div class="tsm b8">#${l.no||1} (${DAYS[l.day]})</div><div class="txs cm">அசல் ${inr(m.P)} • பாக்கி ${inr(m.bal)} • ${fmtD(l.date)}</div></div>
-            <div class="flx gap4"><button type="button" onclick="VD.openHist('${l.id}')" class="btn b-sp bxs">📜</button><button type="button" onclick="VD.askDelLoan('${l.id}')" class="btn b-sr bxs">🗑️</button></div>
+          return `<div class="sub-box fcol gap6">
+            <div class="flx jcb aic gap6">
+              <div>
+                <div class="tsm b8 cr">#${l.no||1} (${DAYS[l.day]}) • ${fmtD(l.date)}</div>
+                <div class="txs cm">வட்டி: ${inr(m.intAmt)} • டாக்: ${inr(m.docFee)}</div>
+              </div>
+              <div class="flx gap4"><button type="button" onclick="VD.openHist('${l.id}')" class="btn b-sp bxs">📜</button><button type="button" onclick="VD.askDelLoan('${l.id}')" class="btn b-sr bxs">🗑️</button></div>
+            </div>
+            ${renderStat4(m)}
           </div>`;
         }).join('')}
       </div>
@@ -1705,7 +1756,7 @@ window.VD = {
     if(autoDoc && !$('lfId').value) $('lfDoc').value = Math.round(P*0.05);
     const ip = Number($('lfInt').value)||0, doc = Math.round(Number($('lfDoc').value)||0), w = Math.max(1, Number($('lfWks').value)||10);
     const intA = Math.round(P*ip/100), tot = P+intA;
-    $('lfPrev').textContent = `மொத்தம்: ${inr(tot)} (வட்டி ${inr(intA)}) • வாரம்: ${inr(Math.round(tot/w))} • கையில் தருவது: ${inr(P-doc)}`;
+    $('lfPrev').textContent = `கட்ட வேண்டியது: ${inr(tot)} (வட்டி ${inr(intA)}) • வாரம்: ${inr(Math.round(tot/w))} • கையில் தருவது: ${inr(P-doc)}`;
   },
   saveLoan(){
     const name = ($('lfName').value||'').trim(), P = Math.round(Number($('lfPrin').value)||0);
@@ -1733,7 +1784,7 @@ window.VD = {
     toast('✅ கடன் சேமிக்கப்பட்டது');
   },
 
-  /* Loan History Modal (with Inline Edit & Delete) */
+  /* Loan History Modal (with 4-Box Summary & Inline Edit/Delete) */
   openHist(id){
     const l = S.data.loans.find(x=>x.id===id); if(!l) return;
     if(S.histLoanId!==id){ S.histLoanId=id; S.editPayId=null; }
@@ -1764,11 +1815,7 @@ window.VD = {
     }).join('') || `<div class="tc cm txs">பதிவுகள் இல்லை</div>`;
 
     $('hmBody').innerHTML = `
-      <div class="g3">
-        <div class="stat"><div class="txs cm">அசல்</div><div class="tsm b8">${inr(m.P)}</div></div>
-        <div class="stat"><div class="txs cm">வசூல்</div><div class="tsm b8 cg">${inr(m.paid)}</div></div>
-        <div class="stat"><div class="txs cm">பாக்கி</div><div class="tsm b8 crd">${inr(m.bal)}</div></div>
-      </div>
+      ${renderStat4(m)}
       <div class="sub-box fcol gap6">
         <div class="txs b8 cr">💵 புதிய வசூல் பதிவு</div>
         <div class="g2">
@@ -1815,7 +1862,7 @@ window.VD = {
   askDelLoan(id){ this.confirm('🗑️ கடன் டெலிட்','இந்த கடனை நிரந்தரமாக டெலிட் செய்யவா?',()=>{ S.data.loans=S.data.loans.filter(x=>x.id!==id); save(); this.refresh(); toast('🗑️ அழிக்கப்பட்டது','#DC2626'); }); },
   askDelCust(k, name){ this.confirm('🗑️ வாடிக்கையாளர் டெலிட்',`"${name}" மற்றும் அவரது அனைத்துக் கடன்களையும் அழிக்கவா?`,()=>{ S.data.loans=S.data.loans.filter(l=>cKey(l)!==k); save(); this.refresh(); toast('🗑️ அழிக்கப்பட்டது','#DC2626'); }); },
 
-  /* Expenses & Holo Wheel */
+  /* Expenses, Holo Wheel & Date Range */
   renderExpenses(){ renderExpenses(); },
   addExpense(){
     const a = Math.round(Number($('expAmt').value)||0);
@@ -1841,8 +1888,21 @@ window.VD = {
     else { S.mpYr=YEARS[i]; $('wheelYr').scrollTo({top:i*ROW_H, behavior:'smooth'}); }
     syncHoloUI();
   },
-  applyExpMonth(){ S.expMon=`${S.mpYr}-${pad2(S.mpMon+1)}`; this.closeM('expMonthModal'); renderExpenses(); },
-  clrExpMonth(){ S.expMon=''; this.closeM('expMonthModal'); renderExpenses(); },
+  applyExpMonth(){
+    S.expFrom=''; S.expTo='';
+    S.expMon=`${S.mpYr}-${pad2(S.mpMon+1)}`;
+    this.closeM('expMonthModal');
+    renderExpenses();
+  },
+  clrExpMonth(){
+    S.expMon=''; S.expFrom=''; S.expTo='';
+    this.closeM('expMonthModal');
+    renderExpenses();
+  },
+  clrExpRange(){
+    S.expFrom=''; S.expTo='';
+    renderExpenses();
+  },
 
   /* Accounts */
   setASub(s){ S.aSub=s; renderAccounts(); },
@@ -2071,6 +2131,22 @@ function init(){
         S.selDate = el.value || TODAY;
         if(S.autoWeekday) S.selDay = getDow(S.selDate);
         VD.refresh();
+      }
+      else if(el.id==='expFrom'){
+        S.expFrom = el.value || '';
+        if(S.expFrom){
+          S.expMon = '';
+          if(S.expTo && S.expFrom > S.expTo) S.expTo = S.expFrom;
+        }
+        renderExpenses();
+      }
+      else if(el.id==='expTo'){
+        S.expTo = el.value || '';
+        if(S.expTo){
+          S.expMon = '';
+          if(S.expFrom && S.expTo < S.expFrom) S.expFrom = S.expTo;
+        }
+        renderExpenses();
       }
       else if(el.id==='balFrom'){
         S.balFrom = el.value || S.balFrom;
