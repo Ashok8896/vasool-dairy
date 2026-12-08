@@ -1028,7 +1028,7 @@ function ptDrawsInRange(sIso, eIso){
 
 /* ==================== RENDERERS ==================== */
 function renderNav(){
-  const items = [['home','🏠','முகப்பு'],['loans','📋','கடன்கள்'],['expenses','💸','செலவு'],['accounts','📊','கணக்குகள்'],['customers','👥','வாடிக்கையாளர்'],['backup','☁️','பேக்கப்']];
+  const items = [['home','🏠','முகப்பு'],['loans','📋','கடன்கள்'],['customers','👥','வாடிக்கையாளர்'],['expenses','💸','செலவு'],['accounts','📊','கணக்குகள்'],['backup','☁️','பேக்கப்']];
   $('botNav').innerHTML = items.map(([k,ico,lbl])=>
     `<button type="button" class="nav-btn ${S.tab===k?'active':''}" onclick="VD.switchTab('${k}')"><span class="nav-ico">${ico}</span><span>${lbl}</span></button>`
   ).join('');
