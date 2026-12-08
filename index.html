@@ -208,6 +208,7 @@ input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,
 .dash-pay{padding:8px 11px 10px;background:#F8FAFC;border-top:1px dashed #CBD5E1}
 .av{width:38px;height:38px;border-radius:11px;background:var(--p100);color:var(--p800);font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .pay-edit-row{background:#F5F3FF;border:1.5px solid var(--p700);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px}
+.cust-day-hdr{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#EDE9FE,#F5F3FF);border:1.5px solid #C4B5FD;color:var(--p900);padding:7px 11px;border-radius:11px;font-size:12.5px;font-weight:900;margin-top:2px}
 
 /* ==================== ACCOUNTING TABLES ==================== */
 .rep-box{background:#FFF;border-radius:16px;overflow:hidden;border:1.5px solid #CBD5E1}
@@ -460,6 +461,7 @@ input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,
 
     <!-- TAB 5: CUSTOMERS (வாடிக்கையாளர்) -->
     <section id="tab-customers" class="tab-panel">
+      <div id="cDayPills" class="pill-bar"></div>
       <div class="flx gap6 aic">
         <div class="s-wrap">
           <input type="text" id="cSearch" placeholder="பெயர் / போன் / ஏரியா தேடு..." oninput="VD.onSearch('c',this.value)">
@@ -863,6 +865,7 @@ const S = {
   autoWeekday:true,
   selDate:TODAY,
   selDay:'all',
+  cDay:'all',
   hQ:'', lQ:'', cQ:'',
   hOpen:{ln_1:true, ln_2:true}, lOpen:{ln_1:true, ln_2:true}, cOpen:{},
   lSub:'weekly',
@@ -1617,6 +1620,61 @@ function renderReport(){
 }
 
 /* TAB 5: CUSTOMERS */
+function getCustDays(loans){
+  const act = loans.filter(l=>l.status==='active');
+  const src = act.length ? act : (loans.length ? [loans.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]] : []);
+  const set = new Set();
+  src.forEach(l=>{
+    const d = Number(l.day);
+    if(!isNaN(d) && d>=0 && d<=6) set.add(d);
+  });
+  return Array.from(set).sort((a,b)=>a-b);
+}
+
+function renderCustCard(c){
+  const op = !!S.cOpen[c.key];
+  const pend = c.loans.reduce((s,l)=>s+(l.status==='active'?calcLoan(l).bal:0), 0);
+  const dayBadges = c.days.map(d=>`<span class="bdg bg-p">${DAYS[d]}</span>`).join('');
+  return `<div class="acc ${op?'open':''}">
+    <div class="acc-h" onclick="VD.togOpen('c','${escJs(c.key)}')">
+      <div class="flx aic gap8 f1">
+        <div class="av">${esc((c.name||'?')[0])}</div>
+        <div class="f1">
+          <div class="flx aic gap4 fwrap">
+            <span class="tmd b8 cr">${esc(c.name)}</span>
+            ${dayBadges}
+          </div>
+          <div class="txs cm mt4">📍 ${esc(c.area||'-')} • பாக்கி: <strong class="crd">${inr(pend)}</strong></div>
+        </div>
+      </div>
+      <div class="flx aic gap4 s0">
+        ${c.phone?`<a href="tel:${nPh(c.phone)}" onclick="event.stopPropagation()" class="call-a">📞 அழை</a>`:''}
+        <button type="button" onclick="event.stopPropagation();VD.askDelCust('${escJs(c.key)}','${escJs(c.name)}')" class="btn b-sr bxs">🗑️</button>
+        <span class="acc-arr">${op?'▲':'▼'}</span>
+      </div>
+    </div>
+    <div class="acc-b">
+      ${c.loans.map(l=>{
+        const m = calcLoan(l);
+        return `<div class="sub-box fcol gap6">
+          <div class="flx jcb aic gap6">
+            <div>
+              <div class="tsm b8 cr">#${l.no||1} (${DAYS[l.day]}) • ${fmtD(l.date)}</div>
+              <div class="txs cm">வட்டி: ${inr(m.intAmt)} • டாக்: ${inr(m.docFee)}</div>
+            </div>
+            <div class="flx aic gap4">
+              ${renderWeekBoxes(l)}
+              <button type="button" onclick="VD.openHist('${l.id}')" class="btn b-sp bxs">📜</button>
+              <button type="button" onclick="VD.askDelLoan('${l.id}')" class="btn b-sr bxs">🗑️</button>
+            </div>
+          </div>
+          ${renderStat4(m)}
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
 function renderCustomers(){
   const q = S.cQ.trim().toLowerCase(), map = {};
   S.data.loans.forEach(l=>{
@@ -1625,46 +1683,48 @@ function renderCustomers(){
     if(!map[k]) map[k] = {key:k, name:l.name, phone:l.phone, area:l.area, loans:[]};
     map[k].loans.push(l);
   });
-  const list = Object.values(map);
-  $('cList').innerHTML = list.length ? list.map(c=>{
-    const op = !!S.cOpen[c.key];
-    const pend = c.loans.reduce((s,l)=>s+(l.status==='active'?calcLoan(l).bal:0), 0);
-    return `<div class="acc ${op?'open':''}">
-      <div class="acc-h" onclick="VD.togOpen('c','${escJs(c.key)}')">
-        <div class="flx aic gap8 f1">
-          <div class="av">${esc((c.name||'?')[0])}</div>
-          <div class="f1">
-            <div class="tmd b8 cr">${esc(c.name)}</div>
-            <div class="txs cm mt4">📍 ${esc(c.area||'-')} • பாக்கி: <strong class="crd">${inr(pend)}</strong></div>
-          </div>
-        </div>
-        <div class="flx aic gap4 s0">
-          ${c.phone?`<a href="tel:${nPh(c.phone)}" onclick="event.stopPropagation()" class="call-a">📞 அழை</a>`:''}
-          <button type="button" onclick="event.stopPropagation();VD.askDelCust('${escJs(c.key)}','${escJs(c.name)}')" class="btn b-sr bxs">🗑️</button>
-          <span class="acc-arr">${op?'▲':'▼'}</span>
-        </div>
-      </div>
-      <div class="acc-b">
-        ${c.loans.map(l=>{
-          const m = calcLoan(l);
-          return `<div class="sub-box fcol gap6">
-            <div class="flx jcb aic gap6">
-              <div>
-                <div class="tsm b8 cr">#${l.no||1} (${DAYS[l.day]}) • ${fmtD(l.date)}</div>
-                <div class="txs cm">வட்டி: ${inr(m.intAmt)} • டாக்: ${inr(m.docFee)}</div>
-              </div>
-              <div class="flx aic gap4">
-                ${renderWeekBoxes(l)}
-                <button type="button" onclick="VD.openHist('${l.id}')" class="btn b-sp bxs">📜</button>
-                <button type="button" onclick="VD.askDelLoan('${l.id}')" class="btn b-sr bxs">🗑️</button>
-              </div>
-            </div>
-            ${renderStat4(m)}
-          </div>`;
-        }).join('')}
-      </div>
-    </div>`;
-  }).join('') : `<div class="card tc cm tsm">வாடிக்கையாளர்கள் இல்லை</div>`;
+  const allList = Object.values(map).map(c=>{
+    c.days = getCustDays(c.loans);
+    return c;
+  });
+
+  // Render weekday pill bar with customer counts
+  const pillEl = $('cDayPills');
+  if(pillEl){
+    let ph = `<button type="button" class="day-pill ${S.cDay==='all'?'active':''}" onclick="VD.setCDay('all')">அனைத்து${allList.length?` (${allList.length})`:''}</button>`;
+    DAYS.forEach((d,i)=>{
+      const cnt = allList.filter(c=>c.days.includes(i)).length;
+      ph += `<button type="button" class="day-pill ${S.cDay===i?'active':''}" onclick="VD.setCDay(${i})">${d}${cnt?` (${cnt})`:''}</button>`;
+    });
+    pillEl.innerHTML = ph;
+  }
+
+  if(!allList.length){
+    $('cList').innerHTML = `<div class="card tc cm tsm">வாடிக்கையாளர்கள் இல்லை</div>`;
+    return;
+  }
+
+  if(S.cDay === 'all'){
+    let html = '';
+    DAYS.forEach((dName, i)=>{
+      const grp = allList.filter(c=>c.days.includes(i));
+      if(grp.length){
+        html += `<div class="cust-day-hdr"><span>📅 ${dName}</span><span class="bdg bg-p">${grp.length} பேர்</span></div>`;
+        html += grp.map(renderCustCard).join('');
+      }
+    });
+    const other = allList.filter(c=>!c.days.length);
+    if(other.length){
+      html += `<div class="cust-day-hdr"><span>📅 மற்றவை</span><span class="bdg bg-sl">${other.length} பேர்</span></div>`;
+      html += other.map(renderCustCard).join('');
+    }
+    $('cList').innerHTML = html || `<div class="card tc cm tsm">வாடிக்கையாளர்கள் இல்லை</div>`;
+  } else {
+    const filtered = allList.filter(c=>c.days.includes(S.cDay));
+    $('cList').innerHTML = filtered.length
+      ? filtered.map(renderCustCard).join('')
+      : `<div class="card tc cm tsm">${DAYS[S.cDay]} கிழமை வாடிக்கையாளர்கள் இல்லை</div>`;
+  }
 }
 
 /* TAB 6: BACKUP */
@@ -1751,6 +1811,7 @@ window.VD = {
     toast(S.autoWeekday?'⚡ ஆட்டோ கிழமை ON':'📌 ஆட்டோ கிழமை OFF', S.autoWeekday?'#059669':'#475569');
   },
   setDay(d){ S.selDay = d; this.refresh(); },
+  setCDay(d){ S.cDay = d; renderCustomers(); },
   setLSub(s){ S.lSub = s; renderLoans(); },
   togOpen(kind, id){
     const map = kind==='h'?S.hOpen:(kind==='l'?S.lOpen:S.cOpen);
