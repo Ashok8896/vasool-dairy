@@ -37,14 +37,14 @@ html,body{
   background:var(--bg);color:var(--txt);line-height:1.42;min-height:100vh;
   font-variant-numeric:tabular-nums;
 }
-button,input,select{font-family:inherit}
+button,input,select,textarea{font-family:inherit}
 button{cursor:pointer;border:none;background:none}
 a{text-decoration:none}
-input,select{
+input,select,textarea{
   width:100%;padding:9px 11px;border:1.5px solid #CBD5E1;border-radius:11px;
   font-size:13.5px;background:#FFF;color:var(--txt);outline:none;transition:border-color .15s;
 }
-input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,58,237,.15)}
+input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,58,237,.15)}
 .hidden{display:none!important}
 
 /* ==================== LAYOUT SHELL ==================== */
@@ -53,7 +53,7 @@ input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,
   padding:16px;background:linear-gradient(135deg,#2E1065,#5B21B6 55%,#7C3AED);
 }
 .auth-card{
-  width:100%;max-width:390px;background:#FFF;border-radius:22px;overflow:hidden;
+  width:100%;max-width:395px;background:#FFF;border-radius:22px;overflow:hidden;
   box-shadow:0 20px 50px rgba(0,0,0,.35);border:2px solid var(--gold);
 }
 .auth-head{padding:22px 18px;text-align:center;background:linear-gradient(135deg,#5B21B6,#7C3AED);border-bottom:3px solid var(--gold)}
@@ -77,12 +77,25 @@ input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,
   background:#FFF;border-top:1.5px solid var(--bd);box-shadow:0 -4px 16px rgba(15,23,42,.08);
 }
 .bot-grid{display:grid;grid-template-columns:repeat(6,1fr);height:62px}
+.bot-grid.staff-grid{grid-template-columns:repeat(2,1fr)}
 .nav-btn{
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   font-size:9.5px;font-weight:700;color:var(--mut);border-top:3px solid transparent;padding:4px 1px;white-space:nowrap;
 }
+.bot-grid.staff-grid .nav-btn{font-size:12px}
 .nav-btn.active{color:var(--p800);font-weight:800;background:var(--p50);border-top-color:var(--gold)}
 .nav-ico{font-size:17px;line-height:1}
+
+/* ==================== LIVE SYNC DOT & ROLE BADGE ==================== */
+.sync-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0}
+.sync-dot.live{background:#34D399;box-shadow:0 0 0 3px rgba(52,211,153,.35)}
+.sync-dot.warn{background:#FBBF24;box-shadow:0 0 0 3px rgba(251,191,36,.35)}
+.sync-dot.off{background:#CBD5E1}
+.role-pill{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:99px;
+  font-size:10.5px;font-weight:800;background:rgba(255,255,255,.18);color:#FDE047;
+  border:1px solid rgba(253,224,71,.4);max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
 
 /* ==================== UNIVERSAL DD/MM/YYYY DATE PICKER ==================== */
 .dmy-box{
@@ -112,16 +125,13 @@ input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,
 .sub-box{background:#F8FAFC;border:1.5px solid var(--bd);border-radius:12px;padding:10px}
 .stat{background:#FFF;border:1px solid var(--bd);border-radius:11px;padding:7px 5px;text-align:center}
 
-/* 4-BOX LOAN SUMMARY GRID (அசல் | கட்ட வேண்டியது | வசூல் | பாக்கி) */
+/* 4-BOX LOAN SUMMARY GRID */
 .stat4-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-.stat4{
-  background:#FFF;border:1px solid var(--bd);border-radius:10px;
-  padding:7px 3px;text-align:center;min-width:0;
-}
+.stat4{background:#FFF;border:1px solid var(--bd);border-radius:10px;padding:7px 3px;text-align:center;min-width:0}
 .stat4-lbl{font-size:9.5px;font-weight:700;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat4-val{font-size:12.5px;font-weight:900;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* NEW: PAID WEEKS (GREEN) & UNPAID WEEKS (RED) NUMBER BOXES */
+/* PAID WEEKS (GREEN) & UNPAID WEEKS (RED) NUMBER BOXES */
 .wk-box{
   display:inline-flex;align-items:center;justify-content:center;
   min-width:36px;height:34px;padding:0 8px;border-radius:10px;
@@ -227,6 +237,8 @@ input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,
 .diag{border-radius:10px;padding:8px 10px;font-size:11.5px;font-weight:700;border:1.5px solid #CBD5E1;background:#F8FAFC;color:#334155}
 .diag.ok{background:#ECFDF5;border-color:#34D399;color:#065F46}
 .diag.err{background:#FEF2F2;border-color:#F87171;color:#991B1B}
+.diag.warn{background:#FFFBEB;border-color:#FBBF24;color:#92400E}
+.code-pre{background:#0F172A;color:#E2E8F0;padding:10px;border-radius:10px;font-family:monospace;font-size:11px;overflow-x:auto;white-space:pre;line-height:1.45}
 
 /* ==================== MODALS & TOASTS ==================== */
 .m-bg{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.68);display:flex;align-items:flex-end;justify-content:center}
@@ -259,7 +271,7 @@ input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,
 <body>
 <div id="toastBox" class="toast-box"></div>
 
-<!-- ==================== LOGIN SCREEN (VISIBLE BY DEFAULT) ==================== -->
+<!-- ==================== LOGIN SCREEN ==================== -->
 <div id="loginScreen" class="auth-wrap">
   <div class="auth-card">
     <div class="auth-head">
@@ -271,12 +283,12 @@ input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,
         </svg>
       </div>
       <div class="txl b9 cgd">Vasool Dairy</div>
-      <div class="txs cw mt4" style="opacity:.92">வசூல் டைரி — வாராந்திர கடன் &amp; கணக்கு மேலாண்மை</div>
+      <div class="txs cw mt4" style="opacity:.92">வசூல் டைரி — வாராந்திர கடன் &amp; லைவ் வசூல்</div>
     </div>
     <form class="auth-body" onsubmit="VD.login(event)">
       <div>
         <div class="tmd b8 cr">உள்நுழைக</div>
-        <div class="txs cm">உங்கள் கணக்கைத் திறக்க விவரங்களை உள்ளிடவும்</div>
+        <div class="txs cm">அட்மின் அல்லது வசூல் ஆள் கணக்கில் உள்நுழையவும்</div>
       </div>
       <div>
         <label class="lbl">பயனர் பெயர்</label>
@@ -289,14 +301,28 @@ input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,
           <button type="button" id="loginEye" onclick="VD.toggleLoginPass()" class="s-clr" style="background:#F1F5F9" title="காட்டு/மறை">👁️</button>
         </div>
       </div>
+
+      <!-- Unapproved Admin Device Block Banner -->
+      <div id="devBlockBox" class="diag err hidden fcol gap6">
+        <div class="b8">🚫 இந்த மொபைலுக்கு அட்மின் அனுமதி இல்லை!</div>
+        <div class="txs">இந்த மொபைல் ID: <strong id="devBlockId"></strong>. அட்மின் பேக்கப் → மொபைல் அதிகாரத்தில் இதைச் சேர்க்கவும் அல்லது கீழே Master PIN மூலம் அங்கீகரிக்கவும்.</div>
+        <div class="flx gap6">
+          <input type="password" id="devMasterPin" placeholder="Master PIN (0000)" inputmode="numeric" maxlength="6" style="flex:1">
+          <button type="button" onclick="VD.approveThisDeviceByPin()" class="btn b-roy bxs s0">🔓 அங்கீகரி</button>
+        </div>
+      </div>
+
       <button type="submit" class="btn b-roy wf">🔓 உள்நுழைக</button>
       <button type="button" onclick="VD.openForgot()" class="btn b-sp bsm wf">🔑 கடவுச்சொல் மறந்துவிட்டதா?</button>
-      <div class="tc txs cm" style="background:#F8FAFC;padding:8px;border-radius:10px">இயல்புநிலை: <strong>admin</strong> / <strong>1234</strong> • மீட்பு PIN: <strong>0000</strong></div>
+      <div class="tc txs cm" style="background:#F8FAFC;padding:8px;border-radius:10px;line-height:1.6">
+        அட்மின்: <strong>admin</strong> / <strong>1234</strong> • வசூல் ஆள்: <strong>staff1</strong> / <strong>1111</strong><br>
+        <span>இந்த மொபைல் ID: <strong id="loginDevId" class="cr">DEV-0000</strong></span>
+      </div>
     </form>
   </div>
 </div>
 
-<!-- ==================== MAIN APP SHELL (HIDDEN UNTIL LOGIN) ==================== -->
+<!-- ==================== MAIN APP SHELL ==================== -->
 <div id="appShell" class="app-shell">
   <header class="top-hdr">
     <div class="flx aic jcb gap8">
@@ -307,11 +333,14 @@ input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,
           <text x="50" y="66" text-anchor="middle" font-size="44" font-weight="900" fill="#FDE047" font-family="system-ui,sans-serif">V₹</text>
         </svg>
         <div style="min-width:0">
-          <div class="tmd b9 cgd trunc">Vasool Dairy</div>
-          <div class="txs cw trunc" style="opacity:.9">வசூல் டைரி</div>
+          <div class="flx aic gap6">
+            <span class="tmd b9 cgd trunc">Vasool Dairy</span>
+            <span id="hdrSyncDot" class="sync-dot off" title="Firebase சிங்க் நிலை"></span>
+          </div>
+          <div id="hdrRoleWrap" class="mt4"></div>
         </div>
       </div>
-      <button type="button" onclick="VD.logout()" class="btn bxs" style="background:rgba(255,255,255,.18);color:#FDE047">🔒 வெளியேறு</button>
+      <button type="button" onclick="VD.logout()" class="btn bxs s0" style="background:rgba(255,255,255,.18);color:#FDE047">🚪 வெளியேறு</button>
     </div>
   </header>
 
@@ -342,19 +371,19 @@ input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,
         <div class="flx aic gap6">
           <div class="dmy-box f1">
             <span>📅</span>
-            <span class="dmy-val" id="disp_hDate">07/12/2026</span>
+            <span class="dmy-val" id="disp_hDate">08/12/2026</span>
             <input type="date" id="hDate" class="dmy-native">
           </div>
-          <span id="hDayBadge" class="bdg bg-p s0" style="padding:9px 10px;font-size:12px">திங்கள்</span>
+          <span id="hDayBadge" class="bdg bg-p s0" style="padding:9px 10px;font-size:12px">செவ்வாய்</span>
           <button type="button" id="hAutoBtn" onclick="VD.toggleAutoWeekday()" class="auto-pill on s0">⚡ ஆட்டோ கிழமை: ON</button>
         </div>
         <div id="hAutoHint" class="auto-hint"></div>
         <div class="flx jcb aic gap8">
           <div>
-            <div id="hColLbl" class="txs cm b8">திங்கள் கிழமை வசூல்</div>
+            <div id="hColLbl" class="txs cm b8">வசூல்</div>
             <div id="hColAmt" class="txl b9 cg">₹0</div>
           </div>
-          <button type="button" onclick="VD.openLoanModal('new')" class="btn b-gld bsm s0">+ புதிய கடன்</button>
+          <button type="button" id="hNewLoanBtn" onclick="VD.openLoanModal('new')" class="btn b-gld bsm s0">+ புதிய கடன்</button>
         </div>
         <div id="hDayPills" class="pill-bar"></div>
         <div class="s-wrap">
@@ -372,10 +401,10 @@ input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,
         <div class="flx aic gap6">
           <div class="dmy-box f1">
             <span>📅</span>
-            <span class="dmy-val" id="disp_lDate">07/12/2026</span>
+            <span class="dmy-val" id="disp_lDate">08/12/2026</span>
             <input type="date" id="lDate" class="dmy-native">
           </div>
-          <span id="lDayBadge" class="bdg bg-p s0" style="padding:9px 10px;font-size:12px">திங்கள்</span>
+          <span id="lDayBadge" class="bdg bg-p s0" style="padding:9px 10px;font-size:12px">செவ்வாய்</span>
           <button type="button" id="lAutoBtn" onclick="VD.toggleAutoWeekday()" class="auto-pill on s0">⚡ ஆட்டோ கிழமை: ON</button>
         </div>
         <div id="lAutoHint" class="auto-hint"></div>
@@ -387,20 +416,34 @@ input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,
           <input type="text" id="lSearch" placeholder="பெயர் / போன் / ஏரியா தேடு..." oninput="VD.onSearch('l',this.value)">
           <button type="button" id="lSearchClr" class="s-clr hidden" onclick="VD.clrSearch('l')">×</button>
         </div>
-        <button type="button" onclick="VD.openLoanModal('new')" class="btn b-gld bsm s0">+ புதிய கடன்</button>
+        <button type="button" id="lNewLoanBtn" onclick="VD.openLoanModal('new')" class="btn b-gld bsm s0">+ புதிய கடன்</button>
       </div>
       <div id="lList" class="fcol gap8"></div>
     </section>
 
-    <!-- TAB 3: EXPENSES (செலவு) -->
+    <!-- TAB 3: CUSTOMERS (வாடிக்கையாளர் — ADMIN ONLY) -->
+    <section id="tab-customers" class="tab-panel">
+      <div id="cDayPills" class="pill-bar"></div>
+      <div class="flx gap6 aic">
+        <div class="s-wrap">
+          <input type="text" id="cSearch" placeholder="பெயர் / போன் / ஏரியா தேடு..." oninput="VD.onSearch('c',this.value)">
+          <button type="button" id="cSearchClr" class="s-clr hidden" onclick="VD.clrSearch('c')">×</button>
+        </div>
+        <button type="button" onclick="VD.openLoanModal('new')" class="btn b-gld bsm s0">+ புதிய கடன்</button>
+      </div>
+      <div id="cList" class="fcol gap8"></div>
+    </section>
+
+    <!-- TAB 4: EXPENSES (செலவு — ADMIN ONLY) -->
     <section id="tab-expenses" class="tab-panel">
       <div id="expSum" class="g3"></div>
       <div class="card fcol gap8">
-        <div class="b8 cr tsm">💸 புதிய செலவு பதிவு</div>
+        <div id="expFormTitle" class="b8 cr tsm">💸 புதிய செலவு பதிவு</div>
+        <input type="hidden" id="expEditId">
         <div class="g2">
           <div>
             <label class="lbl">தேதி *</label>
-            <div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_expDate">07/12/2026</span><input type="date" id="expDate" class="dmy-native"></div>
+            <div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_expDate">08/12/2026</span><input type="date" id="expDate" class="dmy-native"></div>
           </div>
           <div>
             <label class="lbl">வகை *</label>
@@ -411,7 +454,10 @@ input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,
           <div><label class="lbl">தொகை (₹) *</label><input type="number" id="expAmt" placeholder="0" inputmode="numeric"></div>
           <div><label class="lbl">குறிப்பு</label><input type="text" id="expNote" placeholder="விவரம்"></div>
         </div>
-        <button type="button" onclick="VD.addExpense()" class="btn b-roy bsm wf">➕ செலவு சேமி</button>
+        <div class="flx gap6">
+          <button type="button" id="expSaveBtn" onclick="VD.saveExpense()" class="btn b-roy bsm f1">➕ செலவு சேமி</button>
+          <button type="button" id="expCancelBtn" onclick="VD.cancelExpEdit()" class="btn b-out bsm hidden">ரத்து</button>
+        </div>
       </div>
 
       <!-- Category + Android Holo Dark Month & Year Picker -->
@@ -453,63 +499,129 @@ input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,
       <div id="expList" class="fcol gap8"></div>
     </section>
 
-    <!-- TAB 4: ACCOUNTS (கணக்குகள்) -->
+    <!-- TAB 5: ACCOUNTS (கணக்குகள் — ADMIN ONLY) -->
     <section id="tab-accounts" class="tab-panel">
       <div id="accSubTabs" class="seg g5"></div>
       <div id="accBody" class="fcol gap10"></div>
     </section>
 
-    <!-- TAB 5: CUSTOMERS (வாடிக்கையாளர்) -->
-    <section id="tab-customers" class="tab-panel">
-      <div id="cDayPills" class="pill-bar"></div>
-      <div class="flx gap6 aic">
-        <div class="s-wrap">
-          <input type="text" id="cSearch" placeholder="பெயர் / போன் / ஏரியா தேடு..." oninput="VD.onSearch('c',this.value)">
-          <button type="button" id="cSearchClr" class="s-clr hidden" onclick="VD.clrSearch('c')">×</button>
-        </div>
-        <button type="button" onclick="VD.openLoanModal('new')" class="btn b-gld bsm s0">+ புதிய கடன்</button>
-      </div>
-      <div id="cList" class="fcol gap8"></div>
-    </section>
-
-    <!-- TAB 6: BACKUP & SECURITY (பேக்கப்) -->
+    <!-- TAB 6: BACKUP, FIREBASE LIVE SYNC & SECURITY (பேக்கப் — ADMIN ONLY) -->
     <section id="tab-backup" class="tab-panel">
+      <!-- CARD 1: GOOGLE FIREBASE LIVE SYNC -->
       <div class="card fcol gap8">
-        <div class="b8 cr tsm">🔐 உள்நுழைவு &amp; பாதுகாப்பு அமைப்புகள்</div>
-        <div class="g2">
-          <div><label class="lbl">பயனர் பெயர்</label><input type="text" id="setU"></div>
-          <div><label class="lbl">கடவுச்சொல்</label><input type="text" id="setP"></div>
+        <div class="flx jcb aic gap6">
+          <div class="b8 cr tsm">☁️ Google Firebase லைவ் சிங்க் (2–3 போன்)</div>
+          <button type="button" id="fbAutoBtn" onclick="VD.toggleFbAuto()" class="btn b-sg bxs">ஆட்டோ சிங்க்: ON</button>
+        </div>
+        <div id="fbStatusBox" class="diag">⚪ இணைக்கப்படவில்லை</div>
+        <div class="flx jcb aic txs cm">
+          <span>இந்த மொபைல்: <strong id="fbDevMeta" class="cr"></strong></span>
+          <span id="fbLastSync">கடைசி சிங்க்: -</span>
         </div>
         <div class="g2">
-          <div><label class="lbl">மீட்பு PIN</label><input type="text" id="setPin" maxlength="6" inputmode="numeric"></div>
+          <button type="button" onclick="VD.fbSyncNow()" class="btn b-grn bsm">🔄 இப்போது சிங்க் செய்</button>
+          <button type="button" onclick="VD.fbPullAll()" class="btn b-tel bsm">⬇️ கிளவுடிலிருந்து பெறு</button>
+        </div>
+        <div class="g2">
+          <button type="button" onclick="VD.fbPushAll()" class="btn b-sp bsm">⬆️ முழு டேட்டா ஏற்று</button>
+          <button type="button" onclick="VD.openFbGuide()" class="btn b-sa bsm">📖 செட்டப் &amp; Rules</button>
+        </div>
+        <div class="sub-box fcol gap6">
+          <div class="txs b8 cr">⚙️ Firebase இணைப்பு விவரங்கள்</div>
+          <div class="g2">
+            <div><label class="lbl">Web API Key *</label><input type="text" id="fbApiKey" placeholder="AIzaSy..."></div>
+            <div><label class="lbl">Room ID</label><input type="text" id="fbRoom" placeholder="vasool_main"></div>
+          </div>
+          <div><label class="lbl">Realtime Database URL *</label><input type="url" id="fbDbUrl" placeholder="https://your-app-default-rtdb.firebaseio.com"></div>
+          <div class="g2">
+            <div><label class="lbl">Firebase Email *</label><input type="email" id="fbEmail" placeholder="owner@gmail.com"></div>
+            <div><label class="lbl">Firebase Password *</label><input type="password" id="fbPass" placeholder="******"></div>
+          </div>
+          <div><label class="lbl">இந்த மொபைலின் பெயர் (Audit Tag)</label><input type="text" id="fbDevName" placeholder="அட்மின் போன் 1"></div>
+          <div class="g2">
+            <button type="button" onclick="VD.saveAndConnectFb()" class="btn b-roy bsm">💾 சேமி &amp; இணை</button>
+            <button type="button" onclick="VD.disconnectFb()" class="btn b-sr bsm">🔌 துண்டி</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 2: TWO-TIER ROLE & AUTHORIZED MOBILES CONTROL -->
+      <div class="card fcol gap8">
+        <div class="b8 cr tsm">👥 பயனர் &amp; மொபைல் அதிகாரம்</div>
+
+        <!-- Authorized Admin Devices -->
+        <div class="sub-box fcol gap6">
+          <div class="flx jcb aic gap6">
+            <span class="txs b8 cr">📱 அட்மின் அங்கீகரிக்கப்பட்ட மொபைல்கள்</span>
+            <button type="button" id="strictDevBtn" onclick="VD.toggleStrictDevices()" class="btn b-out bxs">OFF</button>
+          </div>
+          <div class="txs cm">இந்த மொபைல் ID: <strong id="bkMyDevId" class="cr"></strong> (அட்மின் அனுமதி உள்ள மொபைல்களில் மட்டும் முழு அணுகல்)</div>
+          <div id="authDevList" class="fcol gap4"></div>
+          <div class="g2">
+            <input type="text" id="newDevId" placeholder="மொபைல் ID (DEV-...)">
+            <input type="text" id="newDevName" placeholder="பெயர் (பார்ட்னர் போன்)">
+          </div>
+          <button type="button" onclick="VD.addAuthDevice()" class="btn b-sp bsm wf">➕ அங்கீகரிக்கப்பட்ட மொபைல் சேர்</button>
+        </div>
+
+        <!-- Staff Management -->
+        <div class="sub-box fcol gap6">
+          <div class="txs b8 cr">👤 வசூல் ஆள் (Staff) நிர்வாகம்</div>
+          <div class="diag ok" style="font-size:11px">✅ முகப்பு &amp; வசூல் மட்டும் • ❌ பேலன்ஸ் ஷீட், பார்ட்னர்ஸ், கணக்குகள், செலவு, டெலிட் மறைப்பு</div>
+          <div id="staffList" class="fcol gap6"></div>
+          <input type="hidden" id="stEditId">
+          <div class="g3">
+            <input type="text" id="stName" placeholder="பெயர் *">
+            <input type="text" id="stUser" placeholder="பயனர் பெயர் *">
+            <input type="text" id="stPass" placeholder="கடவுச்சொல் *">
+          </div>
+          <div class="flx gap6">
+            <button type="button" id="stSaveBtn" onclick="VD.saveStaff()" class="btn b-roy bsm f1">➕ புதிய வசூல் ஆள் சேர்</button>
+            <button type="button" id="stCancelBtn" onclick="VD.cancelStaffEdit()" class="btn b-out bsm hidden">ரத்து</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 3: AES-256 ENCRYPTED & JSON BACKUP -->
+      <div class="card fcol gap8">
+        <div class="b8 cr tsm">🔐 பாதுகாப்பான பேக்கப் (AES-256 + JSON)</div>
+        <div class="sub-box fcol gap6">
+          <div class="txs b8 cg">🛡️ AES-256 கடவுச்சொல் பூட்டிய பேக்கப் (.vdbak)</div>
+          <input type="password" id="encPass" placeholder="பேக்கப் கடவுச்சொல் உள்ளிடவும் (குறைந்தது 4 எழுத்து)">
+          <div class="g2">
+            <button type="button" onclick="VD.exportEncrypted()" class="btn b-grn bsm">🔐 பூட்டி பதிவிறக்கு</button>
+            <label class="btn b-tel bsm" style="cursor:pointer">
+              🔓 பூட்டிய கோப்பு மீட்டெடு
+              <input type="file" accept=".vdbak,.json" onchange="VD.importEncrypted(event)" class="hidden">
+            </label>
+          </div>
+        </div>
+        <div class="g2">
+          <button type="button" onclick="VD.dlJson()" class="btn b-sp bsm">⬇️ சாதாரண JSON</button>
+          <label class="btn b-out bsm" style="cursor:pointer">
+            ⬆️ JSON ரீஸ்டோர்
+            <input type="file" accept=".json,application/json" onchange="VD.impJson(event)" class="hidden">
+          </label>
+        </div>
+      </div>
+
+      <!-- CARD 4: ADMIN SECURITY & RESET -->
+      <div class="card fcol gap8">
+        <div class="b8 cr tsm">🔑 அட்மின் கடவுச்சொல் &amp; பாதுகாப்பு அமைப்புகள்</div>
+        <div class="g2">
+          <div><label class="lbl">அட்மின் பயனர் பெயர்</label><input type="text" id="setU"></div>
+          <div><label class="lbl">அட்மின் கடவுச்சொல்</label><input type="text" id="setP"></div>
+        </div>
+        <div class="g2">
+          <div><label class="lbl">மீட்பு / Master PIN</label><input type="text" id="setPin" maxlength="6" inputmode="numeric"></div>
           <div><label class="lbl">பாதுகாப்பு பதில்</label><input type="text" id="setSecA"></div>
         </div>
         <div><label class="lbl">பாதுகாப்பு கேள்வி</label><input type="text" id="setSecQ"></div>
         <button type="button" onclick="VD.saveCreds()" class="btn b-roy bsm wf">💾 பாதுகாப்பு அமைப்பு சேமி</button>
-      </div>
-
-      <div class="card fcol gap8">
-        <div class="b8 cr tsm">💾 JSON பேக்கப் &amp; ரீஸ்டோர்</div>
-        <button type="button" onclick="VD.dlJson()" class="btn b-grn bsm wf">⬇️ JSON பேக்கப் பதிவிறக்கு</button>
-        <div>
-          <label class="lbl">⬆️ JSON ரீஸ்டோர்</label>
-          <input type="file" accept=".json,application/json" onchange="VD.impJson(event)">
+        <div class="g2 mt4">
+          <button type="button" onclick="VD.askResetDemo()" class="btn b-sa bsm">🔄 டெமோ மீட்டமை</button>
+          <button type="button" onclick="VD.logout()" class="btn b-sr bsm">🚪 வெளியேறு</button>
         </div>
-      </div>
-
-      <div class="card fcol gap8">
-        <div class="b8 cr tsm">☁️ Firebase &amp; Telegram அமைப்புகள்</div>
-        <input type="url" id="fbUrl" placeholder="Firebase Realtime DB URL">
-        <div class="g2">
-          <input type="text" id="tgTok" placeholder="Telegram Bot Token">
-          <input type="text" id="tgCid" placeholder="Telegram Chat ID">
-        </div>
-        <button type="button" onclick="VD.saveCloud()" class="btn b-sp bsm wf">💾 கிளவுட் அமைப்பு சேமி</button>
-      </div>
-
-      <div class="g2">
-        <button type="button" onclick="VD.askResetDemo()" class="btn b-sa bsm">🔄 டெமோ டேட்டா மீட்டமை</button>
-        <button type="button" onclick="VD.logout()" class="btn b-sr bsm">🚪 வெளியேறு (Logout)</button>
       </div>
     </section>
   </main>
@@ -522,7 +634,7 @@ input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,
 <!-- Forgot Password Modal -->
 <div id="fpModal" class="m-bg hidden" style="z-index:88" onclick="if(event.target===this)VD.closeM('fpModal')">
   <div class="m-box">
-    <div class="m-hd royal-bg"><div class="tmd b8 cgd">🔑 கடவுச்சொல் மீட்பு</div><button type="button" onclick="VD.closeM('fpModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+    <div class="m-hd royal-bg"><div class="tmd b8 cgd">🔑 அட்மின் கடவுச்சொல் மீட்பு</div><button type="button" onclick="VD.closeM('fpModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
     <div class="m-bd">
       <div class="sub-box txs b7 cr" style="background:#F5F3FF">உங்கள் தொழில் டேட்டா எதுவும் அழியாது. கீழே உள்ள முறையில் புதிய கடவுச்சொல் அமைக்கவும்.</div>
       <div class="seg g2">
@@ -549,20 +661,51 @@ input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,
   </div>
 </div>
 
+<!-- Firebase Setup & Security Rules Guide Modal -->
+<div id="fbGuideModal" class="m-bg hidden" style="z-index:85" onclick="if(event.target===this)VD.closeM('fbGuideModal')">
+  <div class="m-box">
+    <div class="m-hd royal-bg"><div class="tmd b8 cgd">📖 Firebase செட்டப் &amp; Security Rules</div><button type="button" onclick="VD.closeM('fbGuideModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+    <div class="m-bd">
+      <div class="sub-box txs fcol gap4">
+        <div class="b8 cr">3 நிமிட இலவச செட்டப் (Spark Plan):</div>
+        <div>1. <strong>console.firebase.google.com</strong> சென்று புதிய Project உருவாக்கவும்.</div>
+        <div>2. <strong>Build → Authentication → Email/Password</strong> இயக்கவும்; ஒரு Email &amp; Password பயனர் சேர்க்கவும்.</div>
+        <div>3. <strong>Build → Realtime Database → Create Database</strong> உருவாக்கி அதன் URL-ஐ எடுக்கவும்.</div>
+        <div>4. <strong>Project Settings → General</strong>-இல் உள்ள <strong>Web API Key</strong>-ஐ காப்பி செய்யவும்.</div>
+        <div>5. கீழே உள்ள <strong>Security Rules</strong>-ஐ Realtime Database → Rules-இல் Paste செய்து Publish செய்யவும்.</div>
+      </div>
+      <div class="flx jcb aic">
+        <span class="txs b8 cr">🔒 Realtime Database Security Rules</span>
+        <button type="button" onclick="VD.copyFbRules()" class="btn b-sp bxs">📋 காப்பி செய்</button>
+      </div>
+      <pre id="fbRulesPre" class="code-pre">{
+  "rules": {
+    "rooms": {
+      "$roomId": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    }
+  }
+}</pre>
+      <div class="txs cm">இதனால் உங்கள் Firebase Email/Password உள்ள 2–3 போன்கள் மட்டுமே டேட்டாவைப் படிக்கவும் எழுதவும் முடியும்.</div>
+    </div>
+  </div>
+</div>
+
 <!-- Loan Modal -->
 <div id="loanModal" class="m-bg hidden">
   <div class="m-box">
     <div class="m-hd royal-bg"><div id="lmTitle" class="tmd b8 cgd">+ புதிய கடன்</div><button type="button" onclick="VD.closeM('loanModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
     <div class="m-bd">
       <input type="hidden" id="lfId"><input type="hidden" id="lfCid"><input type="hidden" id="lfMode"><input type="hidden" id="lfRenewId"><input type="hidden" id="lfNo">
-      <div id="lfBanner" class="hidden"></div>
       <div class="g2">
         <div><label class="lbl">பெயர் *</label><input type="text" id="lfName" placeholder="வாடிக்கையாளர் பெயர்"></div>
         <div><label class="lbl">போன்</label><input type="tel" id="lfPhone" placeholder="98422..."></div>
       </div>
       <div class="g2">
         <div><label class="lbl">ஏரியா</label><input type="text" id="lfArea" placeholder="ஊர் / தெரு"></div>
-        <div><label class="lbl">வழங்கிய தேதி *</label><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_lfDate">07/12/2026</span><input type="date" id="lfDate" class="dmy-native"></div></div>
+        <div><label class="lbl">வழங்கிய தேதி *</label><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_lfDate">08/12/2026</span><input type="date" id="lfDate" class="dmy-native"></div></div>
       </div>
       <div class="g2">
         <div><label class="lbl">வசூல் கிழமை *</label><select id="lfDay"></select></div>
@@ -594,7 +737,7 @@ input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,
     <div class="m-bd">
       <input type="hidden" id="dmId"><input type="hidden" id="dmType">
       <div id="dmInfo" class="sub-box txs b8 cr"></div>
-      <div><label class="lbl">தேதி *</label><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_dmDate">07/12/2026</span><input type="date" id="dmDate" class="dmy-native"></div></div>
+      <div><label class="lbl">தேதி *</label><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_dmDate">08/12/2026</span><input type="date" id="dmDate" class="dmy-native"></div></div>
       <div><label class="lbl">தொகை (₹) *</label><input type="number" id="dmAmt" inputmode="numeric"></div>
       <div><label class="lbl">குறிப்பு</label><input type="text" id="dmNote" placeholder="குறிப்பு"></div>
       <button type="button" onclick="VD.submitDepAct()" class="btn b-roy wf">💾 சேமி</button>
@@ -616,7 +759,7 @@ input:focus,select:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,
           <button type="button" id="pmWCap" onclick="VD.setPmW('capital')" class="seg-b">💰 முதல் எடுத்தல்</button>
         </div>
       </div>
-      <div><label class="lbl">தேதி *</label><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_pmDate">07/12/2026</span><input type="date" id="pmDate" class="dmy-native"></div></div>
+      <div><label class="lbl">தேதி *</label><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_pmDate">08/12/2026</span><input type="date" id="pmDate" class="dmy-native"></div></div>
       <div><label class="lbl">தொகை (₹) *</label><input type="number" id="pmAmt" inputmode="numeric"></div>
       <div><label class="lbl">குறிப்பு</label><input type="text" id="pmNote" placeholder="குறிப்பு"></div>
       <button type="button" onclick="VD.submitPtAct()" class="btn b-roy wf">💾 சேமி</button>
@@ -673,7 +816,20 @@ const SafeStore = {
 };
 
 /* ==================== CONSTANTS & HELPERS ==================== */
-const SK = 'vasool_dairy_v17';
+const SK = 'vasool_dairy_v18';
+const DEV_KEY = 'vasool_dairy_device_id';
+const QUEUE_KEY = 'vasool_dairy_fb_queue';
+
+function getOrCreateDeviceId(){
+  let id = SafeStore.get(DEV_KEY);
+  if(!id){
+    id = 'DEV-' + String(Math.floor(1000 + Math.random()*9000));
+    SafeStore.set(DEV_KEY, id);
+  }
+  return id;
+}
+const DEVICE_ID = getOrCreateDeviceId();
+
 const pad2 = n => String(n).padStart(2,'0');
 function todayISO(){
   const d = new Date();
@@ -704,6 +860,10 @@ function fmtD(iso){
   const p = String(iso).split('-');
   return p.length===3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
 }
+function fmtTimeNow(){
+  const d = new Date();
+  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+}
 function getDow(iso){ return parseD(iso).getDay(); }
 function addDays(iso, n){ const d = parseD(iso); d.setDate(d.getDate()+n); return toIso(d); }
 function daysBetween(sIso, eIso){ return Math.max(1, Math.round((parseD(eIso) - parseD(sIso)) / 86400000) + 1); }
@@ -728,7 +888,7 @@ function toast(msg, col){
   setTimeout(()=>{ if(el.parentNode) el.remove(); }, 2600);
 }
 
-/* Reusable 4-Box Summary Grid (அசல் | கட்ட வேண்டியது | வசூல் | பாக்கி) */
+/* Reusable 4-Box Summary Grid */
 function renderStat4(m){
   return `<div class="stat4-grid">
     <div class="stat4"><div class="stat4-lbl">அசல்</div><div class="stat4-val">${inr(m.P)}</div></div>
@@ -738,7 +898,7 @@ function renderStat4(m){
   </div>`;
 }
 
-/* NEW: Paid Weeks (Green Box) & Unpaid Weeks (Red Box) Calculation */
+/* Paid Weeks (Green Box) & Unpaid Weeks (Red Box) Calculation */
 function calcLoanWeeks(loan){
   if(!loan || !loan.date) return {paid:0, unpaid:0};
   const startDt = parseD(loan.date);
@@ -773,14 +933,14 @@ function renderWeekBoxes(loan){
   return `<span class="wk-box wk-paid" title="கட்டிய வாரங்கள்">${wk.paid}</span><span class="wk-box wk-unpaid" title="கட்டாத வாரங்கள்">${wk.unpaid}</span>`;
 }
 
-/* ==================== SHARED AUTO FORWARD-ONLY WEEKDAY ==================== */
+/* Shared Auto Forward-Only Weekday */
 function getTargetCollectionDate(baseDateStr, loanWeekdayIndex){
   const base = baseDateStr || TODAY;
   const wd = Number(loanWeekdayIndex);
   if(!S.autoWeekday || isNaN(wd) || wd<0 || wd>6) return {date:base, shifted:false, dayName:DAYS[wd]||''};
   const bd = getDow(base);
   if(bd === wd) return {date:base, shifted:false, dayName:DAYS[wd]||''};
-  const diff = (wd - bd + 7) % 7; // Strictly forward 1..6 days
+  const diff = (wd - bd + 7) % 7;
   return {date:addDays(base, diff), shifted:true, dayName:DAYS[wd]||''};
 }
 
@@ -788,7 +948,17 @@ function getTargetCollectionDate(baseDateStr, loanWeekdayIndex){
 function demoData(){
   return {
     creds:{user:'admin', pass:'1234', pin:'0000', secQ:'உங்கள் தொழில் பெயர் என்ன?', secA:'vasool'},
-    cloud:{fbUrl:'', tgTok:'', tgCid:''},
+    security:{
+      strictAdminDevices:false,
+      authorizedDevices:[{id:DEVICE_ID, name:'அட்மின் முதன்மை போன்'}]
+    },
+    staff:[
+      {id:'st_1', name:'கார்த்திக் (வசூல்)', user:'staff1', pass:'1111', active:true}
+    ],
+    firebase:{
+      apiKey:'', dbUrl:'', email:'', pass:'', roomId:'vasool_main',
+      deviceName:'அட்மின் போன் 1', autoSync:true
+    },
     loans:[
       {
         id:'ln_1', cid:'c_sen', no:1, reloan:false, status:'active',
@@ -796,35 +966,32 @@ function demoData(){
         day:0, date:'2026-11-22', principal:10000, intPct:25, docFee:500, weeks:10,
         nipDed:false, nipDedDate:'',
         payments:[
-          {id:'p_1', date:'2026-11-29', amount:1250, note:'வாரம் 1'},
-          {id:'p_2', date:'2026-12-06', amount:1250, note:'வாரம் 2'}
+          {id:'p_1', date:'2026-11-29', amount:1250, note:'வாரம் 1', collectedBy:'அட்மின்', deviceName:'அட்மின் போன் 1'},
+          {id:'p_2', date:'2026-12-06', amount:1250, note:'வாரம் 2', collectedBy:'கார்த்திக் (வசூல்)', deviceName:'போன் 2'}
         ]
       },
       {
         id:'ln_2', cid:'c_arun', no:2, reloan:false, status:'active',
         name:'அருண்', phone:'9842211002', area:'காந்திபுரம்',
-        day:0, date:'2026-11-15', principal:10000, intPct:25, docFee:500, weeks:10,
+        day:0, date:'2026-11-15', principal:5000, intPct:25, docFee:250, weeks:10,
         nipDed:false, nipDedDate:'',
         payments:[
-          {id:'p_3', date:'2026-11-22', amount:1250, note:'வாரம் 1'}
+          {id:'p_3', date:'2026-11-22', amount:625, note:'வாரம் 1', collectedBy:'அட்மின்', deviceName:'அட்மின் போன் 1'}
         ]
       },
       {
         id:'ln_3', cid:'c_kar', no:3, reloan:false, status:'active',
         name:'கார்த்திக்', phone:'9842211003', area:'உக்கடம்',
-        day:1, date:'2026-11-16', principal:20000, intPct:25, docFee:1000, weeks:10,
+        day:1, date:'2026-11-16', principal:15000, intPct:25, docFee:750, weeks:10,
         nipDed:false, nipDedDate:'',
         payments:[
-          {id:'p_4', date:'2026-11-23', amount:2500, note:'வாரம் 1'},
-          {id:'p_5', date:'2026-11-30', amount:2500, note:'வாரம் 2'}
+          {id:'p_4', date:'2026-11-23', amount:1875, note:'வாரம் 1', collectedBy:'அட்மின்', deviceName:'அட்மின் போன் 1'},
+          {id:'p_5', date:'2026-11-30', amount:1875, note:'வாரம் 2', collectedBy:'கார்த்திக் (வசூல்)', deviceName:'போன் 2'}
         ]
       }
     ],
     expenses:[
-      {id:'ex_1', date:'2026-12-05', cat:'பெட்ரோல்', amount:350, note:'லைன் வண்டி பெட்ரோல்'},
-      {id:'ex_2', date:'2026-12-02', cat:'டீ / உணவு', amount:180, note:'கலெக்ஷன் டீ'},
-      {id:'ex_3', date:'2026-11-18', cat:'சம்பளம்', amount:2000, note:'நவம்பர் சம்பளம்'},
-      {id:'ex_4', date:'2026-10-20', cat:'ஸ்டேஷனரி', amount:650, note:'அக்டோபர் நோட்டு & பில்'}
+      {id:'ex_1', date:'2026-12-05', cat:'பெட்ரோல்', amount:350, note:'லைன் வண்டி பெட்ரோல்'}
     ],
     handLoans:[
       {
@@ -838,22 +1005,18 @@ function demoData(){
         id:'dep_1', name:'வேலுசாமி', phone:'9842214001', rate:2, date:'2026-10-05', note:'மாதவட்டி டெபாசிட்',
         txns:[
           {id:'dt_1', type:'add', amount:20000, date:'2026-10-05', note:'தொடக்க டெபாசிட்'},
-          {id:'dt_2', type:'interest', amount:400, date:'2026-11-05', note:'அக்டோபர் வட்டி'},
-          {id:'dt_3', type:'interest', amount:400, date:'2026-12-05', note:'நவம்பர் வட்டி'}
+          {id:'dt_2', type:'interest', amount:400, date:'2026-11-05', note:'அக்டோபர் வட்டி'}
         ]
       }
     ],
     partners:[
       {
         id:'pt_1', name:'அசோக்', phone:'9876543210',
-        txns:[
-          {id:'ptx_1', type:'add', amount:24000, date:'2026-10-01', note:'தொடக்க முதலீடு'},
-          {id:'ptx_2', type:'profit', amount:1000, date:'2026-12-02', note:'லாபம் எடுத்தல்'}
-        ]
+        txns:[{id:'ptx_1', type:'add', amount:25000, date:'2026-10-01', note:'தொடக்க முதலீடு'}]
       },
       {
-        id:'pt_2', name:'கார்த்திக்', phone:'9842213001',
-        txns:[{id:'ptx_3', type:'add', amount:16000, date:'2026-10-01', note:'கூட்டு முதலீடு'}]
+        id:'pt_2', name:'ரவி', phone:'9842213001',
+        txns:[{id:'ptx_2', type:'add', amount:15000, date:'2026-10-01', note:'கூட்டு முதலீடு'}]
       }
     ]
   };
@@ -861,6 +1024,7 @@ function demoData(){
 
 /* ==================== APP STATE ==================== */
 const S = {
+  session:null, // {role:'admin'|'staff', name:'அட்மின்', user:'admin'}
   tab:'home',
   autoWeekday:true,
   selDate:TODAY,
@@ -877,8 +1041,12 @@ const S = {
   histLoanId:null, editPayId:null,
   ghKind:null, ghId:null, ghEditId:null,
   cfFn:null,
+  fb:{connected:false, idToken:'', refreshToken:'', expAt:0, lastSync:'', pollingId:null, queue:[]},
   data:null
 };
+
+const isAdmin = () => S.session && S.session.role === 'admin';
+const isStaff = () => S.session && S.session.role === 'staff';
 
 function load(){
   try{
@@ -887,9 +1055,240 @@ function load(){
   }catch(e){ S.data = demoData(); }
   if(!S.data || !Array.isArray(S.data.loans)) S.data = demoData();
   if(!S.data.creds) S.data.creds = {user:'admin', pass:'1234', pin:'0000', secQ:'உங்கள் தொழில் பெயர் என்ன?', secA:'vasool'};
-  if(!S.data.cloud) S.data.cloud = {fbUrl:'', tgTok:'', tgCid:''};
+  if(!S.data.security) S.data.security = {strictAdminDevices:false, authorizedDevices:[{id:DEVICE_ID, name:'அட்மின் முதன்மை போன்'}]};
+  if(!Array.isArray(S.data.security.authorizedDevices)) S.data.security.authorizedDevices = [{id:DEVICE_ID, name:'அட்மின் முதன்மை போன்'}];
+  if(!Array.isArray(S.data.staff)) S.data.staff = [{id:'st_1', name:'கார்த்திக் (வசூல்)', user:'staff1', pass:'1111', active:true}];
+  if(!S.data.firebase) S.data.firebase = {apiKey:'', dbUrl:'', email:'', pass:'', roomId:'vasool_main', deviceName:'அட்மின் போன் 1', autoSync:true};
+  try{
+    const q = SafeStore.get(QUEUE_KEY);
+    S.fb.queue = q ? JSON.parse(q) : [];
+  }catch(e){ S.fb.queue = []; }
 }
+
 function save(){ SafeStore.set(SK, JSON.stringify(S.data)); }
+function saveQueue(){ SafeStore.set(QUEUE_KEY, JSON.stringify(S.fb.queue)); updateSyncUI(); }
+
+/* ==================== GOOGLE FIREBASE GRANULAR LIVE SYNC ENGINE ==================== */
+function cleanDbUrl(u){ return String(u||'').trim().replace(/\/+$/,''); }
+
+async function fbSignIn(){
+  const cfg = S.data.firebase;
+  if(!cfg.apiKey || !cfg.dbUrl || !cfg.email || !cfg.pass) return false;
+  try{
+    const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(cfg.apiKey)}`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email:cfg.email, password:cfg.pass, returnSecureToken:true})
+    });
+    const d = await res.json();
+    if(!res.ok || !d.idToken) throw new Error(d.error && d.error.message ? d.error.message : 'Auth failed');
+    S.fb.idToken = d.idToken;
+    S.fb.refreshToken = d.refreshToken || '';
+    S.fb.expAt = Date.now() + ((Number(d.expiresIn)||3600) - 120) * 1000;
+    S.fb.connected = true;
+    updateSyncUI();
+    return true;
+  }catch(err){
+    S.fb.connected = false;
+    updateSyncUI();
+    return false;
+  }
+}
+
+async function fbEnsureToken(){
+  if(S.fb.idToken && Date.now() < S.fb.expAt) return S.fb.idToken;
+  const cfg = S.data.firebase;
+  if(S.fb.refreshToken && cfg.apiKey){
+    try{
+      const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(cfg.apiKey)}`,{
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:`grant_type=refresh_token&refresh_token=${encodeURIComponent(S.fb.refreshToken)}`
+      });
+      const d = await res.json();
+      if(res.ok && d.id_token){
+        S.fb.idToken = d.id_token;
+        S.fb.refreshToken = d.refresh_token || S.fb.refreshToken;
+        S.fb.expAt = Date.now() + ((Number(d.expires_in)||3600) - 120) * 1000;
+        S.fb.connected = true;
+        return S.fb.idToken;
+      }
+    }catch(e){}
+  }
+  const ok = await fbSignIn();
+  return ok ? S.fb.idToken : '';
+}
+
+/* Queue individual record mutation so concurrent edits from 2-3 phones NEVER overwrite each other */
+function queueSync(collection, recId, payload){
+  const cfg = S.data && S.data.firebase;
+  if(!cfg || !cfg.apiKey || !cfg.dbUrl) return;
+  S.fb.queue.push({collection, recId, payload, ts:Date.now()});
+  saveQueue();
+  if(cfg.autoSync && navigator.onLine) flushSyncQueue();
+}
+
+async function flushSyncQueue(){
+  const cfg = S.data.firebase;
+  if(!cfg.apiKey || !cfg.dbUrl || !S.fb.queue.length || !navigator.onLine) return;
+  const tok = await fbEnsureToken();
+  if(!tok) return;
+  const base = cleanDbUrl(cfg.dbUrl), room = encodeURIComponent(cfg.roomId || 'vasool_main');
+  const remaining = [];
+  for(const item of S.fb.queue){
+    try{
+      const url = `${base}/rooms/${room}/records/${encodeURIComponent(item.collection)}/${encodeURIComponent(item.recId)}.json?auth=${encodeURIComponent(tok)}`;
+      const res = await fetch(url, {
+        method: item.payload === null ? 'DELETE' : 'PUT',
+        headers:{'Content-Type':'application/json'},
+        body: item.payload === null ? undefined : JSON.stringify(item.payload)
+      });
+      if(!res.ok) remaining.push(item);
+    }catch(e){
+      remaining.push(item);
+    }
+  }
+  S.fb.queue = remaining;
+  if(!remaining.length) S.fb.lastSync = fmtTimeNow();
+  saveQueue();
+}
+
+async function fbPullRecords(silent){
+  const cfg = S.data.firebase;
+  if(!cfg.apiKey || !cfg.dbUrl || !navigator.onLine) return false;
+  const tok = await fbEnsureToken();
+  if(!tok) return false;
+  try{
+    const base = cleanDbUrl(cfg.dbUrl), room = encodeURIComponent(cfg.roomId || 'vasool_main');
+    const res = await fetch(`${base}/rooms/${room}/records.json?auth=${encodeURIComponent(tok)}`);
+    if(!res.ok) return false;
+    const rec = await res.json();
+    if(!rec || typeof rec !== 'object') return true;
+    ['loans','expenses','handLoans','deposits','partners','staff'].forEach(col=>{
+      if(rec[col] && typeof rec[col] === 'object'){
+        const arr = Object.values(rec[col]).filter(Boolean);
+        if(arr.length) S.data[col] = arr;
+      }
+    });
+    if(rec.meta && rec.meta.security) S.data.security = rec.meta.security;
+    save();
+    S.fb.lastSync = fmtTimeNow();
+    updateSyncUI();
+    if(S.session) VD.refresh();
+    if(!silent) toast('⬇️ கிளவுட் டேட்டா வெற்றிகரமாகப் பெறப்பட்டது');
+    return true;
+  }catch(e){
+    if(!silent) toast('கிளவுட் இணைப்புப் பிழை','#DC2626');
+    return false;
+  }
+}
+
+async function fbPushFull(){
+  const cfg = S.data.firebase;
+  if(!cfg.apiKey || !cfg.dbUrl) { toast('முதலில் Firebase விவரங்களைச் சேமிக்கவும்','#DC2626'); return; }
+  const tok = await fbEnsureToken();
+  if(!tok){ toast('Firebase உள்நுழைவு தோல்வி','#DC2626'); return; }
+  const base = cleanDbUrl(cfg.dbUrl), room = encodeURIComponent(cfg.roomId || 'vasool_main');
+  const payload = {loans:{}, expenses:{}, handLoans:{}, deposits:{}, partners:{}, staff:{}, meta:{security:S.data.security, updatedAt:Date.now()}};
+  ['loans','expenses','handLoans','deposits','partners','staff'].forEach(col=>{
+    (S.data[col]||[]).forEach(x=>{ if(x && x.id) payload[col][x.id] = x; });
+  });
+  try{
+    const res = await fetch(`${base}/rooms/${room}/records.json?auth=${encodeURIComponent(tok)}`,{
+      method:'PUT',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload)
+    });
+    if(!res.ok) throw new Error();
+    S.fb.queue = [];
+    S.fb.lastSync = fmtTimeNow();
+    saveQueue();
+    toast('⬆️ முழு டேட்டாவும் Firebase-இல் ஏற்றப்பட்டது');
+  }catch(e){
+    toast('டேட்டா ஏற்றுவதில் பிழை','#DC2626');
+  }
+}
+
+function startFbPolling(){
+  if(S.fb.pollingId) clearInterval(S.fb.pollingId);
+  S.fb.pollingId = setInterval(()=>{
+    const cfg = S.data && S.data.firebase;
+    if(!cfg || !cfg.apiKey || !cfg.dbUrl || !cfg.autoSync || !navigator.onLine || !S.session) return;
+    if(S.fb.queue.length) flushSyncQueue();
+    else fbPullRecords(true);
+  }, 5000);
+}
+
+function updateSyncUI(){
+  const dot = $('hdrSyncDot'), box = $('fbStatusBox'), ls = $('fbLastSync'), ab = $('fbAutoBtn');
+  const cfg = S.data && S.data.firebase;
+  const configured = !!(cfg && cfg.apiKey && cfg.dbUrl);
+  const qLen = S.fb.queue.length;
+  let state = 'off', txt = '⚪ இணைக்கப்படவில்லை (லோக்கல் ஆஃப்லைன் முறை)', cls = 'diag';
+  if(configured){
+    if(!navigator.onLine || qLen > 0){
+      state = 'warn';
+      txt = `🟡 ஆஃப்லைன் / காத்திருப்பு (${qLen} பதிவுகள் வரிசையில்)`;
+      cls = 'diag warn';
+    } else if(S.fb.connected){
+      state = 'live';
+      txt = `🟢 லைவ் இணைப்பு செயலில் உள்ளது (Room: ${cfg.roomId || 'vasool_main'})`;
+      cls = 'diag ok';
+    } else {
+      state = 'warn';
+      txt = '🟡 இணைக்கத் தயார் — "சேமி & இணை" அல்லது "இப்போது சிங்க் செய்" அழுத்தவும்';
+      cls = 'diag warn';
+    }
+  }
+  if(dot) dot.className = `sync-dot ${state}`;
+  if(box){ box.className = cls; box.textContent = txt; }
+  if(ls) ls.textContent = `கடைசி சிங்க்: ${S.fb.lastSync || '-'}`;
+  if(ab && cfg){
+    ab.textContent = `ஆட்டோ சிங்க்: ${cfg.autoSync ? 'ON' : 'OFF'}`;
+    ab.className = `btn ${cfg.autoSync ? 'b-sg' : 'b-out'} bxs`;
+  }
+}
+
+/* ==================== AES-256-GCM ENCRYPTED BACKUP (WEB CRYPTO API) ==================== */
+function bufToB64(buf){
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for(let i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function b64ToBuf(b64){
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+async function deriveAesKey(password, salt){
+  const enc = new TextEncoder();
+  const keyMat = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    {name:'PBKDF2', salt, iterations:100000, hash:'SHA-256'},
+    keyMat,
+    {name:'AES-GCM', length:256},
+    false,
+    ['encrypt','decrypt']
+  );
+}
+async function encryptJson(obj, password){
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveAesKey(password, salt);
+  const pt = new TextEncoder().encode(JSON.stringify(obj));
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, pt);
+  return {v:1, alg:'AES-256-GCM', salt:bufToB64(salt), iv:bufToB64(iv), data:bufToB64(ct)};
+}
+async function decryptJson(pkg, password){
+  const salt = b64ToBuf(pkg.salt);
+  const iv = b64ToBuf(pkg.iv);
+  const ct = b64ToBuf(pkg.data);
+  const key = await deriveAesKey(password, salt);
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, ct);
+  return JSON.parse(new TextDecoder().decode(pt));
+}
 
 /* ==================== LOAN & ACCOUNTING MATH ==================== */
 function cKey(l){ return l.cid || ((l.name||'').trim().toLowerCase()+'|'+nPh(l.phone)); }
@@ -934,7 +1333,6 @@ function hlStats(h){
   return {rep, bal:Math.max(0, Math.round(Number(h.amount)||0)-rep)};
 }
 
-/* Exact Cumulative Accounting Snapshot up to cutoffIso (Guarantees ₹0 Tally) */
 function zeroSnap(){
   return {
     ptIn:0, ptCapOut:0, ptNetCap:0, ptProfOut:0,
@@ -1030,11 +1428,31 @@ function ptDrawsInRange(sIso, eIso){
 }
 
 /* ==================== RENDERERS ==================== */
+function renderHeaderRole(){
+  const wrap = $('hdrRoleWrap');
+  if(!wrap || !S.session) return;
+  if(isStaff()){
+    wrap.innerHTML = `<span class="role-pill">👤 வசூல் ஆள்: ${esc(S.session.name)}</span>`;
+  } else {
+    wrap.innerHTML = `<span class="txs cw" style="opacity:.9">👑 அட்மின் • ${esc(S.data.firebase.deviceName || DEVICE_ID)}</span>`;
+  }
+}
+
 function renderNav(){
-  const items = [['home','🏠','முகப்பு'],['loans','📋','கடன்கள்'],['customers','👥','வாடிக்கையாளர்'],['expenses','💸','செலவு'],['accounts','📊','கணக்குகள்'],['backup','☁️','பேக்கப்']];
-  $('botNav').innerHTML = items.map(([k,ico,lbl])=>
-    `<button type="button" class="nav-btn ${S.tab===k?'active':''}" onclick="VD.switchTab('${k}')"><span class="nav-ico">${ico}</span><span>${lbl}</span></button>`
-  ).join('');
+  const nav = $('botNav');
+  if(isStaff()){
+    nav.className = 'bot-grid staff-grid';
+    const items = [['home','🏠','முகப்பு'],['loans','💳','கடன்கள்']];
+    nav.innerHTML = items.map(([k,ico,lbl])=>
+      `<button type="button" class="nav-btn ${S.tab===k?'active':''}" onclick="VD.switchTab('${k}')"><span class="nav-ico">${ico}</span><span>${lbl}</span></button>`
+    ).join('');
+  } else {
+    nav.className = 'bot-grid';
+    const items = [['home','🏠','முகப்பு'],['loans','📋','கடன்கள்'],['customers','👥','வாடிக்கையாளர்'],['expenses','💸','செலவு'],['accounts','📊','கணக்குகள்'],['backup','☁️','பேக்கப்']];
+    nav.innerHTML = items.map(([k,ico,lbl])=>
+      `<button type="button" class="nav-btn ${S.tab===k?'active':''}" onclick="VD.switchTab('${k}')"><span class="nav-ico">${ico}</span><span>${lbl}</span></button>`
+    ).join('');
+  }
 }
 
 function renderDayPills(elId){
@@ -1060,6 +1478,7 @@ function renderHome(){
   $('hDayBadge').textContent = DAYS[getDow(S.selDate)];
   renderAutoUI('hAutoBtn', 'hAutoHint');
   renderDayPills('hDayPills');
+  $('hNewLoanBtn').classList.toggle('hidden', isStaff());
 
   const act = S.data.loans.filter(l=>l.status==='active');
   const line = S.selDay==='all' ? act : act.filter(l=>Number(l.day)===S.selDay);
@@ -1119,10 +1538,12 @@ function renderHome(){
         ${renderStat4(m)}
         <div class="flx aic gap6 fwrap">
           <button type="button" onclick="VD.openHist('${l.id}')" class="btn b-sp bxs">📜 வரலாறு</button>
-          <button type="button" onclick="VD.openLoanModal('edit','${l.id}')" class="btn b-out bxs">✏️ திருத்து</button>
-          <button type="button" onclick="VD.openLoanModal('reloan','${l.id}')" class="btn b-tel bxs">➕ மறு கடன்</button>
-          <button type="button" onclick="VD.openLoanModal('renew','${l.id}')" class="btn b-amb bxs">🔄 புதுப்பித்தல்</button>
-          <button type="button" onclick="VD.askNip('${l.id}')" class="btn b-sa bxs">⚠️ நிப்</button>
+          ${isAdmin()?`
+            <button type="button" onclick="VD.openLoanModal('edit','${l.id}')" class="btn b-out bxs">✏️ திருத்து</button>
+            <button type="button" onclick="VD.openLoanModal('reloan','${l.id}')" class="btn b-tel bxs">➕ மறு கடன்</button>
+            <button type="button" onclick="VD.openLoanModal('renew','${l.id}')" class="btn b-amb bxs">🔄 புதுப்பித்தல்</button>
+            <button type="button" onclick="VD.askNip('${l.id}')" class="btn b-sa bxs">⚠️ நிப்</button>
+          `:''}
           ${renderWeekBoxes(l)}
         </div>
       </div>
@@ -1132,6 +1553,10 @@ function renderHome(){
 
 /* TAB 2: LOANS */
 function renderLoans(){
+  if(isStaff()) S.lSub = 'weekly';
+  $('lSubTabs').classList.toggle('hidden', isStaff());
+  $('lNewLoanBtn').classList.toggle('hidden', isStaff());
+
   $('lSubTabs').innerHTML = [['weekly','வாராந்திரம்'],['closed','முடிந்தது'],['nip','நிப்']].map(([k,lbl])=>
     `<button type="button" class="seg-b ${S.lSub===k?'active':''}" onclick="VD.setLSub('${k}')">${lbl}</button>`
   ).join('');
@@ -1145,7 +1570,7 @@ function renderLoans(){
   renderDayPills('lDayPills');
 
   const nips = S.data.loans.filter(l=>l.status==='nip');
-  if(S.lSub==='nip'){
+  if(S.lSub==='nip' && isAdmin()){
     $('nipInfo').className = 'card'; $('nipInfo').style.background = '#FFFBEB';
     $('nipInfo').innerHTML = `<div class="b8 cam tsm">⚠️ நிப் கடன்கள் (${nips.length})</div><div class="txs cm mt4">தேவைப்பட்டால் "✂️ லாபத்தில் கழி" அல்லது "🔄 நடப்பு வாடிக்கையாளராக மாற்று" பயன்படுத்தலாம்.</div>`;
   } else { $('nipInfo').className = 'hidden'; }
@@ -1191,34 +1616,119 @@ function renderLoans(){
       <div class="acc-b">
         <div class="txs cm">📍 ${esc(l.area||'-')}${l.phone?` • 📞 ${esc(l.phone)}`:''} • வட்டி: ${inr(m.intAmt)} • டாக்: ${inr(m.docFee)}</div>
         ${renderStat4(m)}
-        ${(l.status==='active'||l.status==='nip')?`
+        ${(l.status==='active'||(l.status==='nip' && isAdmin()))?`
           <div class="flx gap6 aic">
             <input type="number" id="lq_${l.id}" value="${Math.min(m.due,m.bal)||m.due}" inputmode="numeric" style="flex:1">
             <button type="button" onclick="VD.quickPay('${l.id}','lq')" class="btn b-grn bsm s0">💵 வசூல் (${fmtD(eff.date)})</button>
           </div>`:''}
         <div class="flx aic gap6 fwrap">
           <button type="button" onclick="VD.openHist('${l.id}')" class="btn b-sp bxs">📜 வரலாறு</button>
-          <button type="button" onclick="VD.openLoanModal('edit','${l.id}')" class="btn b-out bxs">✏️ திருத்து</button>
-          ${l.status==='active'?`
-            <button type="button" onclick="VD.openLoanModal('reloan','${l.id}')" class="btn b-tel bxs">➕ மறு கடன்</button>
-            <button type="button" onclick="VD.openLoanModal('renew','${l.id}')" class="btn b-amb bxs">🔄 புதுப்பித்தல்</button>
-            <button type="button" onclick="VD.askNip('${l.id}')" class="btn b-sa bxs">⚠️ நிப்</button>
-          `:''}
-          ${l.status==='nip'?`
-            ${l.nipDed
-              ? `<button type="button" onclick="VD.setNipDed('${l.id}',false)" class="btn b-out bxs">↩️ கழிப்பு ரத்து</button>`
-              : `<button type="button" onclick="VD.askNipDed('${l.id}')" class="btn b-red bxs">✂️ லாபத்தில் கழி</button>`}
-            <button type="button" onclick="VD.restoreNip('${l.id}')" class="btn b-sg bxs">🔄 நடப்பு வாடிக்கையாளராக மாற்று</button>
+          ${isAdmin()?`
+            <button type="button" onclick="VD.openLoanModal('edit','${l.id}')" class="btn b-out bxs">✏️ திருத்து</button>
+            ${l.status==='active'?`
+              <button type="button" onclick="VD.openLoanModal('reloan','${l.id}')" class="btn b-tel bxs">➕ மறு கடன்</button>
+              <button type="button" onclick="VD.openLoanModal('renew','${l.id}')" class="btn b-amb bxs">🔄 புதுப்பித்தல்</button>
+              <button type="button" onclick="VD.askNip('${l.id}')" class="btn b-sa bxs">⚠️ நிப்</button>
+            `:''}
+            ${l.status==='nip'?`
+              ${l.nipDed
+                ? `<button type="button" onclick="VD.setNipDed('${l.id}',false)" class="btn b-out bxs">↩️ கழிப்பு ரத்து</button>`
+                : `<button type="button" onclick="VD.askNipDed('${l.id}')" class="btn b-red bxs">✂️ லாபத்தில் கழி</button>`}
+              <button type="button" onclick="VD.restoreNip('${l.id}')" class="btn b-sg bxs">🔄 நடப்பு வாடிக்கையாளராக மாற்று</button>
+            `:''}
           `:''}
           ${renderWeekBoxes(l)}
-          <button type="button" onclick="VD.askDelLoan('${l.id}')" class="btn b-sr bxs">🗑️ டெலிட்</button>
+          ${isAdmin()?`<button type="button" onclick="VD.askDelLoan('${l.id}')" class="btn b-sr bxs">🗑️ டெலிட்</button>`:''}
         </div>
       </div>
     </div>`;
   }).join('');
 }
 
-/* TAB 3: EXPENSES (MONTH/YEAR HOLO WHEEL + DATE RANGE FILTER) */
+/* TAB 3: CUSTOMERS (ADMIN ONLY) */
+function getCustDays(loans){
+  const act = loans.filter(l=>l.status==='active');
+  const src = act.length ? act : (loans.length ? [loans.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]] : []);
+  const set = new Set();
+  src.forEach(l=>{ const d = Number(l.day); if(!isNaN(d) && d>=0 && d<=6) set.add(d); });
+  return Array.from(set).sort((a,b)=>a-b);
+}
+function renderCustCard(c){
+  const op = !!S.cOpen[c.key];
+  const pend = c.loans.reduce((s,l)=>s+(l.status==='active'?calcLoan(l).bal:0), 0);
+  const dayBadges = c.days.map(d=>`<span class="bdg bg-p">${DAYS[d]}</span>`).join('');
+  return `<div class="acc ${op?'open':''}">
+    <div class="acc-h" onclick="VD.togOpen('c','${escJs(c.key)}')">
+      <div class="flx aic gap8 f1">
+        <div class="av">${esc((c.name||'?')[0])}</div>
+        <div class="f1">
+          <div class="flx aic gap4 fwrap"><span class="tmd b8 cr">${esc(c.name)}</span>${dayBadges}</div>
+          <div class="txs cm mt4">📍 ${esc(c.area||'-')} • பாக்கி: <strong class="crd">${inr(pend)}</strong></div>
+        </div>
+      </div>
+      <div class="flx aic gap4 s0">
+        ${c.phone?`<a href="tel:${nPh(c.phone)}" onclick="event.stopPropagation()" class="call-a">📞 அழை</a>`:''}
+        <button type="button" onclick="event.stopPropagation();VD.askDelCust('${escJs(c.key)}','${escJs(c.name)}')" class="btn b-sr bxs">🗑️</button>
+        <span class="acc-arr">${op?'▲':'▼'}</span>
+      </div>
+    </div>
+    <div class="acc-b">
+      ${c.loans.map(l=>{
+        const m = calcLoan(l);
+        return `<div class="sub-box fcol gap6">
+          <div class="flx jcb aic gap6">
+            <div>
+              <div class="tsm b8 cr">#${l.no||1} (${DAYS[l.day]}) • ${fmtD(l.date)}</div>
+              <div class="txs cm">வட்டி: ${inr(m.intAmt)} • டாக்: ${inr(m.docFee)}</div>
+            </div>
+            <div class="flx aic gap4">
+              ${renderWeekBoxes(l)}
+              <button type="button" onclick="VD.openHist('${l.id}')" class="btn b-sp bxs">📜</button>
+              <button type="button" onclick="VD.askDelLoan('${l.id}')" class="btn b-sr bxs">🗑️</button>
+            </div>
+          </div>
+          ${renderStat4(m)}
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+function renderCustomers(){
+  const q = S.cQ.trim().toLowerCase(), map = {};
+  S.data.loans.forEach(l=>{
+    if(q && !`${l.name} ${l.phone} ${l.area}`.toLowerCase().includes(q)) return;
+    const k = cKey(l);
+    if(!map[k]) map[k] = {key:k, name:l.name, phone:l.phone, area:l.area, loans:[]};
+    map[k].loans.push(l);
+  });
+  const allList = Object.values(map).map(c=>{ c.days = getCustDays(c.loans); return c; });
+  const pillEl = $('cDayPills');
+  if(pillEl){
+    let ph = `<button type="button" class="day-pill ${S.cDay==='all'?'active':''}" onclick="VD.setCDay('all')">அனைத்து${allList.length?` (${allList.length})`:''}</button>`;
+    DAYS.forEach((d,i)=>{
+      const cnt = allList.filter(c=>c.days.includes(i)).length;
+      ph += `<button type="button" class="day-pill ${S.cDay===i?'active':''}" onclick="VD.setCDay(${i})">${d}${cnt?` (${cnt})`:''}</button>`;
+    });
+    pillEl.innerHTML = ph;
+  }
+  if(!allList.length){ $('cList').innerHTML = `<div class="card tc cm tsm">வாடிக்கையாளர்கள் இல்லை</div>`; return; }
+  if(S.cDay === 'all'){
+    let html = '';
+    DAYS.forEach((dName, i)=>{
+      const grp = allList.filter(c=>c.days.includes(i));
+      if(grp.length){
+        html += `<div class="cust-day-hdr"><span>📅 ${dName}</span><span class="bdg bg-p">${grp.length} பேர்</span></div>`;
+        html += grp.map(renderCustCard).join('');
+      }
+    });
+    $('cList').innerHTML = html || `<div class="card tc cm tsm">வாடிக்கையாளர்கள் இல்லை</div>`;
+  } else {
+    const filtered = allList.filter(c=>c.days.includes(S.cDay));
+    $('cList').innerHTML = filtered.length ? filtered.map(renderCustCard).join('') : `<div class="card tc cm tsm">${DAYS[S.cDay]} கிழமை வாடிக்கையாளர்கள் இல்லை</div>`;
+  }
+}
+
+/* TAB 4: EXPENSES (ADMIN ONLY) */
 function fmtMon(ym){
   if(!ym) return 'அனைத்து மாதங்கள்';
   const p = ym.split('-'); return `${MON_F[Number(p[1])-1]||''} ${p[0]}`;
@@ -1269,14 +1779,10 @@ function renderExpenses(){
   const fTot = list.reduce((s,e)=>s+Number(e.amount), 0);
 
   if(fc!=='all' || S.expMon || hasRange){
-    const perLbl = hasRange
-      ? `${S.expFrom?fmtD(S.expFrom):'தொடக்கம்'} – ${S.expTo?fmtD(S.expTo):'இன்று'}`
-      : fmtMon(S.expMon);
+    const perLbl = hasRange ? `${S.expFrom?fmtD(S.expFrom):'தொடக்கம்'} – ${S.expTo?fmtD(S.expTo):'இன்று'}` : fmtMon(S.expMon);
     $('expFBar').classList.remove('hidden');
     $('expFBar').innerHTML = `<span>${perLbl} • ${fc==='all'?'அனைத்து வகை':esc(fc)} (${list.length})</span><span class="crd">${inr(fTot)}</span>`;
-  } else {
-    $('expFBar').classList.add('hidden');
-  }
+  } else { $('expFBar').classList.add('hidden'); }
 
   $('expList').innerHTML = list.length ? list.map(e=>`
     <div class="card flx jcb aic gap8">
@@ -1284,11 +1790,14 @@ function renderExpenses(){
         <div class="tsm b8 cr">${esc(e.cat)} <span class="crd">${inr(e.amount)}</span></div>
         <div class="txs cm">${fmtD(e.date)}${e.note?` • ${esc(e.note)}`:''}</div>
       </div>
-      <button type="button" onclick="VD.delExp('${e.id}')" class="btn b-sr bxs">🗑️</button>
+      <div class="flx gap4 s0">
+        <button type="button" onclick="VD.editExp('${e.id}')" class="btn b-si bxs">✏️</button>
+        <button type="button" onclick="VD.delExp('${e.id}')" class="btn b-sr bxs">🗑️</button>
+      </div>
     </div>`).join('') : `<div class="card tc cm tsm">செலவுகள் இல்லை</div>`;
 }
 
-/* TAB 4: ACCOUNTS (5 SUB-TABS) */
+/* TAB 5: ACCOUNTS (ADMIN ONLY — 5 SUB-TABS) */
 function renderAccounts(){
   $('accSubTabs').innerHTML = [['hand','கைமாத்து'],['deposit','டெபாசிட்'],['balance','பேலன்ஸ்'],['partners','பார்ட்னர்ஸ்'],['report','ரிப்போர்ட்']].map(([k,lbl])=>
     `<button type="button" class="seg-b ${S.aSub===k?'active':''}" onclick="VD.setASub('${k}')">${lbl}</button>`
@@ -1619,120 +2128,44 @@ function renderReport(){
     </div>`;
 }
 
-/* TAB 5: CUSTOMERS */
-function getCustDays(loans){
-  const act = loans.filter(l=>l.status==='active');
-  const src = act.length ? act : (loans.length ? [loans.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]] : []);
-  const set = new Set();
-  src.forEach(l=>{
-    const d = Number(l.day);
-    if(!isNaN(d) && d>=0 && d<=6) set.add(d);
-  });
-  return Array.from(set).sort((a,b)=>a-b);
-}
-
-function renderCustCard(c){
-  const op = !!S.cOpen[c.key];
-  const pend = c.loans.reduce((s,l)=>s+(l.status==='active'?calcLoan(l).bal:0), 0);
-  const dayBadges = c.days.map(d=>`<span class="bdg bg-p">${DAYS[d]}</span>`).join('');
-  return `<div class="acc ${op?'open':''}">
-    <div class="acc-h" onclick="VD.togOpen('c','${escJs(c.key)}')">
-      <div class="flx aic gap8 f1">
-        <div class="av">${esc((c.name||'?')[0])}</div>
-        <div class="f1">
-          <div class="flx aic gap4 fwrap">
-            <span class="tmd b8 cr">${esc(c.name)}</span>
-            ${dayBadges}
-          </div>
-          <div class="txs cm mt4">📍 ${esc(c.area||'-')} • பாக்கி: <strong class="crd">${inr(pend)}</strong></div>
-        </div>
-      </div>
-      <div class="flx aic gap4 s0">
-        ${c.phone?`<a href="tel:${nPh(c.phone)}" onclick="event.stopPropagation()" class="call-a">📞 அழை</a>`:''}
-        <button type="button" onclick="event.stopPropagation();VD.askDelCust('${escJs(c.key)}','${escJs(c.name)}')" class="btn b-sr bxs">🗑️</button>
-        <span class="acc-arr">${op?'▲':'▼'}</span>
-      </div>
-    </div>
-    <div class="acc-b">
-      ${c.loans.map(l=>{
-        const m = calcLoan(l);
-        return `<div class="sub-box fcol gap6">
-          <div class="flx jcb aic gap6">
-            <div>
-              <div class="tsm b8 cr">#${l.no||1} (${DAYS[l.day]}) • ${fmtD(l.date)}</div>
-              <div class="txs cm">வட்டி: ${inr(m.intAmt)} • டாக்: ${inr(m.docFee)}</div>
-            </div>
-            <div class="flx aic gap4">
-              ${renderWeekBoxes(l)}
-              <button type="button" onclick="VD.openHist('${l.id}')" class="btn b-sp bxs">📜</button>
-              <button type="button" onclick="VD.askDelLoan('${l.id}')" class="btn b-sr bxs">🗑️</button>
-            </div>
-          </div>
-          ${renderStat4(m)}
-        </div>`;
-      }).join('')}
-    </div>
-  </div>`;
-}
-
-function renderCustomers(){
-  const q = S.cQ.trim().toLowerCase(), map = {};
-  S.data.loans.forEach(l=>{
-    if(q && !`${l.name} ${l.phone} ${l.area}`.toLowerCase().includes(q)) return;
-    const k = cKey(l);
-    if(!map[k]) map[k] = {key:k, name:l.name, phone:l.phone, area:l.area, loans:[]};
-    map[k].loans.push(l);
-  });
-  const allList = Object.values(map).map(c=>{
-    c.days = getCustDays(c.loans);
-    return c;
-  });
-
-  // Render weekday pill bar with customer counts
-  const pillEl = $('cDayPills');
-  if(pillEl){
-    let ph = `<button type="button" class="day-pill ${S.cDay==='all'?'active':''}" onclick="VD.setCDay('all')">அனைத்து${allList.length?` (${allList.length})`:''}</button>`;
-    DAYS.forEach((d,i)=>{
-      const cnt = allList.filter(c=>c.days.includes(i)).length;
-      ph += `<button type="button" class="day-pill ${S.cDay===i?'active':''}" onclick="VD.setCDay(${i})">${d}${cnt?` (${cnt})`:''}</button>`;
-    });
-    pillEl.innerHTML = ph;
-  }
-
-  if(!allList.length){
-    $('cList').innerHTML = `<div class="card tc cm tsm">வாடிக்கையாளர்கள் இல்லை</div>`;
-    return;
-  }
-
-  if(S.cDay === 'all'){
-    let html = '';
-    DAYS.forEach((dName, i)=>{
-      const grp = allList.filter(c=>c.days.includes(i));
-      if(grp.length){
-        html += `<div class="cust-day-hdr"><span>📅 ${dName}</span><span class="bdg bg-p">${grp.length} பேர்</span></div>`;
-        html += grp.map(renderCustCard).join('');
-      }
-    });
-    const other = allList.filter(c=>!c.days.length);
-    if(other.length){
-      html += `<div class="cust-day-hdr"><span>📅 மற்றவை</span><span class="bdg bg-sl">${other.length} பேர்</span></div>`;
-      html += other.map(renderCustCard).join('');
-    }
-    $('cList').innerHTML = html || `<div class="card tc cm tsm">வாடிக்கையாளர்கள் இல்லை</div>`;
-  } else {
-    const filtered = allList.filter(c=>c.days.includes(S.cDay));
-    $('cList').innerHTML = filtered.length
-      ? filtered.map(renderCustCard).join('')
-      : `<div class="card tc cm tsm">${DAYS[S.cDay]} கிழமை வாடிக்கையாளர்கள் இல்லை</div>`;
-  }
-}
-
-/* TAB 6: BACKUP */
+/* TAB 6: BACKUP, FIREBASE & ROLE MANAGEMENT (ADMIN ONLY) */
 function renderBackup(){
-  const c = S.data.creds, cl = S.data.cloud;
+  const c = S.data.creds, fb = S.data.firebase, sec = S.data.security;
+  $('fbApiKey').value = fb.apiKey||'';
+  $('fbDbUrl').value = fb.dbUrl||'';
+  $('fbEmail').value = fb.email||'';
+  $('fbPass').value = fb.pass||'';
+  $('fbRoom').value = fb.roomId||'vasool_main';
+  $('fbDevName').value = fb.deviceName||'அட்மின் போன் 1';
+  $('fbDevMeta').textContent = `${fb.deviceName||'போன்'} (${DEVICE_ID})`;
+  $('bkMyDevId').textContent = DEVICE_ID;
+  updateSyncUI();
+
+  const sb = $('strictDevBtn');
+  sb.textContent = sec.strictAdminDevices ? '🔒 ON (அனுமதி மட்டும்)' : '🔓 OFF (அனைத்து போன்)';
+  sb.className = `btn ${sec.strictAdminDevices ? 'b-grn' : 'b-out'} bxs`;
+
+  $('authDevList').innerHTML = (sec.authorizedDevices||[]).map(d=>`
+    <div class="flx jcb aic gap6" style="background:#FFF;border:1px solid var(--bd);border-radius:9px;padding:6px 9px">
+      <div class="txs"><strong class="cr">${esc(d.id)}</strong> • ${esc(d.name||'மொபைல்')} ${d.id===DEVICE_ID?'<span class="bdg bg-grn">இந்த போன்</span>':''}</div>
+      ${d.id!==DEVICE_ID?`<button type="button" onclick="VD.delAuthDevice('${escJs(d.id)}')" class="btn b-sr bxs">🗑️</button>`:''}
+    </div>`).join('');
+
+  $('staffList').innerHTML = (S.data.staff||[]).length ? S.data.staff.map(st=>`
+    <div class="flx jcb aic gap6" style="background:#FFF;border:1px solid var(--bd);border-radius:10px;padding:7px 9px">
+      <div class="f1">
+        <div class="tsm b8 cr">${esc(st.name)} <span class="bdg ${st.active?'bg-grn':'bg-rd'}">${st.active?'செயலில்':'முடக்கப்பட்டது'}</span></div>
+        <div class="txs cm">பயனர்: <strong>${esc(st.user)}</strong> • கடவுச்சொல்: <strong>${esc(st.pass)}</strong></div>
+      </div>
+      <div class="flx gap4 s0">
+        <button type="button" onclick="VD.toggleStaffActive('${st.id}')" class="btn ${st.active?'b-sa':'b-sg'} bxs">${st.active?'🚫':'✅'}</button>
+        <button type="button" onclick="VD.editStaff('${st.id}')" class="btn b-si bxs">✏️</button>
+        <button type="button" onclick="VD.delStaff('${st.id}')" class="btn b-sr bxs">🗑️</button>
+      </div>
+    </div>`).join('') : `<div class="tc txs cm">வசூல் ஆட்கள் இல்லை</div>`;
+
   $('setU').value = c.user||'admin'; $('setP').value = c.pass||'1234';
   $('setPin').value = c.pin||'0000'; $('setSecQ').value = c.secQ||''; $('setSecA').value = c.secA||'';
-  $('fbUrl').value = cl.fbUrl||''; $('tgTok').value = cl.tgTok||''; $('tgCid').value = cl.tgCid||'';
 }
 
 /* ==================== PUBLIC API (window.VD) ==================== */
@@ -1740,15 +2173,62 @@ window.VD = {
   login(ev){
     if(ev) ev.preventDefault();
     if(!S.data) load();
+    $('devBlockBox').classList.add('hidden');
     const u = ($('loginUser').value||'').trim(), p = $('loginPass').value||'';
+
+    // 1. Check Admin Login
     if(u === S.data.creds.user && p === S.data.creds.pass){
+      const sec = S.data.security;
+      const isApproved = (sec.authorizedDevices||[]).some(d=>d.id === DEVICE_ID);
+      if(sec.strictAdminDevices && !isApproved){
+        $('devBlockId').textContent = DEVICE_ID;
+        $('devBlockBox').classList.remove('hidden');
+        toast('🚫 இந்த மொபைலுக்கு அட்மின் அனுமதி இல்லை','#DC2626');
+        return;
+      }
+      S.session = {role:'admin', name:'அட்மின்', user:u};
       $('loginScreen').style.display = 'none';
       $('appShell').style.display = 'flex';
-      this.switchTab(S.tab || 'home');
-      toast('✅ வரவேற்கிறோம்! Vasool Dairy திறந்தது');
-    } else { toast('பயனர் பெயர் அல்லது கடவுச்சொல் தவறு', '#DC2626'); }
+      renderHeaderRole();
+      updateSyncUI();
+      startFbPolling();
+      this.switchTab('home');
+      toast('✅ வரவேற்கிறோம்! அட்மின் கணக்கு திறந்தது');
+      return;
+    }
+
+    // 2. Check Staff Login
+    const st = (S.data.staff||[]).find(x=>x.user === u && x.pass === p);
+    if(st){
+      if(!st.active){ toast('🚫 உங்கள் கணக்கு அட்மினால் முடக்கப்பட்டுள்ளது','#DC2626'); return; }
+      S.session = {role:'staff', name:st.name, user:st.user};
+      $('loginScreen').style.display = 'none';
+      $('appShell').style.display = 'flex';
+      renderHeaderRole();
+      updateSyncUI();
+      startFbPolling();
+      this.switchTab('home');
+      toast(`✅ வரவேற்கிறோம் ${st.name}!`);
+      return;
+    }
+
+    toast('பயனர் பெயர் அல்லது கடவுச்சொல் தவறு', '#DC2626');
   },
+
+  approveThisDeviceByPin(){
+    const pin = ($('devMasterPin').value||'').trim();
+    if(pin !== String(S.data.creds.pin||'0000')){ toast('❌ Master PIN தவறானது','#DC2626'); return; }
+    if(!S.data.security.authorizedDevices.some(d=>d.id===DEVICE_ID)){
+      S.data.security.authorizedDevices.push({id:DEVICE_ID, name:'அங்கீகரிக்கப்பட்ட போன்'});
+      save();
+    }
+    $('devBlockBox').classList.add('hidden');
+    toast('✅ இந்த மொபைல் அங்கீகரிக்கப்பட்டது! இப்போது உள்நுழையலாம்');
+  },
+
   logout(){
+    S.session = null;
+    if(S.fb.pollingId){ clearInterval(S.fb.pollingId); S.fb.pollingId = null; }
     $('appShell').style.display = 'none';
     $('loginScreen').style.display = 'flex';
   },
@@ -1792,15 +2272,17 @@ window.VD = {
   },
 
   switchTab(k){
+    // Strict Staff Guard
+    if(isStaff() && k!=='home' && k!=='loans'){ k = 'home'; }
     S.tab = k;
     document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
     const el = $('tab-'+k); if(el) el.classList.add('active');
     renderNav();
     if(k==='home') renderHome();
     else if(k==='loans') renderLoans();
+    else if(k==='customers') renderCustomers();
     else if(k==='expenses') renderExpenses();
     else if(k==='accounts') renderAccounts();
-    else if(k==='customers') renderCustomers();
     else if(k==='backup') renderBackup();
   },
   refresh(){ this.switchTab(S.tab); },
@@ -1812,7 +2294,7 @@ window.VD = {
   },
   setDay(d){ S.selDay = d; this.refresh(); },
   setCDay(d){ S.cDay = d; renderCustomers(); },
-  setLSub(s){ S.lSub = s; renderLoans(); },
+  setLSub(s){ if(isStaff()) return; S.lSub = s; renderLoans(); },
   togOpen(kind, id){
     const map = kind==='h'?S.hOpen:(kind==='l'?S.lOpen:S.cOpen);
     map[id] = !map[id];
@@ -1834,18 +2316,26 @@ window.VD = {
     const amt = Math.round(Number($(pref+'_'+id).value)||0);
     if(amt<=0){ toast('சரியான தொகை உள்ளிடவும்','#DC2626'); return; }
     const eff = getTargetCollectionDate(S.selDate, l.day);
-    l.payments.push({id:uid('pay'), date:eff.date, amount:amt, note:eff.shifted?`வசூல் (அடுத்த ${eff.dayName})`:'வசூல்'});
+    const collector = S.session ? S.session.name : 'அட்மின்';
+    const devName = (S.data.firebase && S.data.firebase.deviceName) || DEVICE_ID;
+    l.payments.push({
+      id:uid('pay'), date:eff.date, amount:amt,
+      note:eff.shifted?`வசூல் (அடுத்த ${eff.dayName})`:'வசூல்',
+      collectedBy:collector, deviceName:devName
+    });
     if(l.status==='active' && calcLoan(l).bal<=0){ l.status = 'closed'; l.closedDate = eff.date; }
-    save(); this.refresh();
+    save();
+    queueSync('loans', l.id, l);
+    this.refresh();
     toast(`✅ ${l.name}: ${inr(amt)} (${fmtD(eff.date)}) வசூல் சேமிக்கப்பட்டது`);
   },
 
-  /* Loan Modal */
+  /* Loan Modal (Admin Only) */
   openLoanModal(mode, refId){
+    if(isStaff()) return;
     $('lfDay').innerHTML = DAYS.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
     const maxNo = S.data.loans.reduce((m,x)=>Math.max(m, Number(x.no)||0), 0);
     $('lfId').value=''; $('lfCid').value=''; $('lfMode').value=mode; $('lfRenewId').value=''; $('lfNo').value=String(maxNo+1);
-    $('lfBanner').className='hidden';
 
     if(mode==='edit'){
       const l = S.data.loans.find(x=>x.id===refId); if(!l) return;
@@ -1876,6 +2366,7 @@ window.VD = {
     $('lfPrev').textContent = `கட்ட வேண்டியது: ${inr(tot)} (வட்டி ${inr(intA)}) • வாரம்: ${inr(Math.round(tot/w))} • கையில் தருவது: ${inr(P-doc)}`;
   },
   saveLoan(){
+    if(isStaff()) return;
     const name = ($('lfName').value||'').trim(), P = Math.round(Number($('lfPrin').value)||0);
     if(!name || P<=0){ toast('பெயர் மற்றும் அசல் கட்டாயம்','#DC2626'); return; }
     const id = $('lfId').value, mode = $('lfMode').value;
@@ -1887,28 +2378,35 @@ window.VD = {
       docFee:Math.round(Number($('lfDoc').value)||0), weeks:Math.max(1, Number($('lfWks').value)||10),
       nipDed:false, nipDedDate:''
     };
+    let savedLoan = obj;
     if(id){
       const i = S.data.loans.findIndex(x=>x.id===id);
-      if(i>=0) S.data.loans[i] = Object.assign({}, S.data.loans[i], obj, {status:S.data.loans[i].status, payments:S.data.loans[i].payments});
+      if(i>=0){
+        savedLoan = Object.assign({}, S.data.loans[i], obj, {status:S.data.loans[i].status, payments:S.data.loans[i].payments});
+        S.data.loans[i] = savedLoan;
+      }
     } else {
       obj.payments = [];
       if(mode==='renew' && $('lfRenewId').value){
-        const old = S.data.loans.find(x=>x.id===$('lfRenewId').value); if(old){ old.status='closed'; old.closedDate=TODAY; }
+        const old = S.data.loans.find(x=>x.id===$('lfRenewId').value);
+        if(old){ old.status='closed'; old.closedDate=TODAY; queueSync('loans', old.id, old); }
       }
       S.data.loans.unshift(obj);
     }
-    save(); this.closeM('loanModal'); this.refresh();
+    save();
+    queueSync('loans', savedLoan.id, savedLoan);
+    this.closeM('loanModal'); this.refresh();
     toast('✅ கடன் சேமிக்கப்பட்டது');
   },
 
-  /* Loan History Modal (with 4-Box Summary & Inline Edit/Delete) */
+  /* Loan History Modal (Read-only for Staff; Full Edit/Delete for Admin) */
   openHist(id){
     const l = S.data.loans.find(x=>x.id===id); if(!l) return;
     if(S.histLoanId!==id){ S.histLoanId=id; S.editPayId=null; }
     const m = calcLoan(l), eff = getTargetCollectionDate(S.selDate, l.day);
     $('hmTitle').textContent = `${l.name} - கடன் #${l.no||1}`;
     const rows = l.payments.slice().reverse().map(p=>{
-      if(S.editPayId===p.id){
+      if(isAdmin() && S.editPayId===p.id){
         return `<div class="pay-edit-row">
           <div class="txs b8 cr">✏️ வசூல் திருத்து</div>
           <div class="g2">
@@ -1922,18 +2420,23 @@ window.VD = {
           </div>
         </div>`;
       }
+      const audit = p.collectedBy ? `<div class="txs" style="color:#6D28D9;font-size:10.5px">👤 ${esc(p.collectedBy)}${p.deviceName?` • 📱 ${esc(p.deviceName)}`:''}</div>` : '';
       return `<div class="sub-box flx jcb aic gap8">
-        <div><div class="tsm b8 cg">${inr(p.amount)}</div><div class="txs cm">${fmtD(p.date)}${p.note?` • ${esc(p.note)}`:''}</div></div>
-        <div class="flx gap6">
+        <div>
+          <div class="tsm b8 cg">${inr(p.amount)}</div>
+          <div class="txs cm">${fmtD(p.date)}${p.note?` • ${esc(p.note)}`:''}</div>
+          ${audit}
+        </div>
+        ${isAdmin()?`<div class="flx gap6">
           <button type="button" onclick="VD.startEditPay('${l.id}','${p.id}')" class="btn b-si bxs">✏️</button>
           <button type="button" onclick="VD.delPay('${l.id}','${p.id}')" class="btn b-sr bxs">🗑️</button>
-        </div>
+        </div>`:''}
       </div>`;
     }).join('') || `<div class="tc cm txs">பதிவுகள் இல்லை</div>`;
 
     $('hmBody').innerHTML = `
       ${renderStat4(m)}
-      <div class="sub-box fcol gap6">
+      ${isAdmin()?`<div class="sub-box fcol gap6">
         <div class="txs b8 cr">💵 புதிய வசூல் பதிவு</div>
         <div class="g2">
           <div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_hpD">${fmtD(eff.date)}</span><input type="date" id="hpD" class="dmy-native" value="${eff.date}"></div>
@@ -1941,53 +2444,82 @@ window.VD = {
         </div>
         <input type="text" id="hpN" placeholder="குறிப்பு">
         <button type="button" onclick="VD.addPay('${l.id}')" class="btn b-grn bsm wf">💾 வசூல் சேமி</button>
-      </div>
+      </div>`:'<div class="txs cm tc">📜 வசூல் வரலாறு (பார்வை மட்டும்)</div>'}
       <div class="fcol gap6">${rows}</div>`;
     $('histModal').classList.remove('hidden');
   },
   addPay(id){
+    if(isStaff()) return;
     const l = S.data.loans.find(x=>x.id===id); if(!l) return;
     const a = Math.round(Number($('hpA').value)||0), d = $('hpD').value||TODAY;
     if(a<=0) return;
-    l.payments.push({id:uid('pay'), date:d, amount:a, note:($('hpN').value||'').trim()});
+    l.payments.push({id:uid('pay'), date:d, amount:a, note:($('hpN').value||'').trim(), collectedBy:S.session.name, deviceName:S.data.firebase.deviceName||DEVICE_ID});
     if(l.status==='active' && calcLoan(l).bal<=0){ l.status='closed'; l.closedDate=d; }
-    save(); this.openHist(id); this.refresh(); toast('✅ வசூல் சேமிக்கப்பட்டது');
+    save(); queueSync('loans', l.id, l); this.openHist(id); this.refresh(); toast('✅ வசூல் சேமிக்கப்பட்டது');
   },
-  startEditPay(lid, pid){ S.editPayId=pid; this.openHist(lid); },
+  startEditPay(lid, pid){ if(isStaff()) return; S.editPayId=pid; this.openHist(lid); },
   cancelEditPay(lid){ S.editPayId=null; this.openHist(lid); },
   saveEditPay(lid, pid){
+    if(isStaff()) return;
     const l = S.data.loans.find(x=>x.id===lid); if(!l) return;
     const p = l.payments.find(x=>x.id===pid); if(!p) return;
     const a = Math.round(Number($('epA_'+pid).value)||0), d = $('epD_'+pid).value;
     if(a<=0 || !d) return;
     p.amount=a; p.date=d; p.note=($('epN_'+pid).value||'').trim();
     if(l.status!=='nip') l.status = calcLoan(l).bal<=0?'closed':'active';
-    S.editPayId=null; save(); this.openHist(lid); this.refresh(); toast('✅ திருத்தப்பட்டது');
+    S.editPayId=null; save(); queueSync('loans', l.id, l); this.openHist(lid); this.refresh(); toast('✅ திருத்தப்பட்டது');
   },
   delPay(lid, pid){
+    if(isStaff()) return;
     const l = S.data.loans.find(x=>x.id===lid); if(!l) return;
     l.payments = l.payments.filter(p=>p.id!==pid);
     if(l.status==='closed' && calcLoan(l).bal>0) l.status='active';
-    save(); this.openHist(lid); this.refresh();
+    save(); queueSync('loans', l.id, l); this.openHist(lid); this.refresh();
   },
 
-  /* NIP & Delete Loan */
-  askNip(id){ this.confirm('⚠️ நிப்','இந்த கடனை நிப் பிரிவுக்கு மாற்றவா?',()=>{ const l=S.data.loans.find(x=>x.id===id); if(l){ l.status='nip'; l.nipDed=false; save(); this.refresh(); toast('⚠️ நிப் மாற்றப்பட்டது','#D97706'); } }); },
-  askNipDed(id){ this.confirm('✂️ லாபத்தில் கழி','இந்த நிப் பாக்கியை லாபத்தில் கழிக்கவா?',()=>this.setNipDed(id,true)); },
-  setNipDed(id, v){ const l=S.data.loans.find(x=>x.id===id); if(l){ l.nipDed=v; l.nipDedDate=v?TODAY:''; save(); this.refresh(); toast(v?'✂️ லாபத்தில் கழிக்கப்பட்டது':'↩️ ரத்து செய்யப்பட்டது'); } },
-  restoreNip(id){ const l=S.data.loans.find(x=>x.id===id); if(l){ l.status='active'; l.nipDed=false; l.nipDedDate=''; save(); this.refresh(); toast('🔄 நடப்பு வாடிக்கையாளராக மாற்றப்பட்டது'); } },
-  askDelLoan(id){ this.confirm('🗑️ கடன் டெலிட்','இந்த கடனை நிரந்தரமாக டெலிட் செய்யவா?',()=>{ S.data.loans=S.data.loans.filter(x=>x.id!==id); save(); this.refresh(); toast('🗑️ அழிக்கப்பட்டது','#DC2626'); }); },
-  askDelCust(k, name){ this.confirm('🗑️ வாடிக்கையாளர் டெலிட்',`"${name}" மற்றும் அவரது அனைத்துக் கடன்களையும் அழிக்கவா?`,()=>{ S.data.loans=S.data.loans.filter(l=>cKey(l)!==k); save(); this.refresh(); toast('🗑️ அழிக்கப்பட்டது','#DC2626'); }); },
+  /* NIP & Delete Loan (Admin Only) */
+  askNip(id){ if(isStaff()) return; this.confirm('⚠️ நிப்','இந்த கடனை நிப் பிரிவுக்கு மாற்றவா?',()=>{ const l=S.data.loans.find(x=>x.id===id); if(l){ l.status='nip'; l.nipDed=false; save(); queueSync('loans',l.id,l); this.refresh(); toast('⚠️ நிப் மாற்றப்பட்டது','#D97706'); } }); },
+  askNipDed(id){ if(isStaff()) return; this.confirm('✂️ லாபத்தில் கழி','இந்த நிப் பாக்கியை லாபத்தில் கழிக்கவா?',()=>this.setNipDed(id,true)); },
+  setNipDed(id, v){ if(isStaff()) return; const l=S.data.loans.find(x=>x.id===id); if(l){ l.nipDed=v; l.nipDedDate=v?TODAY:''; save(); queueSync('loans',l.id,l); this.refresh(); toast(v?'✂️ லாபத்தில் கழிக்கப்பட்டது':'↩️ ரத்து செய்யப்பட்டது'); } },
+  restoreNip(id){ if(isStaff()) return; const l=S.data.loans.find(x=>x.id===id); if(l){ l.status='active'; l.nipDed=false; l.nipDedDate=''; save(); queueSync('loans',l.id,l); this.refresh(); toast('🔄 நடப்பு வாடிக்கையாளராக மாற்றப்பட்டது'); } },
+  askDelLoan(id){ if(isStaff()) return; this.confirm('🗑️ கடன் டெலிட்','இந்த கடனை நிரந்தரமாக டெலிட் செய்யவா?',()=>{ S.data.loans=S.data.loans.filter(x=>x.id!==id); save(); queueSync('loans',id,null); this.refresh(); toast('🗑️ அழிக்கப்பட்டது','#DC2626'); }); },
+  askDelCust(k, name){ if(isStaff()) return; this.confirm('🗑️ வாடிக்கையாளர் டெலிட்',`"${name}" மற்றும் அவரது அனைத்துக் கடன்களையும் அழிக்கவா?`,()=>{ const rem=S.data.loans.filter(l=>cKey(l)===k); S.data.loans=S.data.loans.filter(l=>cKey(l)!==k); save(); rem.forEach(l=>queueSync('loans',l.id,null)); this.refresh(); toast('🗑️ அழிக்கப்பட்டது','#DC2626'); }); },
 
-  /* Expenses, Holo Wheel & Date Range */
+  /* Expenses */
   renderExpenses(){ renderExpenses(); },
-  addExpense(){
+  saveExpense(){
     const a = Math.round(Number($('expAmt').value)||0);
     if(a<=0){ toast('தொகை உள்ளிடவும்','#DC2626'); return; }
-    S.data.expenses.unshift({id:uid('ex'), date:$('expDate').value||TODAY, cat:$('expCat').value, amount:a, note:($('expNote').value||'').trim()});
-    $('expAmt').value=''; $('expNote').value=''; save(); renderExpenses(); toast('✅ செலவு சேமிக்கப்பட்டது');
+    const eid = $('expEditId').value;
+    const rec = {id:eid||uid('ex'), date:$('expDate').value||TODAY, cat:$('expCat').value, amount:a, note:($('expNote').value||'').trim()};
+    if(eid){
+      const i = S.data.expenses.findIndex(x=>x.id===eid);
+      if(i>=0) S.data.expenses[i] = rec;
+    } else {
+      S.data.expenses.unshift(rec);
+    }
+    this.cancelExpEdit();
+    save(); queueSync('expenses', rec.id, rec); renderExpenses(); toast('✅ செலவு சேமிக்கப்பட்டது');
   },
-  delExp(id){ S.data.expenses=S.data.expenses.filter(e=>e.id!==id); save(); renderExpenses(); },
+  editExp(id){
+    const e = S.data.expenses.find(x=>x.id===id); if(!e) return;
+    $('expEditId').value = e.id;
+    setDateUI('expDate', e.date);
+    $('expCat').value = e.cat;
+    $('expAmt').value = e.amount;
+    $('expNote').value = e.note||'';
+    $('expFormTitle').textContent = '✏️ செலவு திருத்து';
+    $('expSaveBtn').textContent = '💾 திருத்தம் சேமி';
+    $('expCancelBtn').classList.remove('hidden');
+  },
+  cancelExpEdit(){
+    $('expEditId').value=''; $('expAmt').value=''; $('expNote').value='';
+    setDateUI('expDate', TODAY);
+    $('expFormTitle').textContent = '💸 புதிய செலவு பதிவு';
+    $('expSaveBtn').textContent = '➕ செலவு சேமி';
+    $('expCancelBtn').classList.add('hidden');
+  },
+  delExp(id){ S.data.expenses=S.data.expenses.filter(e=>e.id!==id); save(); queueSync('expenses',id,null); renderExpenses(); },
   openExpMonth(){
     if(S.expMon){ S.mpYr=Number(S.expMon.slice(0,4)); S.mpMon=Number(S.expMon.slice(5,7))-1; }
     else { S.mpYr=2026; S.mpMon=11; }
@@ -2005,21 +2537,9 @@ window.VD = {
     else { S.mpYr=YEARS[i]; $('wheelYr').scrollTo({top:i*ROW_H, behavior:'smooth'}); }
     syncHoloUI();
   },
-  applyExpMonth(){
-    S.expFrom=''; S.expTo='';
-    S.expMon=`${S.mpYr}-${pad2(S.mpMon+1)}`;
-    this.closeM('expMonthModal');
-    renderExpenses();
-  },
-  clrExpMonth(){
-    S.expMon=''; S.expFrom=''; S.expTo='';
-    this.closeM('expMonthModal');
-    renderExpenses();
-  },
-  clrExpRange(){
-    S.expFrom=''; S.expTo='';
-    renderExpenses();
-  },
+  applyExpMonth(){ S.expFrom=''; S.expTo=''; S.expMon=`${S.mpYr}-${pad2(S.mpMon+1)}`; this.closeM('expMonthModal'); renderExpenses(); },
+  clrExpMonth(){ S.expMon=''; S.expFrom=''; S.expTo=''; this.closeM('expMonthModal'); renderExpenses(); },
+  clrExpRange(){ S.expFrom=''; S.expTo=''; renderExpenses(); },
 
   /* Accounts */
   setASub(s){ S.aSub=s; renderAccounts(); },
@@ -2038,35 +2558,30 @@ window.VD = {
     }
     renderReport();
   },
-  setRepQuick(days){
-    S.repTo = TODAY;
-    S.repFrom = addDays(TODAY, -(Math.max(1, Number(days)||1) - 1));
-    S.repMode = 'custom';
-    renderReport();
-  },
+  setRepQuick(days){ S.repTo=TODAY; S.repFrom=addDays(TODAY,-(Math.max(1,Number(days)||1)-1)); S.repMode='custom'; renderReport(); },
   stepRepM(d){ const dt=new Date(S.repY,S.repM+d,1); S.repY=dt.getFullYear(); S.repM=dt.getMonth(); renderReport(); },
   stepRepY(d){ S.repY+=d; renderReport(); },
 
   addHand(){
     const name=($('hlName').value||'').trim(), a=Math.round(Number($('hlAmt').value)||0);
     if(!name||a<=0){ toast('பெயர் & தொகை கட்டாயம்','#DC2626'); return; }
-    S.data.handLoans.unshift({id:uid('hl'), type:$('hlType').value, name, phone:($('hlPh').value||'').trim(), amount:a, date:$('hlDate').value||TODAY, note:($('hlNote').value||'').trim(), repayments:[]});
-    save(); renderHand(); toast('✅ சேமிக்கப்பட்டது');
+    const rec={id:uid('hl'), type:$('hlType').value, name, phone:($('hlPh').value||'').trim(), amount:a, date:$('hlDate').value||TODAY, note:($('hlNote').value||'').trim(), repayments:[]};
+    S.data.handLoans.unshift(rec); save(); queueSync('handLoans',rec.id,rec); renderHand(); toast('✅ சேமிக்கப்பட்டது');
   },
   repayHand(id){
     const h=S.data.handLoans.find(x=>x.id===id); if(!h) return;
     const a=Math.min(hlStats(h).bal, Math.round(Number($('hlr_'+id).value)||0)); if(a<=0) return;
-    h.repayments.push({id:uid('hr'), date:TODAY, amount:a, note:'திருப்பி'}); save(); renderHand(); toast('✅ பதிவானது');
+    h.repayments.push({id:uid('hr'), date:TODAY, amount:a, note:'திருப்பி'}); save(); queueSync('handLoans',h.id,h); renderHand(); toast('✅ பதிவானது');
   },
-  askDelHand(id){ this.confirm('🗑️ கைமாத்து அழி','இந்த பதிவை அழிக்கவா?',()=>{ S.data.handLoans=S.data.handLoans.filter(x=>x.id!==id); save(); renderHand(); }); },
+  askDelHand(id){ this.confirm('🗑️ கைமாத்து அழி','இந்த பதிவை அழிக்கவா?',()=>{ S.data.handLoans=S.data.handLoans.filter(x=>x.id!==id); save(); queueSync('handLoans',id,null); renderHand(); }); },
 
   addDeposit(){
     const name=($('depName').value||'').trim(), a=Math.round(Number($('depAmt').value)||0), dt=$('depDate').value||TODAY;
     if(!name||a<=0){ toast('பெயர் & அசல் கட்டாயம்','#DC2626'); return; }
-    S.data.deposits.unshift({id:uid('dep'), name, phone:($('depPh').value||'').trim(), rate:Number($('depRate').value)||0, date:dt, note:($('depNote').value||'').trim(), txns:[{id:uid('dt'), type:'add', amount:a, date:dt, note:'தொடக்க டெபாசிட்'}]});
-    save(); renderDeposits(); toast('✅ டெபாசிட் சேமிக்கப்பட்டது');
+    const rec={id:uid('dep'), name, phone:($('depPh').value||'').trim(), rate:Number($('depRate').value)||0, date:dt, note:($('depNote').value||'').trim(), txns:[{id:uid('dt'), type:'add', amount:a, date:dt, note:'தொடக்க டெபாசிட்'}]};
+    S.data.deposits.unshift(rec); save(); queueSync('deposits',rec.id,rec); renderDeposits(); toast('✅ டெபாசிட் சேமிக்கப்பட்டது');
   },
-  askDelDep(id){ this.confirm('🗑️ டெபாசிட்டர் டெலிட்','இந்த டெபாசிட்டர் மற்றும் அனைத்துப் பதிவுகளையும் அழிக்கவா?',()=>{ S.data.deposits=S.data.deposits.filter(x=>x.id!==id); save(); renderDeposits(); }); },
+  askDelDep(id){ this.confirm('🗑️ டெபாசிட்டர் டெலிட்','இந்த டெபாசிட்டர் மற்றும் அனைத்துப் பதிவுகளையும் அழிக்கவா?',()=>{ S.data.deposits=S.data.deposits.filter(x=>x.id!==id); save(); queueSync('deposits',id,null); renderDeposits(); }); },
   openDepAct(id, type){
     const d=S.data.deposits.find(x=>x.id===id); if(!d) return;
     const s=depStats(d);
@@ -2080,14 +2595,14 @@ window.VD = {
     const d=S.data.deposits.find(x=>x.id===$('dmId').value); if(!d) return;
     const type=$('dmType').value, a=Math.round(Number($('dmAmt').value)||0); if(a<=0) return;
     d.txns.push({id:uid('dt'), type, amount:a, date:$('dmDate').value||TODAY, note:($('dmNote').value||'').trim()});
-    save(); this.closeM('depModal'); renderDeposits(); toast('✅ சேமிக்கப்பட்டது');
+    save(); queueSync('deposits',d.id,d); this.closeM('depModal'); renderDeposits(); toast('✅ சேமிக்கப்பட்டது');
   },
 
   addPartner(){
     const name=($('ptName').value||'').trim(), a=Math.round(Number($('ptAmt').value)||0);
     if(!name||a<=0){ toast('பெயர் & முதலீடு கட்டாயம்','#DC2626'); return; }
-    S.data.partners.push({id:uid('pt'), name, phone:($('ptPh').value||'').trim(), txns:[{id:uid('ptx'), type:'add', amount:a, date:$('ptDate').value||TODAY, note:'முதலீடு'}]});
-    save(); renderPartners(); toast('✅ பார்ட்னர் சேர்க்கப்பட்டார்');
+    const rec={id:uid('pt'), name, phone:($('ptPh').value||'').trim(), txns:[{id:uid('ptx'), type:'add', amount:a, date:$('ptDate').value||TODAY, note:'முதலீடு'}]};
+    S.data.partners.push(rec); save(); queueSync('partners',rec.id,rec); renderPartners(); toast('✅ பார்ட்னர் சேர்க்கப்பட்டார்');
   },
   openPtAct(id, type){
     const p=S.data.partners.find(x=>x.id===id); if(!p) return;
@@ -2099,37 +2614,23 @@ window.VD = {
     if(type==='withdraw') this.setPmW('profit');
     $('ptModal').classList.remove('hidden');
   },
-  setPmW(w){
-    $('pmWType').value=w;
-    $('pmWProf').classList.toggle('active', w==='profit');
-    $('pmWCap').classList.toggle('active', w==='capital');
-  },
+  setPmW(w){ $('pmWType').value=w; $('pmWProf').classList.toggle('active', w==='profit'); $('pmWCap').classList.toggle('active', w==='capital'); },
   submitPtAct(){
     const p=S.data.partners.find(x=>x.id===$('pmId').value); if(!p) return;
     const type=$('pmType').value==='add'?'add':$('pmWType').value;
     const a=Math.round(Number($('pmAmt').value)||0); if(a<=0) return;
     p.txns.push({id:uid('ptx'), type, amount:a, date:$('pmDate').value||TODAY, note:($('pmNote').value||'').trim()});
-    save(); this.closeM('ptModal'); renderPartners(); toast('✅ பார்ட்னர் கணக்கு புதுப்பிக்கப்பட்டது');
+    save(); queueSync('partners',p.id,p); this.closeM('ptModal'); renderPartners(); toast('✅ பார்ட்னர் கணக்கு புதுப்பிக்கப்பட்டது');
   },
   askDelPartner(id, name){
-    this.confirm(
-      '🗑️ பார்ட்னர் டெலிட்',
-      `"${name}" பார்ட்னரை டெலிட் செய்யவா? இவரது முதலீடு மற்றும் பணம் எடுத்தல் பதிவுகள் அனைத்தும் நீக்கப்பட்டு, மீதமுள்ள பார்ட்னர்களின் % பங்கு மற்றும் பேலன்ஸ் ஷீட் தானாகப் புதுப்பிக்கப்படும்.`,
-      ()=>{
-        S.data.partners = S.data.partners.filter(x=>x.id!==id);
-        save();
-        renderPartners();
-        toast(`🗑️ "${name}" பார்ட்னர் அழிக்கப்பட்டார்`, '#DC2626');
-      }
-    );
+    this.confirm('🗑️ பார்ட்னர் டெலிட்',`"${name}" பார்ட்னரை டெலிட் செய்யவா?`,()=>{
+      S.data.partners = S.data.partners.filter(x=>x.id!==id);
+      save(); queueSync('partners',id,null); renderPartners(); toast(`🗑️ "${name}" அழிக்கப்பட்டார்`, '#DC2626');
+    });
   },
 
-  /* Generic History Modal for Deposit / Partner / Kaimathu (with Edit & Delete) */
-  openGenHist(kind, id){
-    S.ghKind=kind; S.ghId=id; S.ghEditId=null;
-    this.renderGenHist();
-    $('genHistModal').classList.remove('hidden');
-  },
+  /* Generic History Modal */
+  openGenHist(kind, id){ S.ghKind=kind; S.ghId=id; S.ghEditId=null; this.renderGenHist(); $('genHistModal').classList.remove('hidden'); },
   renderGenHist(){
     const kind=S.ghKind, id=S.ghId;
     const listObj = kind==='dep'?S.data.deposits:(kind==='pt'?S.data.partners:S.data.handLoans);
@@ -2162,23 +2663,150 @@ window.VD = {
   startGenEdit(tid){ S.ghEditId=tid; this.renderGenHist(); },
   cancelGenEdit(){ S.ghEditId=null; this.renderGenHist(); },
   saveGenEdit(tid){
-    const listObj = S.ghKind==='dep'?S.data.deposits:S.data.partners;
-    const item = listObj.find(x=>x.id===S.ghId); if(!item) return;
+    const col = S.ghKind==='dep'?'deposits':'partners';
+    const item = S.data[col].find(x=>x.id===S.ghId); if(!item) return;
     const t = item.txns.find(x=>x.id===tid); if(!t) return;
     const a = Math.round(Number($('ghA_'+tid).value)||0), d = $('ghD_'+tid).value;
     if(a<=0||!d) return;
     t.amount=a; t.date=d; t.note=($('ghN_'+tid).value||'').trim();
-    S.ghEditId=null; save(); this.renderGenHist(); renderAccounts(); toast('✅ திருத்தப்பட்டது');
+    S.ghEditId=null; save(); queueSync(col,item.id,item); this.renderGenHist(); renderAccounts(); toast('✅ திருத்தப்பட்டது');
   },
   delGenTx(tid){
-    const listObj = S.ghKind==='dep'?S.data.deposits:(S.ghKind==='pt'?S.data.partners:S.data.handLoans);
-    const item = listObj.find(x=>x.id===S.ghId); if(!item) return;
+    const col = S.ghKind==='dep'?'deposits':(S.ghKind==='pt'?'partners':'handLoans');
+    const item = S.data[col].find(x=>x.id===S.ghId); if(!item) return;
     if(S.ghKind==='hand') item.repayments = item.repayments.filter(x=>x.id!==tid);
     else item.txns = item.txns.filter(x=>x.id!==tid);
-    save(); this.renderGenHist(); renderAccounts();
+    save(); queueSync(col,item.id,item); this.renderGenHist(); renderAccounts();
   },
 
-  /* Backup & Security */
+  /* Firebase & Security Controls */
+  toggleFbAuto(){ S.data.firebase.autoSync = !S.data.firebase.autoSync; save(); updateSyncUI(); },
+  async saveAndConnectFb(){
+    S.data.firebase = {
+      apiKey:($('fbApiKey').value||'').trim(),
+      dbUrl:cleanDbUrl($('fbDbUrl').value||''),
+      email:($('fbEmail').value||'').trim(),
+      pass:$('fbPass').value||'',
+      roomId:($('fbRoom').value||'').trim()||'vasool_main',
+      deviceName:($('fbDevName').value||'').trim()||'அட்மின் போன் 1',
+      autoSync:S.data.firebase.autoSync
+    };
+    save(); renderHeaderRole();
+    const ok = await fbSignIn();
+    if(ok){ toast('🟢 Firebase இணைக்கப்பட்டது!'); flushSyncQueue(); }
+    else { toast('❌ Firebase இணைப்பு தோல்வி — விவரங்களைச் சரிபார்க்கவும்','#DC2626'); }
+  },
+  disconnectFb(){
+    S.fb.connected=false; S.fb.idToken=''; S.fb.refreshToken='';
+    S.data.firebase.apiKey=''; S.data.firebase.dbUrl=''; S.data.firebase.pass='';
+    save(); renderBackup(); toast('🔌 Firebase துண்டிக்கப்பட்டது','#475569');
+  },
+  async fbSyncNow(){
+    if(S.fb.queue.length) await flushSyncQueue();
+    await fbPullRecords(false);
+  },
+  fbPullAll(){ fbPullRecords(false); },
+  fbPushAll(){ fbPushFull(); },
+  openFbGuide(){ $('fbGuideModal').classList.remove('hidden'); },
+  copyFbRules(){
+    const txt = $('fbRulesPre').textContent;
+    const ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('📋 Security Rules காப்பி செய்யப்பட்டது'); }catch(e){}
+    document.body.removeChild(ta);
+  },
+
+  /* Authorized Admin Mobiles & Staff Management */
+  toggleStrictDevices(){
+    const sec = S.data.security;
+    sec.strictAdminDevices = !sec.strictAdminDevices;
+    if(sec.strictAdminDevices && !sec.authorizedDevices.some(d=>d.id===DEVICE_ID)){
+      sec.authorizedDevices.push({id:DEVICE_ID, name:S.data.firebase.deviceName||'இந்த போன்'});
+    }
+    save(); renderBackup();
+    toast(sec.strictAdminDevices?'🔒 அங்கீகரிக்கப்பட்ட மொபைல்கள் மட்டும் ON':'🔓 அனைத்து மொபைல்களும் அனுமதி');
+  },
+  addAuthDevice(){
+    const id = ($('newDevId').value||'').trim().toUpperCase(), name = ($('newDevName').value||'').trim()||'பார்ட்னர் போன்';
+    if(!id){ toast('மொபைல் ID உள்ளிடவும்','#DC2626'); return; }
+    if(!S.data.security.authorizedDevices.some(d=>d.id===id)){
+      S.data.security.authorizedDevices.push({id, name});
+      save(); renderBackup();
+    }
+    $('newDevId').value=''; $('newDevName').value='';
+    toast('✅ மொபைல் அங்கீகரிக்கப்பட்டது');
+  },
+  delAuthDevice(id){
+    S.data.security.authorizedDevices = S.data.security.authorizedDevices.filter(d=>d.id!==id);
+    save(); renderBackup();
+  },
+
+  saveStaff(){
+    const name = ($('stName').value||'').trim(), user = ($('stUser').value||'').trim(), pass = ($('stPass').value||'').trim();
+    if(!name || !user || !pass){ toast('பெயர், பயனர் பெயர் & கடவுச்சொல் கட்டாயம்','#DC2626'); return; }
+    if(user === S.data.creds.user){ toast('அட்மின் பயனர் பெயரைப் பயன்படுத்த முடியாது','#DC2626'); return; }
+    const eid = $('stEditId').value;
+    const rec = {id:eid||uid('st'), name, user, pass, active:true};
+    if(eid){
+      const i = S.data.staff.findIndex(x=>x.id===eid);
+      if(i>=0){ rec.active = S.data.staff[i].active; S.data.staff[i] = rec; }
+    } else {
+      S.data.staff.push(rec);
+    }
+    this.cancelStaffEdit();
+    save(); queueSync('staff', rec.id, rec); renderBackup(); toast('✅ வசூல் ஆள் சேமிக்கப்பட்டார்');
+  },
+  editStaff(id){
+    const st = S.data.staff.find(x=>x.id===id); if(!st) return;
+    $('stEditId').value=st.id; $('stName').value=st.name; $('stUser').value=st.user; $('stPass').value=st.pass;
+    $('stSaveBtn').textContent='💾 திருத்தம் சேமி';
+    $('stCancelBtn').classList.remove('hidden');
+  },
+  cancelStaffEdit(){
+    $('stEditId').value=''; $('stName').value=''; $('stUser').value=''; $('stPass').value='';
+    $('stSaveBtn').textContent='➕ புதிய வசூல் ஆள் சேர்';
+    $('stCancelBtn').classList.add('hidden');
+  },
+  toggleStaffActive(id){
+    const st = S.data.staff.find(x=>x.id===id); if(!st) return;
+    st.active = !st.active; save(); queueSync('staff',st.id,st); renderBackup();
+  },
+  delStaff(id){
+    this.confirm('🗑️ வசூல் ஆள் டெலிட்','இந்த வசூல் ஆள் கணக்கை நீக்கவா?',()=>{
+      S.data.staff = S.data.staff.filter(x=>x.id!==id);
+      save(); queueSync('staff',id,null); renderBackup();
+    });
+  },
+
+  /* AES-256 Encrypted & Standard JSON Backup */
+  async exportEncrypted(){
+    const pw = ($('encPass').value||'').trim();
+    if(pw.length < 4){ toast('குறைந்தது 4 எழுத்து கடவுச்சொல் உள்ளிடவும்','#DC2626'); return; }
+    try{
+      const pkg = await encryptJson(S.data, pw);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(pkg)],{type:'application/json'}));
+      a.download = `vasool-dairy-secure-${TODAY}.vdbak`; a.click();
+      toast('🔐 AES-256 பூட்டிய பேக்கப் பதிவிறக்கம் ஆனது');
+    }catch(e){ toast('என்கிரிப்ஷன் பிழை','#DC2626'); }
+  },
+  importEncrypted(ev){
+    const f = ev.target.files && ev.target.files[0]; if(!f) return;
+    const pw = ($('encPass').value||'').trim();
+    if(!pw){ toast('முதலில் மேலே உள்ள பெட்டியில் பேக்கப் கடவுச்சொல்லை உள்ளிடவும்','#DC2626'); ev.target.value=''; return; }
+    const r = new FileReader();
+    r.onload = async e=>{
+      try{
+        const pkg = JSON.parse(e.target.result);
+        const d = await decryptJson(pkg, pw);
+        if(!d || !Array.isArray(d.loans)) throw new Error();
+        S.data = d; save(); this.refresh(); toast('🔓 பூட்டிய பேக்கப் வெற்றிகரமாக மீட்டெடுக்கப்பட்டது!');
+      }catch(err){ toast('❌ தவறான கடவுச்சொல் அல்லது கோப்பு','#DC2626'); }
+      ev.target.value='';
+    };
+    r.readAsText(f);
+  },
+
   saveCreds(){
     S.data.creds = {
       user:($('setU').value||'').trim()||'admin',
@@ -2188,10 +2816,6 @@ window.VD = {
       secA:($('setSecA').value||'').trim()||'vasool'
     };
     save(); toast('🔐 பாதுகாப்பு அமைப்புகள் சேமிக்கப்பட்டன');
-  },
-  saveCloud(){
-    S.data.cloud = {fbUrl:($('fbUrl').value||'').trim(), tgTok:($('tgTok').value||'').trim(), tgCid:($('tgCid').value||'').trim()};
-    save(); toast('☁️ கிளவுட் அமைப்புகள் சேமிக்கப்பட்டன');
   },
   dlJson(){
     const a = document.createElement('a');
@@ -2208,6 +2832,7 @@ window.VD = {
         if(!d || !Array.isArray(d.loans)) throw new Error();
         S.data = d; save(); this.refresh(); toast('✅ JSON ரீஸ்டோர் வெற்றி!');
       }catch(err){ toast('தவறான JSON கோப்பு','#DC2626'); }
+      ev.target.value='';
     };
     r.readAsText(f);
   },
@@ -2223,9 +2848,12 @@ window.VD = {
 function init(){
   try{
     load();
-    renderNav();
+    if($('loginDevId')) $('loginDevId').textContent = DEVICE_ID;
 
-    // Holo Dark Scroll Wheel listeners (Month & Year)
+    window.addEventListener('online', ()=>{ updateSyncUI(); flushSyncQueue(); });
+    window.addEventListener('offline', ()=>{ updateSyncUI(); });
+
+    // Holo Dark Scroll Wheel listeners
     const mw = $('wheelMon'), yw = $('wheelYr');
     if(mw){
       mw.addEventListener('scroll', ()=>{
@@ -2248,58 +2876,42 @@ function init(){
         S.selDate = el.value || TODAY;
         if(S.autoWeekday) S.selDay = getDow(S.selDate);
         VD.refresh();
-      }
-      else if(el.id==='expFrom'){
+      } else if(el.id==='expFrom'){
         S.expFrom = el.value || '';
-        if(S.expFrom){
-          S.expMon = '';
-          if(S.expTo && S.expFrom > S.expTo) S.expTo = S.expFrom;
-        }
+        if(S.expFrom){ S.expMon = ''; if(S.expTo && S.expFrom > S.expTo) S.expTo = S.expFrom; }
         renderExpenses();
-      }
-      else if(el.id==='expTo'){
+      } else if(el.id==='expTo'){
         S.expTo = el.value || '';
-        if(S.expTo){
-          S.expMon = '';
-          if(S.expFrom && S.expTo < S.expFrom) S.expFrom = S.expTo;
-        }
+        if(S.expTo){ S.expMon = ''; if(S.expFrom && S.expTo < S.expFrom) S.expFrom = S.expTo; }
         renderExpenses();
-      }
-      else if(el.id==='balFrom'){
+      } else if(el.id==='balFrom'){
         S.balFrom = el.value || S.balFrom;
         if(S.balFrom > S.balTo) S.balTo = S.balFrom;
         renderBalance();
-      }
-      else if(el.id==='balTo'){
+      } else if(el.id==='balTo'){
         S.balTo = el.value || S.balTo;
         if(S.balTo < S.balFrom) S.balFrom = S.balTo;
         renderBalance();
-      }
-      else if(el.id==='repFrom'){
+      } else if(el.id==='repFrom'){
         if(el.value){
           S.repFrom = el.value;
           if(S.repMode!=='custom') S.repTo = (S.repTo && S.repTo>=S.repFrom) ? S.repTo : TODAY;
           if(S.repFrom > S.repTo) S.repTo = S.repFrom;
-          S.repMode = 'custom';
-          renderReport();
+          S.repMode = 'custom'; renderReport();
         }
-      }
-      else if(el.id==='repTo'){
+      } else if(el.id==='repTo'){
         if(el.value){
           S.repTo = el.value;
           if(S.repMode!=='custom') S.repFrom = (S.repFrom && S.repFrom<=S.repTo) ? S.repFrom : S.repTo;
           if(S.repTo < S.repFrom) S.repFrom = S.repTo;
-          S.repMode = 'custom';
-          renderReport();
+          S.repMode = 'custom'; renderReport();
         }
-      }
-      else {
+      } else {
         syncDateUI(el.id);
       }
     });
   }catch(err){
     console.error('Vasool Dairy Init Error:', err);
-    toast('பிழை: ' + (err && err.message ? err.message : 'Init error'), '#DC2626');
   }
 }
 
