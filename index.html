@@ -435,9 +435,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
     <!-- TAB 3: CUSTOMERS (வாடிக்கையாளர்) -->
     <section id="tab-customers" class="tab-panel">
       <div id="cDayPills" class="pill-bar"></div>
-      <div class="s-wrap">
-        <input type="text" id="cSearch" placeholder="பெயர் / போன் / ஏரியா தேடு..." oninput="VD.onSearch('c',this.value)">
-        <button type="button" id="cSearchClr" onclick="VD.clrSearch('c')" class="s-clr hidden">×</button>
+      <div class="flx aic gap6">
+        <div class="s-wrap">
+          <input type="text" id="cSearch" placeholder="பெயர் / போன் / ஏரியா தேடு..." oninput="VD.onSearch('c',this.value)">
+          <button type="button" id="cSearchClr" onclick="VD.clrSearch('c')" class="s-clr hidden">×</button>
+        </div>
+        <button type="button" id="cExpandAllBtn" onclick="VD.toggleAllCards('c')" class="btn b-sp bsm s0">📂 அனைத்தும் காட்டு</button>
       </div>
       <div id="cList" class="fcol gap8"></div>
     </section>
@@ -1333,9 +1336,9 @@ function filterLoans(list, dayFilter, q){
 }
 
 function updateExpandBtn(ctx, list){
-  const btn = $(ctx==='h'?'hExpandAllBtn':'lExpandAllBtn');
+  const btn = $(ctx==='h'?'hExpandAllBtn':(ctx==='l'?'lExpandAllBtn':'cExpandAllBtn'));
   if(!btn) return;
-  const allOpen = list.length > 0 && list.every(l => !!S.openCards[ctx+'_'+l.id]);
+  const allOpen = list.length > 0 && list.every(item => !!S.openCards[ctx+'_'+(ctx==='c'?item.name:item.id)]);
   btn.textContent = allOpen ? t('collapseAll') : t('expandAll');
 }
 
@@ -1433,6 +1436,8 @@ function renderCustomers(){
     return true;
   });
 
+  updateExpandBtn('c', filtered);
+
   if(!filtered.length){
     $('cList').innerHTML = `<div class="card tc cm tsm">${t('noCust')}</div>`;
     return;
@@ -1441,10 +1446,12 @@ function renderCustomers(){
   function custCard(c){
     const has2 = !!(c.altPhone && c.altPhone.trim());
     const firstLoanId = c.loans[0] ? c.loans[0].id : '';
+    const isOpen = !!S.openCards['c_' + c.name];
+    const safeName = esc(c.name).replace(/'/g, "\\'");
     const loansHtml = c.loans.map(l => {
       const lc = loanCalc(l);
       const wk = calcWeeks(l);
-      return `<div class="sub-box fcol gap6 mt6">
+      return `<div class="sub-box fcol gap6">
         <div class="flx jcb aic txs b8">
           <span class="cr">#${l.no} • ${fmtDMY(l.startDate)} • ${dayName(l.day)}</span>
           <div class="flx aic gap4">
@@ -1452,34 +1459,46 @@ function renderCustomers(){
             <span class="wk-box wk-unpaid" style="min-width:26px;height:24px;font-size:11.5px">${wk.unpaidWeeks}</span>
           </div>
         </div>
+        <div class="txs cm b7">
+          ${t('intLbl')}: <strong class="cr">${money(lc.intAmt)}</strong> • ${t('docLbl')}: <strong class="cr">${money(l.docCharge||0)}</strong>
+        </div>
         <div class="stat4-grid">
           <div class="stat4"><div class="stat4-lbl">${t('prin')}</div><div class="stat4-val">${money(lc.prin)}</div></div>
           <div class="stat4"><div class="stat4-lbl">${t('totDue')}</div><div class="stat4-val cr">${money(lc.totDue)}</div></div>
           <div class="stat4"><div class="stat4-lbl">${t('paid')}</div><div class="stat4-val cg">${money(lc.paid)}</div></div>
           <div class="stat4"><div class="stat4-lbl">${t('bal')}</div><div class="stat4-val crd">${money(lc.bal)}</div></div>
         </div>
+        <div class="flx gap6 fwrap">
+          <button type="button" onclick="VD.openHist('${l.id}')" class="btn b-sp bxs">${t('hist')}</button>
+        </div>
       </div>`;
     }).join('');
 
-    return `<div class="card">
-      <div class="flx jcb aic gap8">
+    return `<div class="acc ${isOpen?'open':''}">
+      <div class="acc-h" onclick="VD.toggleCard('c_${safeName}')">
         <div class="flx aic gap8 f1">
           <div class="av">${esc(c.name.charAt(0))}</div>
           <div class="f1">
-            <div class="tmd b9 cr trunc">${esc(c.name)}</div>
-            <div class="txs cm">📍 ${esc(c.area||'-')} • ${dayName(c.day)}</div>
+            <div class="flx aic gap4 fwrap">
+              <span class="tmd b9 cr trunc">${esc(c.name)}</span>
+              <span class="bdg bg-p">${dayName(c.day)}</span>
+            </div>
+            <div class="txs cm">📍 ${esc(c.area||'-')}</div>
             <div class="flx aic gap4 mt4 fwrap txs b7">
               <span>📞 ${esc(c.phone||'-')}${has2?' / '+esc(c.altPhone):''}</span>
-              <button type="button" onclick="VD.openCustPhone2('${esc(c.name)}')" class="btn b-sg bxs" style="min-height:24px;padding:2px 7px" title="Add/Edit 2nd Phone">${has2?'✏️':'+'}</button>
+              <button type="button" onclick="event.stopPropagation();VD.openCustPhone2('${safeName}')" class="btn b-sg bxs" style="min-height:24px;padding:2px 7px" title="Add/Edit 2nd Phone">${has2?'✏️':'+'}</button>
             </div>
           </div>
         </div>
         <div class="flx aic gap4 s0">
-          <button type="button" onclick="VD.callCust('${firstLoanId}')" class="call-a">📞 ${t('call')}</button>
-          <button type="button" onclick="VD.askDelCust('${esc(c.name)}')" class="btn b-sr bxs">🗑️</button>
+          <button type="button" onclick="event.stopPropagation();VD.callCust('${firstLoanId}')" class="call-a">📞</button>
+          <button type="button" onclick="event.stopPropagation();VD.askDelCust('${safeName}')" class="btn b-sr bxs">🗑️</button>
+          <span class="acc-arr">${isOpen?'▲':'▼'}</span>
         </div>
       </div>
-      ${loansHtml}
+      <div class="acc-b">
+        ${loansHtml}
+      </div>
     </div>`;
   }
 
@@ -2162,9 +2181,26 @@ window.VD = {
   },
   toggleCard(key){
     S.openCards[key] = !S.openCards[key];
-    if(S.tab==='home') renderHome(); else renderLoans();
+    if(S.tab==='home') renderHome();
+    else if(S.tab==='loans') renderLoans();
+    else if(S.tab==='customers') renderCustomers();
   },
   toggleAllCards(ctx){
+    if(ctx==='c'){
+      const qq = (S.search.c||'').trim().toLowerCase();
+      const shown = getCustomersGrouped().filter(c => {
+        if(S.cDay !== -1 && c.day !== S.cDay) return false;
+        if(qq){
+          const hay = (c.name+' '+c.phone+' '+c.altPhone+' '+c.area).toLowerCase();
+          if(!hay.includes(qq)) return false;
+        }
+        return true;
+      });
+      const allOpen = shown.length > 0 && shown.every(c => !!S.openCards['c_'+c.name]);
+      shown.forEach(c => { S.openCards['c_'+c.name] = !allOpen; });
+      renderCustomers();
+      return;
+    }
     const pool = ctx==='h'
       ? DB.loans.filter(l=>l.status==='active')
       : DB.loans.filter(l=>S.lSub==='active'?(l.status==='active'&&!l.nip):S.lSub==='nip'?(l.status==='active'&&l.nip):l.status==='closed');
