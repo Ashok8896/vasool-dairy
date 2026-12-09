@@ -47,7 +47,7 @@ input,select,textarea{
 input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 0 3px rgba(124,58,237,.15)}
 .hidden{display:none!important}
 
-/* ==================== LAYOUT SHELL ==================== */
+/* ==================== AUTH & APP SHELL ==================== */
 .auth-wrap{
   min-height:100vh;display:flex;align-items:center;justify-content:center;
   padding:16px;background:linear-gradient(135deg,#2E1065,#5B21B6 55%,#7C3AED);
@@ -134,7 +134,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
 /* PAID WEEKS (GREEN) & UNPAID WEEKS (RED) NUMBER BOXES */
 .wk-box{
   display:inline-flex;align-items:center;justify-content:center;
-  min-width:36px;height:34px;padding:0 8px;border-radius:10px;
+  min-width:34px;height:34px;padding:0 8px;border-radius:10px;
   color:#FFFFFF;font-size:13.5px;font-weight:900;line-height:1;
   user-select:none;flex-shrink:0;box-shadow:0 2px 5px rgba(15,23,42,.12);
 }
@@ -271,7 +271,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
 <body>
 <div id="toastBox" class="toast-box"></div>
 
-<!-- ==================== LOGIN SCREEN ==================== -->
+<!-- ==================== LOGIN SCREEN (ZERO <form> TAGS!) ==================== -->
 <div id="loginScreen" class="auth-wrap">
   <div class="auth-card">
     <div class="auth-head">
@@ -285,7 +285,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
       <div class="txl b9 cgd">Vasool Dairy</div>
       <div class="txs cw mt4" style="opacity:.92">வசூல் டைரி — வாராந்திர கடன் &amp; லைவ் வசூல்</div>
     </div>
-    <form class="auth-body" onsubmit="VD.login(event)">
+    <div class="auth-body">
       <div>
         <div class="tmd b8 cr">உள்நுழைக</div>
         <div class="txs cm">அட்மின் அல்லது வசூல் ஆள் கணக்கில் உள்நுழையவும்</div>
@@ -298,9 +298,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
         <label class="lbl">கடவுச்சொல்</label>
         <div class="s-wrap">
           <input type="password" id="loginPass" value="1234" autocomplete="current-password">
-          <button type="button" id="loginEye" onclick="VD.toggleLoginPass()" class="s-clr" style="background:#F1F5F9" title="காட்டு/மறை">👁️</button>
+          <button type="button" id="loginEye" class="s-clr" style="background:#F1F5F9" title="காட்டு/மறை">👁️</button>
         </div>
       </div>
+
+      <div id="loginErrBox" class="diag err hidden"></div>
 
       <!-- Unapproved Admin Device Block Banner -->
       <div id="devBlockBox" class="diag err hidden fcol gap6">
@@ -308,150 +310,167 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
         <div class="txs">இந்த மொபைல் ID: <strong id="devBlockId"></strong>. அட்மின் பேக்கப் → மொபைல் அதிகாரத்தில் இதைச் சேர்க்கவும் அல்லது கீழே Master PIN மூலம் அங்கீகரிக்கவும்.</div>
         <div class="flx gap6">
           <input type="password" id="devMasterPin" placeholder="Master PIN (0000)" inputmode="numeric" maxlength="6" style="flex:1">
-          <button type="button" onclick="VD.approveThisDeviceByPin()" class="btn b-roy bxs s0">🔓 அங்கீகரி</button>
+          <button type="button" id="approveDevBtn" class="btn b-roy bxs s0">🔓 அங்கீகரி</button>
         </div>
       </div>
 
-      <button type="submit" class="btn b-roy wf">🔓 உள்நுழைக</button>
-      <button type="button" onclick="VD.openForgot()" class="btn b-sp bsm wf">🔑 கடவுச்சொல் மறந்துவிட்டதா?</button>
-      <div class="tc txs cm" style="background:#F8FAFC;padding:8px;border-radius:10px;line-height:1.6">
-        அட்மின்: <strong>admin</strong> / <strong>1234</strong> • வசூல் ஆள்: <strong>staff1</strong> / <strong>1111</strong><br>
-        <span>இந்த மொபைல் ID: <strong id="loginDevId" class="cr">DEV-0000</strong></span>
+      <button type="button" id="loginSubmitBtn" class="btn b-roy wf">🔓 உள்நுழைக</button>
+      <button type="button" id="forgotOpenBtn" class="btn b-sp bsm wf">🔑 கடவுச்சொல் மறந்துவிட்டதா?</button>
+
+      <!-- Tap-to-Fill Demo Chips -->
+      <div class="g2">
+        <button type="button" id="fillAdminBtn" class="btn b-si bxs">👑 அட்மின்: admin / 1234</button>
+        <button type="button" id="fillStaffBtn" class="btn b-sg bxs">🛵 வசூல் ஆள்: staff1 / 1111</button>
       </div>
-    </form>
+      <div class="tc txs cm" style="background:#F8FAFC;padding:6px;border-radius:10px">
+        இந்த மொபைல் ID: <strong id="loginDevId" class="cr">DEV-0000</strong>
+      </div>
+    </div>
   </div>
 </div>
 
 <!-- ==================== MAIN APP SHELL ==================== -->
 <div id="appShell" class="app-shell">
   <header class="top-hdr">
-    <div class="flx aic jcb gap8">
-      <div class="flx aic gap8" style="min-width:0">
-        <svg viewBox="0 0 100 100" width="34" height="34" class="s0">
-          <defs><linearGradient id="lgH" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#5B21B6"/><stop offset="65%" stop-color="#7C3AED"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient></defs>
-          <rect width="100" height="100" rx="22" fill="url(#lgH)" stroke="#FDE047" stroke-width="4"/>
-          <text x="50" y="66" text-anchor="middle" font-size="44" font-weight="900" fill="#FDE047" font-family="system-ui,sans-serif">V₹</text>
-        </svg>
-        <div style="min-width:0">
+    <div class="flx jcb aic gap8">
+      <div class="flx aic gap8 f1">
+        <div style="width:36px;height:36px;flex-shrink:0">
+          <svg viewBox="0 0 100 100" width="36" height="36">
+            <rect width="100" height="100" rx="22" fill="#4C1D95" stroke="#FDE047" stroke-width="5"/>
+            <text x="50" y="66" text-anchor="middle" font-size="44" font-weight="900" fill="#FDE047" font-family="system-ui,sans-serif">V₹</text>
+          </svg>
+        </div>
+        <div class="f1">
           <div class="flx aic gap6">
             <span class="tmd b9 cgd trunc">Vasool Dairy</span>
-            <span id="hdrSyncDot" class="sync-dot off" title="Firebase சிங்க் நிலை"></span>
+            <span id="hdrSyncDot" class="sync-dot off" title="கிளவுட் நிலை"></span>
           </div>
-          <div id="hdrRoleWrap" class="mt4"></div>
+          <div id="hdrRoleWrap" class="mt4" style="margin-top:1px"></div>
         </div>
       </div>
-      <button type="button" onclick="VD.logout()" class="btn bxs s0" style="background:rgba(255,255,255,.18);color:#FDE047">🚪 வெளியேறு</button>
+      <button type="button" onclick="VD.logout()" class="btn bxs" style="background:rgba(255,255,255,.16);color:#FFF">🚪 வெளியேறு</button>
     </div>
   </header>
 
   <main class="main-cnt">
     <!-- TAB 1: DASHBOARD (முகப்பு) -->
     <section id="tab-home" class="tab-panel active">
+      <div class="card fcol gap6">
+        <div class="flx aic gap6">
+          <div class="dmy-box f1">
+            <span>📅</span>
+            <span class="dmy-val" id="disp_hDate"></span>
+            <span id="hDayBadge" class="bdg bg-p s0"></span>
+            <input type="date" id="hDate" class="dmy-native">
+          </div>
+          <button type="button" id="hAutoBtn" onclick="VD.toggleAutoWeekday()" class="auto-pill on s0">⚡ ஆட்டோ கிழமை: ON</button>
+        </div>
+        <div id="hAutoHint" class="auto-hint"></div>
+      </div>
+
       <div class="hero-dark">
         <div class="flx jcb aic gap8">
-          <div style="min-width:0">
+          <div>
             <div class="txs cgd b8">📊 லைன் வசூல் நிலவரம்</div>
-            <div class="flx aic gap6 mt4 fwrap">
-              <span id="heroDay" class="txl b9 cw">ஞாயிறு</span>
-              <span id="heroRatio" class="tsm b8" style="color:#5EEAD4">(₹0 / ₹0)</span>
-            </div>
+            <div class="tsm cw b8 mt4"><span id="heroDay">அனைத்து லைன்</span> <span id="heroRatio" class="txs" style="opacity:.85"></span></div>
           </div>
           <div id="heroPct" class="pct-pill">0%</div>
         </div>
         <div class="prog-track"><div id="heroBar" class="prog-fill" style="width:0%"></div></div>
         <div class="g4">
-          <div class="hero-stat"><div class="txs cw" style="opacity:.88;font-size:10px">வசூலானது</div><div id="heroCol" class="tsm b9 mt4" style="color:#5EEAD4">₹0</div></div>
-          <div class="hero-stat"><div class="txs cw" style="opacity:.88;font-size:10px">வரவேண்டிய பாக்கி</div><div id="heroPend" class="tsm b9 mt4" style="color:#FACC15">₹0</div></div>
-          <div class="hero-stat"><div class="txs cw" style="opacity:.88;font-size:10px">கட்டியவர்</div><div id="heroPaid" class="tsm b9 cw mt4">0 / 0</div></div>
-          <div class="hero-stat"><div class="txs cw" style="opacity:.88;font-size:10px">தவறியவர்</div><div id="heroMiss" class="tsm b9 mt4" style="color:#FDA4AF">0</div></div>
+          <div class="hero-stat"><div class="txs cw" style="font-size:10px;opacity:.85">வசூல்</div><div id="heroCol" class="tsm b9 mt4" style="color:#5EEAD4">₹0</div></div>
+          <div class="hero-stat"><div class="txs cw" style="font-size:10px;opacity:.85">பாக்கி</div><div id="heroPend" class="tsm b9 mt4" style="color:#FDA4AF">₹0</div></div>
+          <div class="hero-stat"><div class="txs cw" style="font-size:10px;opacity:.85">கட்டியவர்</div><div id="heroPaid" class="tsm b9 mt4" style="color:#FDE047">0/0</div></div>
+          <div class="hero-stat"><div class="txs cw" style="font-size:10px;opacity:.85">கட்டாதவர்</div><div id="heroMiss" class="tsm b9 mt4" style="color:#FDBA74">0</div></div>
         </div>
       </div>
 
-      <div class="card fcol gap8">
-        <div class="flx aic gap6">
-          <div class="dmy-box f1">
-            <span>📅</span>
-            <span class="dmy-val" id="disp_hDate">08/12/2026</span>
-            <input type="date" id="hDate" class="dmy-native">
-          </div>
-          <span id="hDayBadge" class="bdg bg-p s0" style="padding:9px 10px;font-size:12px">செவ்வாய்</span>
-          <button type="button" id="hAutoBtn" onclick="VD.toggleAutoWeekday()" class="auto-pill on s0">⚡ ஆட்டோ கிழமை: ON</button>
+      <div id="hDayPills" class="pill-bar"></div>
+
+      <div class="card flx jcb aic gap8">
+        <div>
+          <div id="hColLbl" class="txs cm b7">இன்றைய வசூல்</div>
+          <div id="hColAmt" class="tlg b9 cg">₹0</div>
         </div>
-        <div id="hAutoHint" class="auto-hint"></div>
-        <div class="flx jcb aic gap8">
-          <div>
-            <div id="hColLbl" class="txs cm b8">வசூல்</div>
-            <div id="hColAmt" class="txl b9 cg">₹0</div>
-          </div>
-          <button type="button" id="hNewLoanBtn" onclick="VD.openLoanModal('new')" class="btn b-gld bsm s0">+ புதிய கடன்</button>
-        </div>
-        <div id="hDayPills" class="pill-bar"></div>
+        <button type="button" id="hNewLoanBtn" onclick="VD.openLoanModal('new')" class="btn b-gld bsm">+ புதிய கடன்</button>
+      </div>
+
+      <div class="flx aic gap6">
         <div class="s-wrap">
           <input type="text" id="hSearch" placeholder="பெயர் / போன் / ஏரியா தேடு..." oninput="VD.onSearch('h',this.value)">
-          <button type="button" id="hSearchClr" class="s-clr hidden" onclick="VD.clrSearch('h')">×</button>
+          <button type="button" id="hSearchClr" onclick="VD.clrSearch('h')" class="s-clr hidden">×</button>
         </div>
+        <button type="button" id="hExpandAllBtn" onclick="VD.toggleAllCards('h')" class="btn b-sp bsm s0">📂 அனைத்தும் காட்டு</button>
       </div>
+
       <div id="hList" class="fcol gap8"></div>
     </section>
 
     <!-- TAB 2: LOANS (கடன்கள்) -->
     <section id="tab-loans" class="tab-panel">
       <div id="lSubTabs" class="seg g3"></div>
-      <div id="lDateBox" class="fcol gap6">
+
+      <div id="lDateBox" class="card fcol gap6">
         <div class="flx aic gap6">
           <div class="dmy-box f1">
             <span>📅</span>
-            <span class="dmy-val" id="disp_lDate">08/12/2026</span>
+            <span class="dmy-val" id="disp_lDate"></span>
+            <span id="lDayBadge" class="bdg bg-p s0"></span>
             <input type="date" id="lDate" class="dmy-native">
           </div>
-          <span id="lDayBadge" class="bdg bg-p s0" style="padding:9px 10px;font-size:12px">செவ்வாய்</span>
           <button type="button" id="lAutoBtn" onclick="VD.toggleAutoWeekday()" class="auto-pill on s0">⚡ ஆட்டோ கிழமை: ON</button>
         </div>
         <div id="lAutoHint" class="auto-hint"></div>
       </div>
+
       <div id="lDayPills" class="pill-bar"></div>
-      <div id="nipInfo" class="hidden"></div>
-      <div class="flx gap6 aic">
+
+      <div class="flx aic gap6 fwrap">
         <div class="s-wrap">
           <input type="text" id="lSearch" placeholder="பெயர் / போன் / ஏரியா தேடு..." oninput="VD.onSearch('l',this.value)">
-          <button type="button" id="lSearchClr" class="s-clr hidden" onclick="VD.clrSearch('l')">×</button>
+          <button type="button" id="lSearchClr" onclick="VD.clrSearch('l')" class="s-clr hidden">×</button>
         </div>
+        <button type="button" id="lExpandAllBtn" onclick="VD.toggleAllCards('l')" class="btn b-sp bsm s0">📂 அனைத்தும் காட்டு</button>
         <button type="button" id="lNewLoanBtn" onclick="VD.openLoanModal('new')" class="btn b-gld bsm s0">+ புதிய கடன்</button>
       </div>
+
+      <div id="nipInfo" class="hidden"></div>
       <div id="lList" class="fcol gap8"></div>
     </section>
 
-    <!-- TAB 3: CUSTOMERS (வாடிக்கையாளர் — ADMIN ONLY) -->
+    <!-- TAB 3: CUSTOMERS (வாடிக்கையாளர்) -->
     <section id="tab-customers" class="tab-panel">
       <div id="cDayPills" class="pill-bar"></div>
-      <div class="flx gap6 aic">
-        <div class="s-wrap">
-          <input type="text" id="cSearch" placeholder="பெயர் / போன் / ஏரியா தேடு..." oninput="VD.onSearch('c',this.value)">
-          <button type="button" id="cSearchClr" class="s-clr hidden" onclick="VD.clrSearch('c')">×</button>
-        </div>
-        <button type="button" onclick="VD.openLoanModal('new')" class="btn b-gld bsm s0">+ புதிய கடன்</button>
+      <div class="s-wrap">
+        <input type="text" id="cSearch" placeholder="வாடிக்கையாளர் பெயர் / போன் / ஏரியா தேடு..." oninput="VD.onSearch('c',this.value)">
+        <button type="button" id="cSearchClr" onclick="VD.clrSearch('c')" class="s-clr hidden">×</button>
       </div>
       <div id="cList" class="fcol gap8"></div>
     </section>
 
-    <!-- TAB 4: EXPENSES (செலவு — ADMIN ONLY) -->
+    <!-- TAB 4: EXPENSES (செலவு) -->
     <section id="tab-expenses" class="tab-panel">
       <div id="expSum" class="g3"></div>
+
       <div class="card fcol gap8">
         <div id="expFormTitle" class="b8 cr tsm">💸 புதிய செலவு பதிவு</div>
         <input type="hidden" id="expEditId">
         <div class="g2">
           <div>
-            <label class="lbl">தேதி *</label>
-            <div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_expDate">08/12/2026</span><input type="date" id="expDate" class="dmy-native"></div>
+            <label class="lbl">தேதி</label>
+            <div class="dmy-box">
+              <span>📅</span>
+              <span class="dmy-val" id="disp_expDate"></span>
+              <input type="date" id="expDate" class="dmy-native">
+            </div>
           </div>
           <div>
-            <label class="lbl">வகை *</label>
+            <label class="lbl">வகை</label>
             <select id="expCat"></select>
           </div>
         </div>
         <div class="g2">
-          <div><label class="lbl">தொகை (₹) *</label><input type="number" id="expAmt" placeholder="0" inputmode="numeric"></div>
+          <div><label class="lbl">தொகை (₹) *</label><input type="number" id="expAmt" placeholder="300" inputmode="numeric"></div>
           <div><label class="lbl">குறிப்பு</label><input type="text" id="expNote" placeholder="விவரம்"></div>
         </div>
         <div class="flx gap6">
@@ -460,115 +479,116 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
         </div>
       </div>
 
-      <!-- Category + Android Holo Dark Month & Year Picker -->
-      <div class="flx gap6">
-        <select id="expFCat" onchange="VD.renderExpenses()" style="flex:1"></select>
-        <button type="button" onclick="VD.openExpMonth()" class="dmy-box" style="flex:1;justify-content:space-between">
-          <span class="flx aic gap6" style="min-width:0"><span>📅</span><span class="dmy-val empty" id="expMonLbl">அனைத்து மாதங்கள்</span></span>
-          <span class="txs cm s0">▾</span>
-        </button>
-      </div>
-
-      <!-- Expenses Date Range Filter -->
-      <div class="sub-box fcol gap6">
-        <div class="flx jcb aic gap6">
-          <span class="txs b8 cr">📆 தேதி ரேஞ்ச் (Date Range)</span>
-          <button type="button" id="expRngClr" onclick="VD.clrExpRange()" class="btn b-sr bxs hidden">✖️ அழி</button>
-        </div>
+      <div class="card fcol gap8">
         <div class="g2">
           <div>
-            <label class="lbl">தொடக்கம் (From)</label>
-            <div class="dmy-box">
-              <span>📅</span>
-              <span class="dmy-val empty" id="disp_expFrom">தேதி தேர்வு</span>
-              <input type="date" id="expFrom" class="dmy-native">
-            </div>
+            <label class="lbl">மாதம் / வருடம்</label>
+            <button type="button" onclick="VD.openExpMonth()" class="dmy-box">
+              <span>🗓️</span>
+              <span id="expMonLbl" class="dmy-val empty">அனைத்து மாதங்கள்</span>
+            </button>
           </div>
           <div>
-            <label class="lbl">முடிவு (To)</label>
-            <div class="dmy-box">
-              <span>📅</span>
-              <span class="dmy-val empty" id="disp_expTo">தேதி தேர்வு</span>
-              <input type="date" id="expTo" class="dmy-native">
+            <label class="lbl">வகை ஃபில்டர்</label>
+            <select id="expFCat" onchange="VD.renderExpenses()"></select>
+          </div>
+        </div>
+
+        <div class="sub-box fcol gap6">
+          <div class="flx jcb aic gap6">
+            <span class="txs b8 cr">📆 தேதி ரேஞ்ச் (Date Range)</span>
+            <button type="button" id="expRngClr" onclick="VD.clrExpRange()" class="btn b-sr bxs hidden">✖️ அழி</button>
+          </div>
+          <div class="g2">
+            <div>
+              <label class="lbl">தொடக்கம் (From)</label>
+              <div class="dmy-box">
+                <span>📅</span>
+                <span class="dmy-val empty" id="disp_expFrom">தேதி தேர்வு</span>
+                <input type="date" id="expFrom" class="dmy-native">
+              </div>
+            </div>
+            <div>
+              <label class="lbl">முடிவு (To)</label>
+              <div class="dmy-box">
+                <span>📅</span>
+                <span class="dmy-val empty" id="disp_expTo">தேதி தேர்வு</span>
+                <input type="date" id="expTo" class="dmy-native">
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div id="expFBar" class="sub-box flx jcb aic txs b8 cr hidden"></div>
-      <div id="expList" class="fcol gap8"></div>
+      <div id="expFBar" class="card flx jcb aic tsm b8 cr hidden"></div>
+      <div id="expList" class="fcol gap6"></div>
     </section>
 
-    <!-- TAB 5: ACCOUNTS (கணக்குகள் — ADMIN ONLY) -->
+    <!-- TAB 5: ACCOUNTS (கணக்குகள்) -->
     <section id="tab-accounts" class="tab-panel">
       <div id="accSubTabs" class="seg g5"></div>
       <div id="accBody" class="fcol gap10"></div>
     </section>
 
-    <!-- TAB 6: BACKUP, FIREBASE LIVE SYNC & SECURITY (பேக்கப் — ADMIN ONLY) -->
+    <!-- TAB 6: BACKUP & CLOUD SYNC (பேக்கப்) -->
     <section id="tab-backup" class="tab-panel">
-      <!-- CARD 1: GOOGLE FIREBASE LIVE SYNC -->
+      <!-- 1. Google Firebase 2-3 Phone Live Sync -->
       <div class="card fcol gap8">
         <div class="flx jcb aic gap6">
-          <div class="b8 cr tsm">☁️ Google Firebase லைவ் சிங்க் (2–3 போன்)</div>
-          <button type="button" id="fbAutoBtn" onclick="VD.toggleFbAuto()" class="btn b-sg bxs">ஆட்டோ சிங்க்: ON</button>
+          <div class="tmd b8 cr">☁️ Google Firebase லைவ் சிங்க்</div>
+          <button type="button" onclick="VD.openFbGuide()" class="btn b-si bxs">📘 3 நிமிட வழிகாட்டி</button>
         </div>
-        <div id="fbStatusBox" class="diag">⚪ இணைக்கப்படவில்லை</div>
-        <div class="flx jcb aic txs cm">
-          <span>இந்த மொபைல்: <strong id="fbDevMeta" class="cr"></strong></span>
+        <div id="fbStatusBox" class="diag">⚪ இணைக்கப்படவில்லை (லோக்கல் ஆஃப்லைன் முறை)</div>
+        <div class="flx jcb aic gap6 txs cm">
           <span id="fbLastSync">கடைசி சிங்க்: -</span>
+          <span id="fbDevMeta" class="b8 cr"></span>
         </div>
         <div class="g2">
-          <button type="button" onclick="VD.fbSyncNow()" class="btn b-grn bsm">🔄 இப்போது சிங்க் செய்</button>
-          <button type="button" onclick="VD.fbPullAll()" class="btn b-tel bsm">⬇️ கிளவுடிலிருந்து பெறு</button>
+          <div><label class="lbl">Web API Key</label><input type="text" id="fbApiKey" placeholder="AIzaSy..."></div>
+          <div><label class="lbl">Database URL</label><input type="text" id="fbDbUrl" placeholder="https://xxx.firebaseio.com"></div>
         </div>
         <div class="g2">
-          <button type="button" onclick="VD.fbPushAll()" class="btn b-sp bsm">⬆️ முழு டேட்டா ஏற்று</button>
-          <button type="button" onclick="VD.openFbGuide()" class="btn b-sa bsm">📖 செட்டப் &amp; Rules</button>
+          <div><label class="lbl">Firebase Email</label><input type="email" id="fbEmail" placeholder="vasool@gmail.com"></div>
+          <div><label class="lbl">Firebase Password</label><input type="password" id="fbPass" placeholder="••••••"></div>
         </div>
-        <div class="sub-box fcol gap6">
-          <div class="txs b8 cr">⚙️ Firebase இணைப்பு விவரங்கள்</div>
-          <div class="g2">
-            <div><label class="lbl">Web API Key *</label><input type="text" id="fbApiKey" placeholder="AIzaSy..."></div>
-            <div><label class="lbl">Room ID</label><input type="text" id="fbRoom" placeholder="vasool_main"></div>
-          </div>
-          <div><label class="lbl">Realtime Database URL *</label><input type="url" id="fbDbUrl" placeholder="https://your-app-default-rtdb.firebaseio.com"></div>
-          <div class="g2">
-            <div><label class="lbl">Firebase Email *</label><input type="email" id="fbEmail" placeholder="owner@gmail.com"></div>
-            <div><label class="lbl">Firebase Password *</label><input type="password" id="fbPass" placeholder="******"></div>
-          </div>
-          <div><label class="lbl">இந்த மொபைலின் பெயர் (Audit Tag)</label><input type="text" id="fbDevName" placeholder="அட்மின் போன் 1"></div>
-          <div class="g2">
-            <button type="button" onclick="VD.saveAndConnectFb()" class="btn b-roy bsm">💾 சேமி &amp; இணை</button>
-            <button type="button" onclick="VD.disconnectFb()" class="btn b-sr bsm">🔌 துண்டி</button>
-          </div>
+        <div class="g2">
+          <div><label class="lbl">Room / தொழில் ID</label><input type="text" id="fbRoom" value="vasool_main"></div>
+          <div><label class="lbl">இந்தப் போன் பெயர்</label><input type="text" id="fbDevName" placeholder="அட்மின் போன் 1"></div>
+        </div>
+        <div class="flx gap6 fwrap">
+          <button type="button" onclick="VD.saveAndConnectFb()" class="btn b-roy bsm f1">🔗 சேமி &amp; இணை</button>
+          <button type="button" id="fbAutoBtn" onclick="VD.toggleFbAuto()" class="btn b-sg bxs">ஆட்டோ சிங்க்: ON</button>
+          <button type="button" onclick="VD.disconnectFb()" class="btn b-sr bxs">🔌 துண்டி</button>
+        </div>
+        <div class="g3">
+          <button type="button" onclick="VD.fbSyncNow()" class="btn b-grn bxs">🔄 இப்போது சிங்க்</button>
+          <button type="button" onclick="VD.fbPushAll()" class="btn b-tel bxs">⬆️ முழு ஏற்று</button>
+          <button type="button" onclick="VD.fbPullAll()" class="btn b-sp bxs">⬇️ கிளவுட் பெறு</button>
         </div>
       </div>
 
-      <!-- CARD 2: TWO-TIER ROLE & AUTHORIZED MOBILES CONTROL -->
+      <!-- 2. Two-Tier Role & Device Authorization -->
       <div class="card fcol gap8">
-        <div class="b8 cr tsm">👥 பயனர் &amp; மொபைல் அதிகாரம்</div>
+        <div class="tmd b8 cr">🛡️ இரண்டு நிலை அதிகாரம் &amp; பாதுகாப்பு</div>
 
-        <!-- Authorized Admin Devices -->
         <div class="sub-box fcol gap6">
           <div class="flx jcb aic gap6">
-            <span class="txs b8 cr">📱 அட்மின் அங்கீகரிக்கப்பட்ட மொபைல்கள்</span>
-            <button type="button" id="strictDevBtn" onclick="VD.toggleStrictDevices()" class="btn b-out bxs">OFF</button>
+            <div>
+              <div class="tsm b8 cr">📱 அட்மின் அங்கீகரிக்கப்பட்ட மொபைல்கள்</div>
+              <div class="txs cm">இந்த போன் ID: <strong id="bkMyDevId" class="cr"></strong></div>
+            </div>
+            <button type="button" id="strictDevBtn" onclick="VD.toggleStrictDevices()" class="btn b-out bxs">🔓 OFF</button>
           </div>
-          <div class="txs cm">இந்த மொபைல் ID: <strong id="bkMyDevId" class="cr"></strong> (அட்மின் அனுமதி உள்ள மொபைல்களில் மட்டும் முழு அணுகல்)</div>
           <div id="authDevList" class="fcol gap4"></div>
-          <div class="g2">
-            <input type="text" id="newDevId" placeholder="மொபைல் ID (DEV-...)">
-            <input type="text" id="newDevName" placeholder="பெயர் (பார்ட்னர் போன்)">
+          <div class="flx gap6">
+            <input type="text" id="newDevId" placeholder="DEV-1234" style="width:110px">
+            <input type="text" id="newDevName" placeholder="பார்ட்னர் போன் பெயர்" class="f1">
+            <button type="button" onclick="VD.addAuthDevice()" class="btn b-grn bxs s0">➕ சேர்</button>
           </div>
-          <button type="button" onclick="VD.addAuthDevice()" class="btn b-sp bsm wf">➕ அங்கீகரிக்கப்பட்ட மொபைல் சேர்</button>
         </div>
 
-        <!-- Staff Management -->
         <div class="sub-box fcol gap6">
-          <div class="txs b8 cr">👤 வசூல் ஆள் (Staff) நிர்வாகம்</div>
-          <div class="diag ok" style="font-size:11px">✅ முகப்பு &amp; வசூல் மட்டும் • ❌ பேலன்ஸ் ஷீட், பார்ட்னர்ஸ், கணக்குகள், செலவு, டெலிட் மறைப்பு</div>
-          <div id="staffList" class="fcol gap6"></div>
+          <div class="tsm b8 cr">🛵 வசூல் ஆட்கள் (Staff — முகப்பு &amp; வசூல் மட்டும்)</div>
           <input type="hidden" id="stEditId">
           <div class="g3">
             <input type="text" id="stName" placeholder="பெயர் *">
@@ -576,52 +596,45 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
             <input type="text" id="stPass" placeholder="கடவுச்சொல் *">
           </div>
           <div class="flx gap6">
-            <button type="button" id="stSaveBtn" onclick="VD.saveStaff()" class="btn b-roy bsm f1">➕ புதிய வசூல் ஆள் சேர்</button>
-            <button type="button" id="stCancelBtn" onclick="VD.cancelStaffEdit()" class="btn b-out bsm hidden">ரத்து</button>
+            <button type="button" id="stSaveBtn" onclick="VD.saveStaff()" class="btn b-roy bxs f1">➕ புதிய வசூல் ஆள் சேர்</button>
+            <button type="button" id="stCancelBtn" onclick="VD.cancelStaffEdit()" class="btn b-out bxs hidden">ரத்து</button>
           </div>
+          <div id="staffList" class="fcol gap6 mt4"></div>
         </div>
-      </div>
 
-      <!-- CARD 3: AES-256 ENCRYPTED & JSON BACKUP -->
-      <div class="card fcol gap8">
-        <div class="b8 cr tsm">🔐 பாதுகாப்பான பேக்கப் (AES-256 + JSON)</div>
         <div class="sub-box fcol gap6">
-          <div class="txs b8 cg">🛡️ AES-256 கடவுச்சொல் பூட்டிய பேக்கப் (.vdbak)</div>
-          <input type="password" id="encPass" placeholder="பேக்கப் கடவுச்சொல் உள்ளிடவும் (குறைந்தது 4 எழுத்து)">
+          <div class="tsm b8 cr">🔑 அட்மின் உள்நுழைவு &amp; மீட்பு அமைப்புகள்</div>
           <div class="g2">
-            <button type="button" onclick="VD.exportEncrypted()" class="btn b-grn bsm">🔐 பூட்டி பதிவிறக்கு</button>
-            <label class="btn b-tel bsm" style="cursor:pointer">
-              🔓 பூட்டிய கோப்பு மீட்டெடு
-              <input type="file" accept=".vdbak,.json" onchange="VD.importEncrypted(event)" class="hidden">
-            </label>
+            <div><label class="lbl">அட்மின் பயனர் பெயர்</label><input type="text" id="setU"></div>
+            <div><label class="lbl">அட்மின் கடவுச்சொல்</label><input type="text" id="setP"></div>
           </div>
-        </div>
-        <div class="g2">
-          <button type="button" onclick="VD.dlJson()" class="btn b-sp bsm">⬇️ சாதாரண JSON</button>
-          <label class="btn b-out bsm" style="cursor:pointer">
-            ⬆️ JSON ரீஸ்டோர்
-            <input type="file" accept=".json,application/json" onchange="VD.impJson(event)" class="hidden">
-          </label>
+          <div class="g2">
+            <div><label class="lbl">மீட்பு Master PIN</label><input type="text" id="setPin" inputmode="numeric"></div>
+            <div><label class="lbl">பாதுகாப்பு பதில்</label><input type="text" id="setSecA"></div>
+          </div>
+          <div><label class="lbl">பாதுகாப்பு கேள்வி</label><input type="text" id="setSecQ"></div>
+          <button type="button" onclick="VD.saveCreds()" class="btn b-roy bsm wf">💾 பாதுகாப்பு அமைப்பு சேமி</button>
         </div>
       </div>
 
-      <!-- CARD 4: ADMIN SECURITY & RESET -->
+      <!-- 3. AES-256 Encrypted & Plain JSON Backup -->
       <div class="card fcol gap8">
-        <div class="b8 cr tsm">🔑 அட்மின் கடவுச்சொல் &amp; பாதுகாப்பு அமைப்புகள்</div>
-        <div class="g2">
-          <div><label class="lbl">அட்மின் பயனர் பெயர்</label><input type="text" id="setU"></div>
-          <div><label class="lbl">அட்மின் கடவுச்சொல்</label><input type="text" id="setP"></div>
+        <div class="tmd b8 cr">🔐 கடவுச்சொல் பூட்டிய பேக்கப் (AES-256)</div>
+        <div>
+          <label class="lbl">பேக்கப் கடவுச்சொல் (குறைந்தது 4 எழுத்து)</label>
+          <input type="password" id="encPass" placeholder="ரகசிய பேக்கப் பாஸ்வேர்ட்">
         </div>
         <div class="g2">
-          <div><label class="lbl">மீட்பு / Master PIN</label><input type="text" id="setPin" maxlength="6" inputmode="numeric"></div>
-          <div><label class="lbl">பாதுகாப்பு பதில்</label><input type="text" id="setSecA"></div>
+          <button type="button" onclick="VD.exportEncrypted()" class="btn b-grn bsm">🔐 பூட்டிய பேக்கப் (.vdbak)</button>
+          <button type="button" onclick="$('encImpFile').click()" class="btn b-tel bsm">🔓 பூட்டிய ரீஸ்டோர்</button>
+          <input type="file" id="encImpFile" accept=".vdbak,.json" class="hidden" onchange="VD.importEncrypted(event)">
         </div>
-        <div><label class="lbl">பாதுகாப்பு கேள்வி</label><input type="text" id="setSecQ"></div>
-        <button type="button" onclick="VD.saveCreds()" class="btn b-roy bsm wf">💾 பாதுகாப்பு அமைப்பு சேமி</button>
         <div class="g2 mt4">
-          <button type="button" onclick="VD.askResetDemo()" class="btn b-sa bsm">🔄 டெமோ மீட்டமை</button>
-          <button type="button" onclick="VD.logout()" class="btn b-sr bsm">🚪 வெளியேறு</button>
+          <button type="button" onclick="VD.dlJson()" class="btn b-sp bsm">⬇️ JSON பேக்கப்</button>
+          <button type="button" onclick="$('jsonImpFile').click()" class="btn b-out bsm">⬆️ JSON ரீஸ்டோர்</button>
+          <input type="file" id="jsonImpFile" accept=".json" class="hidden" onchange="VD.impJson(event)">
         </div>
+        <button type="button" onclick="VD.askResetDemo()" class="btn b-sr bsm wf mt4">🔄 டெமோ டேட்டா மீட்டமை</button>
       </div>
     </section>
   </main>
@@ -629,154 +642,135 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
   <nav class="bot-nav"><div id="botNav" class="bot-grid"></div></nav>
 </div>
 
-<!-- ==================== MODALS ==================== -->
+<!-- ==================== MODALS (ALL ZERO <form>) ==================== -->
 
 <!-- Forgot Password Modal -->
-<div id="fpModal" class="m-bg hidden" style="z-index:88" onclick="if(event.target===this)VD.closeM('fpModal')">
-  <div class="m-box">
-    <div class="m-hd royal-bg"><div class="tmd b8 cgd">🔑 அட்மின் கடவுச்சொல் மீட்பு</div><button type="button" onclick="VD.closeM('fpModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+<div id="fpModal" class="m-bg hidden" style="z-index:90" onclick="if(event.target===this)VD.closeM('fpModal')">
+  <div class="m-box" style="max-width:400px">
+    <div class="m-hd royal-bg"><div class="tmd b8 cgd">🔑 கடவுச்சொல் மீட்பு</div><button type="button" onclick="VD.closeM('fpModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
     <div class="m-bd">
-      <div class="sub-box txs b7 cr" style="background:#F5F3FF">உங்கள் தொழில் டேட்டா எதுவும் அழியாது. கீழே உள்ள முறையில் புதிய கடவுச்சொல் அமைக்கவும்.</div>
+      <div class="txs cm">உங்கள் தொழில் டேட்டா எதுவும் அழியாமல் புதிய கடவுச்சொல்லை அமைக்கலாம்.</div>
+      <input type="hidden" id="fpMode" value="pin">
       <div class="seg g2">
-        <button type="button" id="fpBtnPin" onclick="VD.setFpMode('pin')" class="seg-b active">🔢 மீட்பு PIN</button>
+        <button type="button" id="fpBtnPin" onclick="VD.setFpMode('pin')" class="seg-b active">🔢 மீட்பு PIN (0000)</button>
         <button type="button" id="fpBtnSec" onclick="VD.setFpMode('sec')" class="seg-b">❓ பாதுகாப்பு கேள்வி</button>
       </div>
-      <input type="hidden" id="fpMode" value="pin">
-      <div id="fpPinBox" class="fcol gap4">
-        <label class="lbl">மீட்பு PIN உள்ளிடவும் (இயல்புநிலை: 0000)</label>
-        <input type="password" id="fpPin" inputmode="numeric" maxlength="6" placeholder="0000">
-      </div>
-      <div id="fpSecBox" class="fcol gap4 hidden">
-        <div id="fpSecQ" class="sub-box txs b8 cr"></div>
-        <label class="lbl">பதில் உள்ளிடவும்</label>
-        <input type="text" id="fpSecA" placeholder="பதில்">
+      <div id="fpPinBox"><label class="lbl">மீட்பு Master PIN</label><input type="password" id="fpPin" placeholder="0000" inputmode="numeric"></div>
+      <div id="fpSecBox" class="hidden">
+        <div id="fpSecQ" class="txs b8 cr mb4"></div>
+        <input type="text" id="fpSecA" placeholder="உங்கள் பதில் (vasool)">
       </div>
       <div class="g2">
-        <div><label class="lbl">புதிய கடவுச்சொல் *</label><input type="password" id="fpNew" placeholder="புதிய கடவுச்சொல்"></div>
-        <div><label class="lbl">உறுதி கடவுச்சொல் *</label><input type="password" id="fpConf" placeholder="மீண்டும்"></div>
+        <div><label class="lbl">புதிய கடவுச்சொல்</label><input type="password" id="fpNew" placeholder="புதியது"></div>
+        <div><label class="lbl">உறுதிப்படுத்தவும்</label><input type="password" id="fpConf" placeholder="மீண்டும்"></div>
       </div>
       <div id="fpMsg" class="diag hidden"></div>
-      <button type="button" onclick="VD.submitForgot()" class="btn b-grn wf">💾 புதிய கடவுச்சொல் சேமி</button>
+      <button type="button" onclick="VD.submitForgot()" class="btn b-grn wf">✅ கடவுச்சொல் மாற்று</button>
     </div>
   </div>
 </div>
 
-<!-- Firebase Setup & Security Rules Guide Modal -->
-<div id="fbGuideModal" class="m-bg hidden" style="z-index:85" onclick="if(event.target===this)VD.closeM('fbGuideModal')">
-  <div class="m-box">
-    <div class="m-hd royal-bg"><div class="tmd b8 cgd">📖 Firebase செட்டப் &amp; Security Rules</div><button type="button" onclick="VD.closeM('fbGuideModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
-    <div class="m-bd">
-      <div class="sub-box txs fcol gap4">
-        <div class="b8 cr">3 நிமிட இலவச செட்டப் (Spark Plan):</div>
-        <div>1. <strong>console.firebase.google.com</strong> சென்று புதிய Project உருவாக்கவும்.</div>
-        <div>2. <strong>Build → Authentication → Email/Password</strong> இயக்கவும்; ஒரு Email &amp; Password பயனர் சேர்க்கவும்.</div>
-        <div>3. <strong>Build → Realtime Database → Create Database</strong> உருவாக்கி அதன் URL-ஐ எடுக்கவும்.</div>
-        <div>4. <strong>Project Settings → General</strong>-இல் உள்ள <strong>Web API Key</strong>-ஐ காப்பி செய்யவும்.</div>
-        <div>5. கீழே உள்ள <strong>Security Rules</strong>-ஐ Realtime Database → Rules-இல் Paste செய்து Publish செய்யவும்.</div>
-      </div>
-      <div class="flx jcb aic">
-        <span class="txs b8 cr">🔒 Realtime Database Security Rules</span>
-        <button type="button" onclick="VD.copyFbRules()" class="btn b-sp bxs">📋 காப்பி செய்</button>
-      </div>
-      <pre id="fbRulesPre" class="code-pre">{
-  "rules": {
-    "rooms": {
-      "$roomId": {
-        ".read": "auth != null",
-        ".write": "auth != null"
-      }
-    }
-  }
-}</pre>
-      <div class="txs cm">இதனால் உங்கள் Firebase Email/Password உள்ள 2–3 போன்கள் மட்டுமே டேட்டாவைப் படிக்கவும் எழுதவும் முடியும்.</div>
-    </div>
-  </div>
-</div>
-
-<!-- Loan Modal -->
-<div id="loanModal" class="m-bg hidden">
+<!-- Loan Create / Edit / Re-loan / Renewal Modal -->
+<div id="loanModal" class="m-bg hidden" onclick="if(event.target===this)VD.closeM('loanModal')">
   <div class="m-box">
     <div class="m-hd royal-bg"><div id="lmTitle" class="tmd b8 cgd">+ புதிய கடன்</div><button type="button" onclick="VD.closeM('loanModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
     <div class="m-bd">
       <input type="hidden" id="lfId"><input type="hidden" id="lfCid"><input type="hidden" id="lfMode"><input type="hidden" id="lfRenewId"><input type="hidden" id="lfNo">
+      <div><label class="lbl">வாடிக்கையாளர் பெயர் *</label><input type="text" id="lfName" placeholder="பெயர்"></div>
       <div class="g2">
-        <div><label class="lbl">பெயர் *</label><input type="text" id="lfName" placeholder="வாடிக்கையாளர் பெயர்"></div>
-        <div><label class="lbl">போன்</label><input type="tel" id="lfPhone" placeholder="98422..."></div>
+        <div>
+          <label class="lbl">போன் எண்</label>
+          <div class="flx gap4 aic">
+            <input type="tel" id="lfPhone" placeholder="98422..." class="f1">
+            <button type="button" id="lfAddPh2Btn" onclick="VD.showLoanPhone2()" class="btn b-sg bxs s0" title="2-வது எண் சேர்">+</button>
+          </div>
+        </div>
+        <div><label class="lbl">ஏரியா / ஊர்</label><input type="text" id="lfArea" placeholder="சிங்காநல்லூர்"></div>
+      </div>
+      <div id="lfPh2Wrap" class="hidden">
+        <label class="lbl">போன் எண் 2 (மாற்று எண்)</label>
+        <div class="flx gap4 aic">
+          <input type="tel" id="lfPhone2" placeholder="இரண்டாவது எண்" class="f1">
+          <button type="button" onclick="VD.clearLoanPhone2()" class="btn b-sr bxs s0">✕</button>
+        </div>
       </div>
       <div class="g2">
-        <div><label class="lbl">ஏரியா</label><input type="text" id="lfArea" placeholder="ஊர் / தெரு"></div>
-        <div><label class="lbl">வழங்கிய தேதி *</label><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_lfDate">08/12/2026</span><input type="date" id="lfDate" class="dmy-native"></div></div>
+        <div>
+          <label class="lbl">கடன் தேதி</label>
+          <div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_lfDate"></span><input type="date" id="lfDate" class="dmy-native"></div>
+        </div>
+        <div><label class="lbl">வசூல் கிழமை</label><select id="lfDay"></select></div>
       </div>
       <div class="g2">
-        <div><label class="lbl">வசூல் கிழமை *</label><select id="lfDay"></select></div>
-        <div><label class="lbl">அசல் (₹) *</label><input type="number" id="lfPrin" oninput="VD.calcLoanPrev(true)" inputmode="numeric"></div>
+        <div><label class="lbl">அசல் (₹) *</label><input type="number" id="lfPrin" inputmode="numeric" oninput="VD.calcLoanPrev(true)"></div>
+        <div><label class="lbl">வட்டி (%)</label><input type="number" id="lfInt" value="25" step="0.5" oninput="VD.calcLoanPrev(false)"></div>
       </div>
-      <div class="g3">
-        <div><label class="lbl">வட்டி %</label><input type="number" id="lfInt" value="25" step="0.5" oninput="VD.calcLoanPrev(false)"></div>
-        <div><label class="lbl">டாக்குமெண்ட் ₹</label><input type="number" id="lfDoc" value="500" oninput="VD.calcLoanPrev(false)" inputmode="numeric"></div>
-        <div><label class="lbl">வாரங்கள்</label><input type="number" id="lfWks" value="10" oninput="VD.calcLoanPrev(false)" inputmode="numeric"></div>
+      <div class="g2">
+        <div><label class="lbl">டாக்குமெண்ட் கட்டணம் (₹)</label><input type="number" id="lfDoc" inputmode="numeric" oninput="VD.calcLoanPrev(false)"></div>
+        <div><label class="lbl">மொத்த வாரங்கள்</label><input type="number" id="lfWks" value="10" inputmode="numeric" oninput="VD.calcLoanPrev(false)"></div>
       </div>
-      <div id="lfPrev" class="sub-box txs b8 cr" style="background:#F5F3FF"></div>
-      <button type="button" onclick="VD.saveLoan()" class="btn b-roy wf">💾 கடனைச் சேமி</button>
+      <div id="lfPrev" class="sub-box txs b8 cr"></div>
+      <button type="button" onclick="VD.saveLoan()" class="btn b-roy wf">💾 கடன் சேமி</button>
     </div>
   </div>
 </div>
 
 <!-- Loan History Modal -->
-<div id="histModal" class="m-bg hidden">
+<div id="histModal" class="m-bg hidden" onclick="if(event.target===this)VD.closeM('histModal')">
   <div class="m-box">
     <div class="m-hd royal-bg"><div id="hmTitle" class="tmd b8 cgd trunc">வரலாறு</div><button type="button" onclick="VD.closeM('histModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
     <div id="hmBody" class="m-bd"></div>
   </div>
 </div>
 
-<!-- Deposit Action Modal -->
-<div id="depModal" class="m-bg hidden">
-  <div class="m-box">
-    <div class="m-hd royal-bg"><div id="dmTitle" class="tmd b8 cgd">டெபாசிட்</div><button type="button" onclick="VD.closeM('depModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
-    <div class="m-bd">
-      <input type="hidden" id="dmId"><input type="hidden" id="dmType">
-      <div id="dmInfo" class="sub-box txs b8 cr"></div>
-      <div><label class="lbl">தேதி *</label><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_dmDate">08/12/2026</span><input type="date" id="dmDate" class="dmy-native"></div></div>
-      <div><label class="lbl">தொகை (₹) *</label><input type="number" id="dmAmt" inputmode="numeric"></div>
-      <div><label class="lbl">குறிப்பு</label><input type="text" id="dmNote" placeholder="குறிப்பு"></div>
-      <button type="button" onclick="VD.submitDepAct()" class="btn b-roy wf">💾 சேமி</button>
-    </div>
-  </div>
-</div>
-
-<!-- Partner Action Modal -->
-<div id="ptModal" class="m-bg hidden">
-  <div class="m-box">
-    <div class="m-hd royal-bg"><div id="pmTitle" class="tmd b8 cgd">பார்ட்னர்</div><button type="button" onclick="VD.closeM('ptModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
-    <div class="m-bd">
-      <input type="hidden" id="pmId"><input type="hidden" id="pmType"><input type="hidden" id="pmWType" value="profit">
-      <div id="pmInfo" class="sub-box txs b8 cr"></div>
-      <div id="pmWBox" class="hidden fcol gap4">
-        <label class="lbl">எடுக்கும் வகை *</label>
-        <div class="seg g2">
-          <button type="button" id="pmWProf" onclick="VD.setPmW('profit')" class="seg-b active">📈 லாபம் எடுத்தல்</button>
-          <button type="button" id="pmWCap" onclick="VD.setPmW('capital')" class="seg-b">💰 முதல் எடுத்தல்</button>
-        </div>
-      </div>
-      <div><label class="lbl">தேதி *</label><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_pmDate">08/12/2026</span><input type="date" id="pmDate" class="dmy-native"></div></div>
-      <div><label class="lbl">தொகை (₹) *</label><input type="number" id="pmAmt" inputmode="numeric"></div>
-      <div><label class="lbl">குறிப்பு</label><input type="text" id="pmNote" placeholder="குறிப்பு"></div>
-      <button type="button" onclick="VD.submitPtAct()" class="btn b-roy wf">💾 சேமி</button>
-    </div>
-  </div>
-</div>
-
-<!-- Generic History Modal (Deposit / Partner / Kaimathu) -->
-<div id="genHistModal" class="m-bg hidden">
+<!-- Generic History Modal (Deposit / Partner / Kaimaathu) -->
+<div id="genHistModal" class="m-bg hidden" onclick="if(event.target===this)VD.closeM('genHistModal')">
   <div class="m-box">
     <div class="m-hd royal-bg"><div id="ghTitle" class="tmd b8 cgd trunc">வரலாறு</div><button type="button" onclick="VD.closeM('genHistModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
     <div id="ghBody" class="m-bd"></div>
   </div>
 </div>
 
+<!-- Deposit Action Modal -->
+<div id="depModal" class="m-bg hidden" onclick="if(event.target===this)VD.closeM('depModal')">
+  <div class="m-box" style="max-width:400px">
+    <div class="m-hd royal-bg"><div id="dmTitle" class="tmd b8 cgd trunc">டெபாசிட்</div><button type="button" onclick="VD.closeM('depModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+    <div class="m-bd">
+      <input type="hidden" id="dmId"><input type="hidden" id="dmType">
+      <div id="dmInfo" class="sub-box txs b8 cr"></div>
+      <div class="g2">
+        <div><label class="lbl">தேதி</label><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_dmDate"></span><input type="date" id="dmDate" class="dmy-native"></div></div>
+        <div><label class="lbl">தொகை (₹) *</label><input type="number" id="dmAmt" inputmode="numeric"></div>
+      </div>
+      <div><label class="lbl">குறிப்பு</label><input type="text" id="dmNote" placeholder="குறிப்பு"></div>
+      <button type="button" onclick="VD.submitDepAct()" class="btn b-grn wf">💾 சேமி</button>
+    </div>
+  </div>
+</div>
+
+<!-- Partner Action Modal -->
+<div id="ptModal" class="m-bg hidden" onclick="if(event.target===this)VD.closeM('ptModal')">
+  <div class="m-box" style="max-width:400px">
+    <div class="m-hd royal-bg"><div id="pmTitle" class="tmd b8 cgd trunc">பார்ட்னர்</div><button type="button" onclick="VD.closeM('ptModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+    <div class="m-bd">
+      <input type="hidden" id="pmId"><input type="hidden" id="pmType"><input type="hidden" id="pmWType" value="profit">
+      <div id="pmInfo" class="sub-box txs b8 cr"></div>
+      <div id="pmWBox" class="seg g2 hidden">
+        <button type="button" id="pmWProf" onclick="VD.setPmW('profit')" class="seg-b active">📈 லாபம் எடுத்தல்</button>
+        <button type="button" id="pmWCap" onclick="VD.setPmW('capital')" class="seg-b">💰 முதல் எடுத்தல்</button>
+      </div>
+      <div class="g2">
+        <div><label class="lbl">தேதி</label><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_pmDate"></span><input type="date" id="pmDate" class="dmy-native"></div></div>
+        <div><label class="lbl">தொகை (₹) *</label><input type="number" id="pmAmt" inputmode="numeric"></div>
+      </div>
+      <div><label class="lbl">குறிப்பு</label><input type="text" id="pmNote" placeholder="குறிப்பு"></div>
+      <button type="button" onclick="VD.submitPtAct()" class="btn b-grn wf">💾 சேமி</button>
+    </div>
+  </div>
+</div>
+
 <!-- Android Holo Dark Month & Year Scroll Wheel Modal -->
-<div id="expMonthModal" class="m-bg hidden" style="align-items:center;padding:16px;z-index:80" onclick="if(event.target===this)VD.closeM('expMonthModal')">
+<div id="expMonthModal" class="m-bg hidden" style="align-items:center;padding:16px" onclick="if(event.target===this)VD.closeM('expMonthModal')">
   <div class="holo-box">
     <div id="holoHead" class="holo-hd">டிசம்பர் 2026</div>
     <div class="holo-stage">
@@ -785,20 +779,76 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
     </div>
     <div class="holo-ft">
       <button type="button" onclick="VD.clrExpMonth()" class="holo-ft-btn all-b">அனைத்து மாதங்கள்</button>
-      <button type="button" onclick="VD.applyExpMonth()" class="holo-ft-btn">Done</button>
+      <button type="button" onclick="VD.applyExpMonth()" class="holo-ft-btn">தேர்வு செய்</button>
     </div>
   </div>
 </div>
 
-<!-- Custom Confirmation Modal -->
-<div id="cfModal" class="m-bg hidden" style="z-index:90">
+<!-- Firebase 3-Minute Tamil Setup Guide Modal -->
+<div id="fbGuideModal" class="m-bg hidden" onclick="if(event.target===this)VD.closeM('fbGuideModal')">
+  <div class="m-box">
+    <div class="m-hd royal-bg"><div class="tmd b8 cgd">📘 Firebase 3 நிமிட வழிகாட்டி</div><button type="button" onclick="VD.closeM('fbGuideModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+    <div class="m-bd txs">
+      <div class="b8 cr">1. Firebase திட்டம் உருவாக்கவும்:</div>
+      <div>console.firebase.google.com சென்று இலவச Spark Plan திட்டம் உருவாக்கவும்.</div>
+      <div class="b8 cr mt4">2. Authentication &amp; Realtime Database:</div>
+      <div>• Build → Authentication → Email/Password இயக்கி ஒரு Email &amp; Password சேர்க்கவும்.<br>• Build → Realtime Database → Create Database → URL காப்பி செய்யவும்.</div>
+      <div class="b8 cr mt4">3. Security Rules (காப்பி-பேஸ்ட் செய்யவும்):</div>
+      <pre id="fbRulesPre" class="code-pre">{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    }
+  }
+}</pre>
+      <button type="button" onclick="VD.copyFbRules()" class="btn b-sp bsm wf">📋 Security Rules காப்பி செய்</button>
+    </div>
+  </div>
+</div>
+
+<!-- Dual-Number Call Picker Modal -->
+<div id="callPickModal" class="m-bg hidden" style="z-index:92" onclick="if(event.target===this)VD.closeM('callPickModal')">
   <div class="m-box" style="max-width:380px">
+    <div class="m-hd royal-bg"><div id="cpTitle" class="tmd b8 cgd trunc">📞 அழைப்பு</div><button type="button" onclick="VD.closeM('callPickModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+    <div class="m-bd">
+      <div class="tsm b8 cr tc">எந்த எண்ணுக்கு அழைக்க வேண்டும்?</div>
+      <div id="cpBtns" class="fcol gap8 mt4"></div>
+      <button type="button" onclick="VD.closeM('callPickModal')" class="btn b-out bsm wf mt4">ரத்து செய்</button>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Add / Edit 2nd Phone Number Modal (Customers Tab) -->
+<div id="phone2Modal" class="m-bg hidden" style="z-index:91" onclick="if(event.target===this)VD.closeM('phone2Modal')">
+  <div class="m-box" style="max-width:380px">
+    <div class="m-hd royal-bg"><div id="p2Title" class="tmd b8 cgd trunc">📱 மாற்று எண்</div><button type="button" onclick="VD.closeM('phone2Modal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+    <div class="m-bd">
+      <input type="hidden" id="p2CustKey">
+      <div id="p2Info" class="sub-box txs b8 cr"></div>
+      <div>
+        <label class="lbl">போன் எண் 2 (மாற்று எண்)</label>
+        <input type="tel" id="p2Input" placeholder="இரண்டாவது போன் எண் உள்ளிடவும்">
+      </div>
+      <div class="g2 mt4">
+        <button type="button" onclick="VD.saveCustPhone2()" class="btn b-grn bsm">💾 சேமி</button>
+        <button type="button" onclick="VD.closeM('phone2Modal')" class="btn b-out bsm">ரத்து</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="cfModal" class="m-bg hidden" style="z-index:94" onclick="if(event.target===this)VD.closeCf()">
+  <div class="m-box" style="max-width:360px">
     <div class="m-hd royal-bg"><div id="cfTitle" class="tmd b8 cgd">உறுதிப்படுத்தல்</div><button type="button" onclick="VD.closeCf()" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
     <div class="m-bd">
       <div id="cfMsg" class="tsm b7"></div>
-      <div class="g2 mt4">
+      <div class="g2 mt6">
+        <button type="button" onclick="VD.runCf()" class="btn b-red bsm">ஆம், தொடரவும்</button>
         <button type="button" onclick="VD.closeCf()" class="btn b-out bsm">ரத்து</button>
-        <button type="button" onclick="VD.runCf()" class="btn b-roy bsm">உறுதி செய்</button>
       </div>
     </div>
   </div>
@@ -808,15 +858,21 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
 (function(){
 'use strict';
 
-/* ==================== SAFE STORAGE (NEVER THROWS IN SANDBOX) ==================== */
+/* ==================== SAFE STORAGE (NEVER THROWS IN WEBVIEW / BLOB) ==================== */
 const memDB = {};
 const SafeStore = {
-  get(k){ try{ return window.localStorage.getItem(k); }catch(e){ return memDB[k] || null; } },
-  set(k,v){ memDB[k] = v; try{ window.localStorage.setItem(k,v); }catch(e){} }
+  get(k){
+    try{ return window.localStorage.getItem(k); }
+    catch(e){ return Object.prototype.hasOwnProperty.call(memDB, k) ? memDB[k] : null; }
+  },
+  set(k, v){
+    memDB[k] = String(v);
+    try{ window.localStorage.setItem(k, String(v)); }catch(e){}
+  }
 };
 
 /* ==================== CONSTANTS & HELPERS ==================== */
-const SK = 'vasool_dairy_v18';
+const SK = 'vasool_dairy_v19';
 const DEV_KEY = 'vasool_dairy_device_id';
 const QUEUE_KEY = 'vasool_dairy_fb_queue';
 
@@ -888,6 +944,15 @@ function toast(msg, col){
   setTimeout(()=>{ if(el.parentNode) el.remove(); }, 2600);
 }
 
+/* Safe tel: dialer without breaking blob: page */
+function safeDial(cleanNum){
+  const a = document.createElement('a');
+  a.href = 'tel:' + cleanNum;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
 /* Reusable 4-Box Summary Grid */
 function renderStat4(m){
   return `<div class="stat4-grid">
@@ -944,6 +1009,31 @@ function getTargetCollectionDate(baseDateStr, loanWeekdayIndex){
   return {date:addDays(base, diff), shifted:true, dayName:DAYS[wd]||''};
 }
 
+function renderCallBtn(name, phone, phone2, lbl){
+  const p1 = nPh(phone), p2 = nPh(phone2);
+  if(!p1 && !p2) return '';
+  return `<button type="button" onclick="event.stopPropagation();VD.callNumber('${escJs(name)}','${escJs(phone||'')}','${escJs(phone2||'')}')" class="call-a">📞${lbl?' '+lbl:''}</button>`;
+}
+
+function updateExpandAllBtn(kind, list){
+  const btn = $(kind==='h'?'hExpandAllBtn':'lExpandAllBtn');
+  if(!btn) return;
+  const map = kind==='h' ? S.hOpen : S.lOpen;
+  const allOpen = list.length > 0 && list.every(l => !!map[l.id]);
+  btn.textContent = allOpen ? '📁 அனைத்தும் மறை' : '📂 அனைத்தும் காட்டு';
+  btn.className = `btn ${allOpen ? 'b-roy' : 'b-sp'} bsm s0`;
+}
+
+function syncCustomerPhone2(key, phone2Val){
+  const p2 = String(phone2Val || '').trim();
+  S.data.loans.forEach(l=>{
+    if(cKey(l) === key){
+      l.phone2 = p2;
+      queueSync('loans', l.id, l);
+    }
+  });
+}
+
 /* ==================== DEMO DATA ==================== */
 function demoData(){
   return {
@@ -962,36 +1052,47 @@ function demoData(){
     loans:[
       {
         id:'ln_1', cid:'c_sen', no:1, reloan:false, status:'active',
-        name:'செந்தில் குமார்', phone:'9842211001', area:'சிங்காநல்லூர்',
-        day:0, date:'2026-11-22', principal:10000, intPct:25, docFee:500, weeks:10,
+        name:'செந்தில் குமார்', phone:'9842211001', phone2:'', area:'சிங்காநல்லூர்',
+        day:0, date:'2026-11-15', principal:10000, intPct:25, docFee:500, weeks:10,
         nipDed:false, nipDedDate:'',
         payments:[
-          {id:'p_1', date:'2026-11-29', amount:1250, note:'வாரம் 1', collectedBy:'அட்மின்', deviceName:'அட்மின் போன் 1'},
-          {id:'p_2', date:'2026-12-06', amount:1250, note:'வாரம் 2', collectedBy:'கார்த்திக் (வசூல்)', deviceName:'போன் 2'}
+          {id:'p_1', date:'2026-11-22', amount:1250, note:'வாரம் 1', collectedBy:'அட்மின்', deviceName:'அட்மின் போன் 1'},
+          {id:'p_2', date:'2026-11-29', amount:1250, note:'வாரம் 2', collectedBy:'அட்மின்', deviceName:'அட்மின் போன் 1'},
+          {id:'p_3', date:'2026-12-06', amount:1250, note:'வாரம் 3', collectedBy:'கார்த்திக் (வசூல்)', deviceName:'போன் 2'}
         ]
       },
       {
         id:'ln_2', cid:'c_arun', no:2, reloan:false, status:'active',
-        name:'அருண்', phone:'9842211002', area:'காந்திபுரம்',
+        name:'அருண்', phone:'9842211002', phone2:'9842299002', area:'காந்திபுரம்',
         day:0, date:'2026-11-15', principal:5000, intPct:25, docFee:250, weeks:10,
         nipDed:false, nipDedDate:'',
         payments:[
-          {id:'p_3', date:'2026-11-22', amount:625, note:'வாரம் 1', collectedBy:'அட்மின்', deviceName:'அட்மின் போன் 1'}
+          {id:'p_4', date:'2026-11-22', amount:625, note:'வாரம் 1', collectedBy:'அட்மின்', deviceName:'அட்மின் போன் 1'}
         ]
       },
       {
-        id:'ln_3', cid:'c_kar', no:3, reloan:false, status:'active',
-        name:'கார்த்திக்', phone:'9842211003', area:'உக்கடம்',
+        id:'ln_3', cid:'c_mur', no:3, reloan:false, status:'active',
+        name:'முருகன்', phone:'9842211003', phone2:'', area:'உக்கடம்',
         day:1, date:'2026-11-16', principal:15000, intPct:25, docFee:750, weeks:10,
         nipDed:false, nipDedDate:'',
         payments:[
-          {id:'p_4', date:'2026-11-23', amount:1875, note:'வாரம் 1', collectedBy:'அட்மின்', deviceName:'அட்மின் போன் 1'},
-          {id:'p_5', date:'2026-11-30', amount:1875, note:'வாரம் 2', collectedBy:'கார்த்திக் (வசூல்)', deviceName:'போன் 2'}
+          {id:'p_5', date:'2026-11-23', amount:1875, note:'வாரம் 1', collectedBy:'அட்மின்', deviceName:'அட்மின் போன் 1'},
+          {id:'p_6', date:'2026-11-30', amount:1875, note:'வாரம் 2', collectedBy:'கார்த்திக் (வசூல்)', deviceName:'போன் 2'}
+        ]
+      },
+      {
+        id:'ln_4', cid:'c_lak', no:4, reloan:false, status:'active',
+        name:'லட்சுமி', phone:'9842211004', phone2:'', area:'பீளமேடு',
+        day:3, date:'2026-11-18', principal:8000, intPct:25, docFee:400, weeks:10,
+        nipDed:false, nipDedDate:'',
+        payments:[
+          {id:'p_7', date:'2026-11-25', amount:1000, note:'வாரம் 1', collectedBy:'அட்மின்', deviceName:'அட்மின் போன் 1'}
         ]
       }
     ],
     expenses:[
-      {id:'ex_1', date:'2026-12-05', cat:'பெட்ரோல்', amount:350, note:'லைன் வண்டி பெட்ரோல்'}
+      {id:'ex_1', date:'2026-12-06', cat:'பெட்ரோல்', amount:300, note:'லைன் வசூல் பெட்ரோல்'},
+      {id:'ex_2', date:'2026-11-28', cat:'டீ / உணவு', amount:200, note:'வசூல் செலவு'}
     ],
     handLoans:[
       {
@@ -1024,7 +1125,7 @@ function demoData(){
 
 /* ==================== APP STATE ==================== */
 const S = {
-  session:null, // {role:'admin'|'staff', name:'அட்மின்', user:'admin'}
+  session:null,
   tab:'home',
   autoWeekday:true,
   selDate:TODAY,
@@ -1045,8 +1146,8 @@ const S = {
   data:null
 };
 
-const isAdmin = () => S.session && S.session.role === 'admin';
-const isStaff = () => S.session && S.session.role === 'staff';
+const isAdmin = () => !!(S.session && S.session.role === 'admin');
+const isStaff = () => !!(S.session && S.session.role === 'staff');
 
 function load(){
   try{
@@ -1057,6 +1158,9 @@ function load(){
   if(!S.data.creds) S.data.creds = {user:'admin', pass:'1234', pin:'0000', secQ:'உங்கள் தொழில் பெயர் என்ன?', secA:'vasool'};
   if(!S.data.security) S.data.security = {strictAdminDevices:false, authorizedDevices:[{id:DEVICE_ID, name:'அட்மின் முதன்மை போன்'}]};
   if(!Array.isArray(S.data.security.authorizedDevices)) S.data.security.authorizedDevices = [{id:DEVICE_ID, name:'அட்மின் முதன்மை போன்'}];
+  if(!S.data.security.authorizedDevices.some(d=>d.id===DEVICE_ID) && !S.data.security.strictAdminDevices){
+    S.data.security.authorizedDevices.push({id:DEVICE_ID, name:'அட்மின் முதன்மை போன்'});
+  }
   if(!Array.isArray(S.data.staff)) S.data.staff = [{id:'st_1', name:'கார்த்திக் (வசூல்)', user:'staff1', pass:'1111', active:true}];
   if(!S.data.firebase) S.data.firebase = {apiKey:'', dbUrl:'', email:'', pass:'', roomId:'vasool_main', deviceName:'அட்மின் போன் 1', autoSync:true};
   try{
@@ -1081,7 +1185,7 @@ async function fbSignIn(){
       body:JSON.stringify({email:cfg.email, password:cfg.pass, returnSecureToken:true})
     });
     const d = await res.json();
-    if(!res.ok || !d.idToken) throw new Error(d.error && d.error.message ? d.error.message : 'Auth failed');
+    if(!res.ok || !d.idToken) throw new Error('Auth failed');
     S.fb.idToken = d.idToken;
     S.fb.refreshToken = d.refreshToken || '';
     S.fb.expAt = Date.now() + ((Number(d.expiresIn)||3600) - 120) * 1000;
@@ -1119,7 +1223,6 @@ async function fbEnsureToken(){
   return ok ? S.fb.idToken : '';
 }
 
-/* Queue individual record mutation so concurrent edits from 2-3 phones NEVER overwrite each other */
 function queueSync(collection, recId, payload){
   const cfg = S.data && S.data.firebase;
   if(!cfg || !cfg.apiKey || !cfg.dbUrl) return;
@@ -1144,9 +1247,7 @@ async function flushSyncQueue(){
         body: item.payload === null ? undefined : JSON.stringify(item.payload)
       });
       if(!res.ok) remaining.push(item);
-    }catch(e){
-      remaining.push(item);
-    }
+    }catch(e){ remaining.push(item); }
   }
   S.fb.queue = remaining;
   if(!remaining.length) S.fb.lastSync = fmtTimeNow();
@@ -1185,7 +1286,7 @@ async function fbPullRecords(silent){
 
 async function fbPushFull(){
   const cfg = S.data.firebase;
-  if(!cfg.apiKey || !cfg.dbUrl) { toast('முதலில் Firebase விவரங்களைச் சேமிக்கவும்','#DC2626'); return; }
+  if(!cfg.apiKey || !cfg.dbUrl){ toast('முதலில் Firebase விவரங்களைச் சேமிக்கவும்','#DC2626'); return; }
   const tok = await fbEnsureToken();
   if(!tok){ toast('Firebase உள்நுழைவு தோல்வி','#DC2626'); return; }
   const base = cleanDbUrl(cfg.dbUrl), room = encodeURIComponent(cfg.roomId || 'vasool_main');
@@ -1204,9 +1305,7 @@ async function fbPushFull(){
     S.fb.lastSync = fmtTimeNow();
     saveQueue();
     toast('⬆️ முழு டேட்டாவும் Firebase-இல் ஏற்றப்பட்டது');
-  }catch(e){
-    toast('டேட்டா ஏற்றுவதில் பிழை','#DC2626');
-  }
+  }catch(e){ toast('டேட்டா ஏற்றுவதில் பிழை','#DC2626'); }
 }
 
 function startFbPolling(){
@@ -1227,17 +1326,11 @@ function updateSyncUI(){
   let state = 'off', txt = '⚪ இணைக்கப்படவில்லை (லோக்கல் ஆஃப்லைன் முறை)', cls = 'diag';
   if(configured){
     if(!navigator.onLine || qLen > 0){
-      state = 'warn';
-      txt = `🟡 ஆஃப்லைன் / காத்திருப்பு (${qLen} பதிவுகள் வரிசையில்)`;
-      cls = 'diag warn';
+      state = 'warn'; txt = `🟡 ஆஃப்லைன் / காத்திருப்பு (${qLen} பதிவுகள் வரிசையில்)`; cls = 'diag warn';
     } else if(S.fb.connected){
-      state = 'live';
-      txt = `🟢 லைவ் இணைப்பு செயலில் உள்ளது (Room: ${cfg.roomId || 'vasool_main'})`;
-      cls = 'diag ok';
+      state = 'live'; txt = `🟢 லைவ் இணைப்பு செயலில் உள்ளது (Room: ${cfg.roomId || 'vasool_main'})`; cls = 'diag ok';
     } else {
-      state = 'warn';
-      txt = '🟡 இணைக்கத் தயார் — "சேமி & இணை" அல்லது "இப்போது சிங்க் செய்" அழுத்தவும்';
-      cls = 'diag warn';
+      state = 'warn'; txt = '🟡 இணைக்கத் தயார் — "சேமி & இணை" அழுத்தவும்'; cls = 'diag warn';
     }
   }
   if(dot) dot.className = `sync-dot ${state}`;
@@ -1249,7 +1342,7 @@ function updateSyncUI(){
   }
 }
 
-/* ==================== AES-256-GCM ENCRYPTED BACKUP (WEB CRYPTO API) ==================== */
+/* ==================== SAFE AES-256-GCM + FALLBACK ENCRYPTION ==================== */
 function bufToB64(buf){
   const bytes = new Uint8Array(buf);
   let bin = '';
@@ -1262,32 +1355,42 @@ function b64ToBuf(b64){
   for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
   return bytes;
 }
-async function deriveAesKey(password, salt){
-  const enc = new TextEncoder();
-  const keyMat = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey(
-    {name:'PBKDF2', salt, iterations:100000, hash:'SHA-256'},
-    keyMat,
-    {name:'AES-GCM', length:256},
-    false,
-    ['encrypt','decrypt']
-  );
+function xorFallback(str, key){
+  const out = [];
+  for(let i=0;i<str.length;i++) out.push(str.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+  return out;
 }
 async function encryptJson(obj, password){
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const key = await deriveAesKey(password, salt);
-  const pt = new TextEncoder().encode(JSON.stringify(obj));
-  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, pt);
-  return {v:1, alg:'AES-256-GCM', salt:bufToB64(salt), iv:bufToB64(iv), data:bufToB64(ct)};
+  const jsonStr = JSON.stringify(obj);
+  if(window.crypto && window.crypto.subtle){
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const enc = new TextEncoder();
+    const keyMat = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:100000, hash:'SHA-256'}, keyMat, {name:'AES-GCM', length:256}, false, ['encrypt']);
+    const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, enc.encode(jsonStr));
+    return {v:1, alg:'AES-256-GCM', salt:bufToB64(salt), iv:bufToB64(iv), data:bufToB64(ct)};
+  }
+  const salt = 'VD' + Date.now().toString(36);
+  const bytes = xorFallback(unescape(encodeURIComponent(jsonStr)), password + salt);
+  return {v:1, alg:'XOR-FALLBACK', salt, data:btoa(String.fromCharCode.apply(null, bytes))};
 }
 async function decryptJson(pkg, password){
-  const salt = b64ToBuf(pkg.salt);
-  const iv = b64ToBuf(pkg.iv);
-  const ct = b64ToBuf(pkg.data);
-  const key = await deriveAesKey(password, salt);
-  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, ct);
-  return JSON.parse(new TextDecoder().decode(pt));
+  if(pkg.alg === 'AES-256-GCM' && window.crypto && window.crypto.subtle){
+    const salt = b64ToBuf(pkg.salt), iv = b64ToBuf(pkg.iv), ct = b64ToBuf(pkg.data);
+    const enc = new TextEncoder();
+    const keyMat = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:100000, hash:'SHA-256'}, keyMat, {name:'AES-GCM', length:256}, false, ['decrypt']);
+    const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, ct);
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+  if(pkg.alg === 'XOR-FALLBACK'){
+    const raw = atob(pkg.data);
+    const bytes = xorFallback(raw, password + pkg.salt);
+    const str = decodeURIComponent(escape(String.fromCharCode.apply(null, bytes)));
+    return JSON.parse(str);
+  }
+  throw new Error('Unsupported format');
 }
 
 /* ==================== LOAN & ACCOUNTING MATH ==================== */
@@ -1432,7 +1535,7 @@ function renderHeaderRole(){
   const wrap = $('hdrRoleWrap');
   if(!wrap || !S.session) return;
   if(isStaff()){
-    wrap.innerHTML = `<span class="role-pill">👤 வசூல் ஆள்: ${esc(S.session.name)}</span>`;
+    wrap.innerHTML = `<span class="role-pill">🛵 வசூல் ஆள்: ${esc(S.session.name)}</span>`;
   } else {
     wrap.innerHTML = `<span class="txs cw" style="opacity:.9">👑 அட்மின் • ${esc(S.data.firebase.deviceName || DEVICE_ID)}</span>`;
   }
@@ -1448,7 +1551,7 @@ function renderNav(){
     ).join('');
   } else {
     nav.className = 'bot-grid';
-    const items = [['home','🏠','முகப்பு'],['loans','📋','கடன்கள்'],['customers','👥','வாடிக்கையாளர்'],['expenses','💸','செலவு'],['accounts','📊','கணக்குகள்'],['backup','☁️','பேக்கப்']];
+    const items = [['home','🏠','முகப்பு'],['loans','💳','கடன்கள்'],['customers','👥','வாடிக்கையாளர்'],['expenses','💸','செலவு'],['accounts','📊','கணக்குகள்'],['backup','☁️','பேக்கப்']];
     nav.innerHTML = items.map(([k,ico,lbl])=>
       `<button type="button" class="nav-btn ${S.tab===k?'active':''}" onclick="VD.switchTab('${k}')"><span class="nav-ico">${ico}</span><span>${lbl}</span></button>`
     ).join('');
@@ -1500,11 +1603,13 @@ function renderHome(){
   $('hColAmt').textContent = inr(col);
 
   const q = S.hQ.trim().toLowerCase();
-  const list = line.filter(l=>!q || `${l.name} ${l.phone} ${l.area}`.toLowerCase().includes(q));
+  const list = line.filter(l=>!q || `${l.name} ${l.phone} ${l.phone2||''} ${l.area}`.toLowerCase().includes(q));
+  updateExpandAllBtn('h', list);
   if(!list.length){ $('hList').innerHTML = `<div class="card tc cm tsm">நடப்பு கடன்கள் இல்லை</div>`; return; }
 
   $('hList').innerHTML = list.map(l=>{
     const m = calcLoan(l), eff = getTargetCollectionDate(S.selDate, l.day), pd = paidOn(l, eff.date), op = !!S.hOpen[l.id];
+    const phTxt = [l.phone, l.phone2].filter(Boolean).join(' / ');
     return `<div class="acc ${l.reloan?'reloan':''} ${eff.shifted?'shifted':''} ${op?'open':''}">
       <div class="acc-h" onclick="VD.togOpen('h','${l.id}')">
         <div class="flx aic gap8 f1">
@@ -1523,7 +1628,7 @@ function renderHome(){
           </div>
         </div>
         <div class="flx aic gap4 s0">
-          ${l.phone?`<a href="tel:${nPh(l.phone)}" onclick="event.stopPropagation()" class="call-a">📞</a>`:''}
+          ${renderCallBtn(l.name, l.phone, l.phone2, '')}
           <span class="acc-arr">${op?'▲':'▼'}</span>
         </div>
       </div>
@@ -1534,7 +1639,7 @@ function renderHome(){
         </div>
       </div>
       <div class="acc-b">
-        <div class="txs cm">📍 ${esc(l.area||'-')}${l.phone?` • 📞 ${esc(l.phone)}`:''} • வட்டி: ${inr(m.intAmt)} • டாக்: ${inr(m.docFee)}</div>
+        <div class="txs cm">📍 ${esc(l.area||'-')}${phTxt?` • 📞 ${esc(phTxt)}`:''} • வட்டி: ${inr(m.intAmt)} • டாக்: ${inr(m.docFee)}</div>
         ${renderStat4(m)}
         <div class="flx aic gap6 fwrap">
           <button type="button" onclick="VD.openHist('${l.id}')" class="btn b-sp bxs">📜 வரலாறு</button>
@@ -1545,6 +1650,7 @@ function renderHome(){
             <button type="button" onclick="VD.askNip('${l.id}')" class="btn b-sa bxs">⚠️ நிப்</button>
           `:''}
           ${renderWeekBoxes(l)}
+          ${isAdmin()?`<button type="button" onclick="VD.askDelLoan('${l.id}')" class="btn b-sr bxs">🗑️ டெலிட்</button>`:''}
         </div>
       </div>
     </div>`;
@@ -1557,7 +1663,7 @@ function renderLoans(){
   $('lSubTabs').classList.toggle('hidden', isStaff());
   $('lNewLoanBtn').classList.toggle('hidden', isStaff());
 
-  $('lSubTabs').innerHTML = [['weekly','வாராந்திரம்'],['closed','முடிந்தது'],['nip','நிப்']].map(([k,lbl])=>
+  $('lSubTabs').innerHTML = [['weekly','நடப்பு'],['nip','⚠️ நிப்'],['closed','✅ முடிந்தது']].map(([k,lbl])=>
     `<button type="button" class="seg-b ${S.lSub===k?'active':''}" onclick="VD.setLSub('${k}')">${lbl}</button>`
   ).join('');
   const isW = S.lSub==='weekly';
@@ -1581,15 +1687,17 @@ function renderLoans(){
     if(S.lSub==='closed' && l.status!=='closed') return false;
     if(S.lSub==='nip' && l.status!=='nip') return false;
     if(S.selDay!=='all' && Number(l.day)!==S.selDay) return false;
-    if(q && !`${l.name} ${l.phone} ${l.area}`.toLowerCase().includes(q)) return false;
+    if(q && !`${l.name} ${l.phone} ${l.phone2||''} ${l.area}`.toLowerCase().includes(q)) return false;
     return true;
   });
+  updateExpandAllBtn('l', list);
   if(!list.length){ $('lList').innerHTML = `<div class="card tc cm tsm">பதிவுகள் இல்லை</div>`; return; }
 
   $('lList').innerHTML = list.map(l=>{
     const m = calcLoan(l), op = !!S.lOpen[l.id];
     const eff = isW ? getTargetCollectionDate(S.selDate, l.day) : {date:TODAY, shifted:false, dayName:DAYS[l.day]};
     const pd = paidOn(l, eff.date);
+    const phTxt = [l.phone, l.phone2].filter(Boolean).join(' / ');
     return `<div class="acc ${l.status==='nip'?'nip':(l.reloan?'reloan':'')} ${eff.shifted?'shifted':''} ${op?'open':''}">
       <div class="acc-h" onclick="VD.togOpen('l','${l.id}')">
         <div class="flx aic gap8 f1">
@@ -1609,12 +1717,12 @@ function renderLoans(){
           </div>
         </div>
         <div class="flx aic gap4 s0">
-          ${l.phone?`<a href="tel:${nPh(l.phone)}" onclick="event.stopPropagation()" class="call-a">📞</a>`:''}
+          ${renderCallBtn(l.name, l.phone, l.phone2, '')}
           <span class="acc-arr">${op?'▲':'▼'}</span>
         </div>
       </div>
       <div class="acc-b">
-        <div class="txs cm">📍 ${esc(l.area||'-')}${l.phone?` • 📞 ${esc(l.phone)}`:''} • வட்டி: ${inr(m.intAmt)} • டாக்: ${inr(m.docFee)}</div>
+        <div class="txs cm">📍 ${esc(l.area||'-')}${phTxt?` • 📞 ${esc(phTxt)}`:''} • வட்டி: ${inr(m.intAmt)} • டாக்: ${inr(m.docFee)}</div>
         ${renderStat4(m)}
         ${(l.status==='active'||(l.status==='nip' && isAdmin()))?`
           <div class="flx gap6 aic">
@@ -1657,6 +1765,7 @@ function renderCustCard(c){
   const op = !!S.cOpen[c.key];
   const pend = c.loans.reduce((s,l)=>s+(l.status==='active'?calcLoan(l).bal:0), 0);
   const dayBadges = c.days.map(d=>`<span class="bdg bg-p">${DAYS[d]}</span>`).join('');
+  const phTxt = [c.phone, c.phone2].filter(Boolean).join(' / ');
   return `<div class="acc ${op?'open':''}">
     <div class="acc-h" onclick="VD.togOpen('c','${escJs(c.key)}')">
       <div class="flx aic gap8 f1">
@@ -1664,10 +1773,14 @@ function renderCustCard(c){
         <div class="f1">
           <div class="flx aic gap4 fwrap"><span class="tmd b8 cr">${esc(c.name)}</span>${dayBadges}</div>
           <div class="txs cm mt4">📍 ${esc(c.area||'-')} • பாக்கி: <strong class="crd">${inr(pend)}</strong></div>
+          <div class="flx aic gap4 mt4 fwrap">
+            <span class="txs cm">📞 ${esc(phTxt || 'எண் இல்லை')}</span>
+            <button type="button" onclick="event.stopPropagation();VD.openPhone2Modal('${escJs(c.key)}')" class="btn ${c.phone2?'b-si':'b-sg'} bxs" style="min-height:24px;padding:2px 7px;font-size:11px" title="${c.phone2?'மாற்று எண் திருத்து':'இரண்டாவது எண் சேர்'}">${c.phone2?'✏️':'+'}</button>
+          </div>
         </div>
       </div>
       <div class="flx aic gap4 s0">
-        ${c.phone?`<a href="tel:${nPh(c.phone)}" onclick="event.stopPropagation()" class="call-a">📞 அழை</a>`:''}
+        ${renderCallBtn(c.name, c.phone, c.phone2, 'அழை')}
         <button type="button" onclick="event.stopPropagation();VD.askDelCust('${escJs(c.key)}','${escJs(c.name)}')" class="btn b-sr bxs">🗑️</button>
         <span class="acc-arr">${op?'▲':'▼'}</span>
       </div>
@@ -1696,9 +1809,10 @@ function renderCustCard(c){
 function renderCustomers(){
   const q = S.cQ.trim().toLowerCase(), map = {};
   S.data.loans.forEach(l=>{
-    if(q && !`${l.name} ${l.phone} ${l.area}`.toLowerCase().includes(q)) return;
+    if(q && !`${l.name} ${l.phone} ${l.phone2||''} ${l.area}`.toLowerCase().includes(q)) return;
     const k = cKey(l);
-    if(!map[k]) map[k] = {key:k, name:l.name, phone:l.phone, area:l.area, loans:[]};
+    if(!map[k]) map[k] = {key:k, name:l.name, phone:l.phone, phone2:l.phone2||'', area:l.area, loans:[]};
+    else if(!map[k].phone2 && l.phone2) map[k].phone2 = l.phone2;
     map[k].loans.push(l);
   });
   const allList = Object.values(map).map(c=>{ c.days = getCustDays(c.loans); return c; });
@@ -1799,7 +1913,7 @@ function renderExpenses(){
 
 /* TAB 5: ACCOUNTS (ADMIN ONLY — 5 SUB-TABS) */
 function renderAccounts(){
-  $('accSubTabs').innerHTML = [['hand','கைமாத்து'],['deposit','டெபாசிட்'],['balance','பேலன்ஸ்'],['partners','பார்ட்னர்ஸ்'],['report','ரிப்போர்ட்']].map(([k,lbl])=>
+  $('accSubTabs').innerHTML = [['balance','பேலன்ஸ்'],['hand','கைமாத்து'],['deposit','டெபாசிட்'],['partners','பார்ட்னர்ஸ்'],['report','ரிப்போர்ட்']].map(([k,lbl])=>
     `<button type="button" class="seg-b ${S.aSub===k?'active':''}" onclick="VD.setASub('${k}')">${lbl}</button>`
   ).join('');
   if(S.aSub==='hand') renderHand();
@@ -1877,7 +1991,7 @@ function renderDeposits(){
             <div class="txs cm mt4">${fmtD(d.date)}${d.phone?` • 📱 ${esc(d.phone)}`:''}</div>
           </div>
           <div class="flx gap4 s0">
-            ${d.phone?`<a href="tel:${nPh(d.phone)}" class="call-a">📞</a>`:''}
+            ${d.phone?renderCallBtn(d.name, d.phone, '', ''):''}
             <button type="button" onclick="VD.askDelDep('${d.id}')" class="btn b-sr bxs">🗑️</button>
           </div>
         </div>
@@ -1939,7 +2053,7 @@ function renderBalance(){
         <button type="button" onclick="VD.setBalMode('all')" class="seg-b ${S.balMode==='all'?'active':''}">அனைத்து காலம்</button>
         <button type="button" onclick="VD.setBalMode('month')" class="seg-b ${S.balMode==='month'?'active':''}">இந்த மாதம்</button>
         <button type="button" onclick="VD.setBalMode('year')" class="seg-b ${S.balMode==='year'?'active':''}">இந்த வருடம்</button>
-        <button type="button" onclick="VD.setBalMode('custom')" class="seg-b ${S.balMode==='custom'?'active':''}">தனிப்பயன்</button>
+        <button type="button" onclick="VD.setBalMode('custom')" class="seg-b ${S.balMode==='custom'?'active':''}">நாட்கள் ரேஞ்ச்</button>
       </div>
       ${perCtrl}
     </div>
@@ -2170,49 +2284,62 @@ function renderBackup(){
 
 /* ==================== PUBLIC API (window.VD) ==================== */
 window.VD = {
-  login(ev){
-    if(ev) ev.preventDefault();
-    if(!S.data) load();
-    $('devBlockBox').classList.add('hidden');
-    const u = ($('loginUser').value||'').trim(), p = $('loginPass').value||'';
+  login(){
+    try{
+      if(!S.data) load();
+      const errBox = $('loginErrBox');
+      if(errBox) errBox.classList.add('hidden');
+      $('devBlockBox').classList.add('hidden');
 
-    // 1. Check Admin Login
-    if(u === S.data.creds.user && p === S.data.creds.pass){
-      const sec = S.data.security;
-      const isApproved = (sec.authorizedDevices||[]).some(d=>d.id === DEVICE_ID);
-      if(sec.strictAdminDevices && !isApproved){
-        $('devBlockId').textContent = DEVICE_ID;
-        $('devBlockBox').classList.remove('hidden');
-        toast('🚫 இந்த மொபைலுக்கு அட்மின் அனுமதி இல்லை','#DC2626');
+      const u = ($('loginUser').value||'').trim().toLowerCase();
+      const p = ($('loginPass').value||'').trim();
+      const adminU = String(S.data.creds.user||'admin').trim().toLowerCase();
+      const adminP = String(S.data.creds.pass||'1234').trim();
+
+      if(u === adminU && p === adminP){
+        const sec = S.data.security;
+        const isApproved = (sec.authorizedDevices||[]).some(d=>d.id === DEVICE_ID);
+        if(sec.strictAdminDevices && !isApproved){
+          $('devBlockId').textContent = DEVICE_ID;
+          $('devBlockBox').classList.remove('hidden');
+          toast('🚫 இந்த மொபைலுக்கு அட்மின் அனுமதி இல்லை','#DC2626');
+          return;
+        }
+        S.session = {role:'admin', name:'அட்மின்', user:S.data.creds.user};
+        $('loginScreen').style.display = 'none';
+        $('appShell').style.display = 'flex';
+        renderHeaderRole();
+        updateSyncUI();
+        startFbPolling();
+        this.switchTab('home');
+        toast('✅ வரவேற்கிறோம்! அட்மின் கணக்கு திறந்தது');
         return;
       }
-      S.session = {role:'admin', name:'அட்மின்', user:u};
-      $('loginScreen').style.display = 'none';
-      $('appShell').style.display = 'flex';
-      renderHeaderRole();
-      updateSyncUI();
-      startFbPolling();
-      this.switchTab('home');
-      toast('✅ வரவேற்கிறோம்! அட்மின் கணக்கு திறந்தது');
-      return;
-    }
 
-    // 2. Check Staff Login
-    const st = (S.data.staff||[]).find(x=>x.user === u && x.pass === p);
-    if(st){
-      if(!st.active){ toast('🚫 உங்கள் கணக்கு அட்மினால் முடக்கப்பட்டுள்ளது','#DC2626'); return; }
-      S.session = {role:'staff', name:st.name, user:st.user};
-      $('loginScreen').style.display = 'none';
-      $('appShell').style.display = 'flex';
-      renderHeaderRole();
-      updateSyncUI();
-      startFbPolling();
-      this.switchTab('home');
-      toast(`✅ வரவேற்கிறோம் ${st.name}!`);
-      return;
-    }
+      const st = (S.data.staff||[]).find(x=>String(x.user||'').trim().toLowerCase() === u && String(x.pass||'').trim() === p);
+      if(st){
+        if(!st.active){
+          if(errBox){ errBox.textContent = '🚫 உங்கள் கணக்கு அட்மினால் முடக்கப்பட்டுள்ளது'; errBox.classList.remove('hidden'); }
+          toast('🚫 உங்கள் கணக்கு அட்மினால் முடக்கப்பட்டுள்ளது','#DC2626');
+          return;
+        }
+        S.session = {role:'staff', name:st.name, user:st.user};
+        $('loginScreen').style.display = 'none';
+        $('appShell').style.display = 'flex';
+        renderHeaderRole();
+        updateSyncUI();
+        startFbPolling();
+        this.switchTab('home');
+        toast(`✅ வரவேற்கிறோம் ${st.name}!`);
+        return;
+      }
 
-    toast('பயனர் பெயர் அல்லது கடவுச்சொல் தவறு', '#DC2626');
+      if(errBox){ errBox.textContent = '❌ பயனர் பெயர் அல்லது கடவுச்சொல் தவறு'; errBox.classList.remove('hidden'); }
+      toast('பயனர் பெயர் அல்லது கடவுச்சொல் தவறு', '#DC2626');
+    }catch(err){
+      const errBox = $('loginErrBox');
+      if(errBox){ errBox.textContent = '❌ உள்நுழைவுப் பிழை: ' + (err && err.message ? err.message : 'தெரியாத பிழை'); errBox.classList.remove('hidden'); }
+    }
   },
 
   approveThisDeviceByPin(){
@@ -2272,7 +2399,6 @@ window.VD = {
   },
 
   switchTab(k){
-    // Strict Staff Guard
     if(isStaff() && k!=='home' && k!=='loans'){ k = 'home'; }
     S.tab = k;
     document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
@@ -2300,9 +2426,82 @@ window.VD = {
     map[id] = !map[id];
     this.refresh();
   },
+  toggleAllCards(kind){
+    const map = kind==='h' ? S.hOpen : S.lOpen;
+    let visible = [];
+    if(kind==='h'){
+      const q = S.hQ.trim().toLowerCase();
+      visible = S.data.loans.filter(l=>{
+        if(l.status!=='active') return false;
+        if(S.selDay!=='all' && Number(l.day)!==S.selDay) return false;
+        if(q && !`${l.name} ${l.phone} ${l.phone2||''} ${l.area}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    } else {
+      const q = S.lQ.trim().toLowerCase();
+      visible = S.data.loans.filter(l=>{
+        if(S.lSub==='weekly' && l.status!=='active') return false;
+        if(S.lSub==='closed' && l.status!=='closed') return false;
+        if(S.lSub==='nip' && l.status!=='nip') return false;
+        if(S.selDay!=='all' && Number(l.day)!==S.selDay) return false;
+        if(q && !`${l.name} ${l.phone} ${l.phone2||''} ${l.area}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+    const allOpen = visible.length > 0 && visible.every(l => !!map[l.id]);
+    visible.forEach(l => { map[l.id] = !allOpen; });
+    this.refresh();
+  },
+
+  /* Dual-Number Call Picker & Quick Phone2 Editor */
+  callNumber(name, phone1, phone2){
+    const p1 = nPh(phone1), p2 = nPh(phone2);
+    if(p1 && p2){
+      $('cpTitle').textContent = `📞 அழைப்பு — ${name}`;
+      $('cpBtns').innerHTML = `
+        <button type="button" onclick="VD.dialNow('${escJs(p1)}')" class="btn b-grn wf" style="font-size:14px">📞 எண் 1: ${esc(phone1)}</button>
+        <button type="button" onclick="VD.dialNow('${escJs(p2)}')" class="btn b-tel wf" style="font-size:14px">📞 எண் 2: ${esc(phone2)}</button>`;
+      $('callPickModal').classList.remove('hidden');
+    } else if(p1 || p2){
+      safeDial(p1 || p2);
+    }
+  },
+  dialNow(cleanNum){
+    this.closeM('callPickModal');
+    safeDial(cleanNum);
+  },
+  showLoanPhone2(){
+    $('lfPh2Wrap').classList.remove('hidden');
+    $('lfAddPh2Btn').classList.add('hidden');
+    setTimeout(()=>{ if($('lfPhone2')) $('lfPhone2').focus(); }, 40);
+  },
+  clearLoanPhone2(){
+    $('lfPhone2').value = '';
+    $('lfPh2Wrap').classList.add('hidden');
+    $('lfAddPh2Btn').classList.remove('hidden');
+  },
+  openPhone2Modal(key){
+    const l = S.data.loans.find(x=>cKey(x)===key); if(!l) return;
+    $('p2CustKey').value = key;
+    $('p2Title').textContent = `📱 ${l.name} — மாற்று எண்`;
+    $('p2Info').textContent = `முதல் எண்: ${l.phone || 'இல்லை'}`;
+    $('p2Input').value = l.phone2 || '';
+    $('phone2Modal').classList.remove('hidden');
+    setTimeout(()=>{ if($('p2Input')) $('p2Input').focus(); }, 40);
+  },
+  saveCustPhone2(){
+    const key = $('p2CustKey').value;
+    const p2 = ($('p2Input').value || '').trim();
+    syncCustomerPhone2(key, p2);
+    save();
+    this.closeM('phone2Modal');
+    this.refresh();
+    toast(p2 ? '✅ இரண்டாவது எண் சேமிக்கப்பட்டது' : '✅ மாற்று எண் நீக்கப்பட்டது');
+  },
   onSearch(kind, val){
-    S[kind+'Q'] = val;
-    $(kind+'SearchClr').classList.toggle('hidden', !val);
+    S[kind+'Q'] = val || '';
+    const clr = $(kind+'SearchClr');
+    if(clr) clr.classList.toggle('hidden', !S[kind+'Q']);
     this.refresh();
   },
   clrSearch(kind){
@@ -2342,11 +2541,15 @@ window.VD = {
       $('lmTitle').textContent = `✏️ திருத்து — ${l.name}`;
       $('lfId').value=l.id; $('lfCid').value=cKey(l); $('lfNo').value=String(l.no||1);
       $('lfName').value=l.name; $('lfPhone').value=l.phone||''; $('lfArea').value=l.area||'';
+      if(l.phone2){ $('lfPhone2').value=l.phone2; $('lfPh2Wrap').classList.remove('hidden'); $('lfAddPh2Btn').classList.add('hidden'); }
+      else { $('lfPhone2').value=''; $('lfPh2Wrap').classList.add('hidden'); $('lfAddPh2Btn').classList.remove('hidden'); }
       setDateUI('lfDate', l.date); $('lfDay').value=String(l.day);
       $('lfPrin').value=l.principal; $('lfInt').value=l.intPct; $('lfDoc').value=l.docFee; $('lfWks').value=l.weeks;
     } else {
       const ref = refId ? S.data.loans.find(x=>x.id===refId) : null;
       $('lfName').value = ref?ref.name:''; $('lfPhone').value = ref?(ref.phone||''):''; $('lfArea').value = ref?(ref.area||''):'';
+      if(ref && ref.phone2){ $('lfPhone2').value=ref.phone2; $('lfPh2Wrap').classList.remove('hidden'); $('lfAddPh2Btn').classList.add('hidden'); }
+      else { $('lfPhone2').value=''; $('lfPh2Wrap').classList.add('hidden'); $('lfAddPh2Btn').classList.remove('hidden'); }
       $('lfCid').value = ref?cKey(ref):'';
       setDateUI('lfDate', TODAY);
       $('lfDay').value = String(ref ? ref.day : (S.selDay==='all'?getDow(TODAY):S.selDay));
@@ -2373,6 +2576,7 @@ window.VD = {
     const obj = {
       id:id||uid('ln'), cid:$('lfCid').value||uid('c'), no:Number($('lfNo').value)||1,
       reloan:mode==='reloan', status:'active', name, phone:($('lfPhone').value||'').trim(),
+      phone2:($('lfPhone2').value||'').trim(),
       area:($('lfArea').value||'').trim(), day:Number($('lfDay').value)||0,
       date:$('lfDate').value||TODAY, principal:P, intPct:Number($('lfInt').value)||0,
       docFee:Math.round(Number($('lfDoc').value)||0), weeks:Math.max(1, Number($('lfWks').value)||10),
@@ -2393,13 +2597,14 @@ window.VD = {
       }
       S.data.loans.unshift(obj);
     }
+    syncCustomerPhone2(cKey(savedLoan), savedLoan.phone2);
     save();
     queueSync('loans', savedLoan.id, savedLoan);
     this.closeM('loanModal'); this.refresh();
     toast('✅ கடன் சேமிக்கப்பட்டது');
   },
 
-  /* Loan History Modal (Read-only for Staff; Full Edit/Delete for Admin) */
+  /* Loan History Modal */
   openHist(id){
     const l = S.data.loans.find(x=>x.id===id); if(!l) return;
     if(S.histLoanId!==id){ S.histLoanId=id; S.editPayId=null; }
@@ -2477,7 +2682,7 @@ window.VD = {
     save(); queueSync('loans', l.id, l); this.openHist(lid); this.refresh();
   },
 
-  /* NIP & Delete Loan (Admin Only) */
+  /* NIP & Delete Loan */
   askNip(id){ if(isStaff()) return; this.confirm('⚠️ நிப்','இந்த கடனை நிப் பிரிவுக்கு மாற்றவா?',()=>{ const l=S.data.loans.find(x=>x.id===id); if(l){ l.status='nip'; l.nipDed=false; save(); queueSync('loans',l.id,l); this.refresh(); toast('⚠️ நிப் மாற்றப்பட்டது','#D97706'); } }); },
   askNipDed(id){ if(isStaff()) return; this.confirm('✂️ லாபத்தில் கழி','இந்த நிப் பாக்கியை லாபத்தில் கழிக்கவா?',()=>this.setNipDed(id,true)); },
   setNipDed(id, v){ if(isStaff()) return; const l=S.data.loans.find(x=>x.id===id); if(l){ l.nipDed=v; l.nipDedDate=v?TODAY:''; save(); queueSync('loans',l.id,l); this.refresh(); toast(v?'✂️ லாபத்தில் கழிக்கப்பட்டது':'↩️ ரத்து செய்யப்பட்டது'); } },
@@ -2495,29 +2700,18 @@ window.VD = {
     if(eid){
       const i = S.data.expenses.findIndex(x=>x.id===eid);
       if(i>=0) S.data.expenses[i] = rec;
-    } else {
-      S.data.expenses.unshift(rec);
-    }
+    } else { S.data.expenses.unshift(rec); }
     this.cancelExpEdit();
     save(); queueSync('expenses', rec.id, rec); renderExpenses(); toast('✅ செலவு சேமிக்கப்பட்டது');
   },
   editExp(id){
     const e = S.data.expenses.find(x=>x.id===id); if(!e) return;
-    $('expEditId').value = e.id;
-    setDateUI('expDate', e.date);
-    $('expCat').value = e.cat;
-    $('expAmt').value = e.amount;
-    $('expNote').value = e.note||'';
-    $('expFormTitle').textContent = '✏️ செலவு திருத்து';
-    $('expSaveBtn').textContent = '💾 திருத்தம் சேமி';
-    $('expCancelBtn').classList.remove('hidden');
+    $('expEditId').value = e.id; setDateUI('expDate', e.date); $('expCat').value = e.cat; $('expAmt').value = e.amount; $('expNote').value = e.note||'';
+    $('expFormTitle').textContent = '✏️ செலவு திருத்து'; $('expSaveBtn').textContent = '💾 திருத்தம் சேமி'; $('expCancelBtn').classList.remove('hidden');
   },
   cancelExpEdit(){
-    $('expEditId').value=''; $('expAmt').value=''; $('expNote').value='';
-    setDateUI('expDate', TODAY);
-    $('expFormTitle').textContent = '💸 புதிய செலவு பதிவு';
-    $('expSaveBtn').textContent = '➕ செலவு சேமி';
-    $('expCancelBtn').classList.add('hidden');
+    $('expEditId').value=''; $('expAmt').value=''; $('expNote').value=''; setDateUI('expDate', TODAY);
+    $('expFormTitle').textContent = '💸 புதிய செலவு பதிவு'; $('expSaveBtn').textContent = '➕ செலவு சேமி'; $('expCancelBtn').classList.add('hidden');
   },
   delExp(id){ S.data.expenses=S.data.expenses.filter(e=>e.id!==id); save(); queueSync('expenses',id,null); renderExpenses(); },
   openExpMonth(){
@@ -2701,10 +2895,7 @@ window.VD = {
     S.data.firebase.apiKey=''; S.data.firebase.dbUrl=''; S.data.firebase.pass='';
     save(); renderBackup(); toast('🔌 Firebase துண்டிக்கப்பட்டது','#475569');
   },
-  async fbSyncNow(){
-    if(S.fb.queue.length) await flushSyncQueue();
-    await fbPullRecords(false);
-  },
+  async fbSyncNow(){ if(S.fb.queue.length) await flushSyncQueue(); await fbPullRecords(false); },
   fbPullAll(){ fbPullRecords(false); },
   fbPushAll(){ fbPushFull(); },
   openFbGuide(){ $('fbGuideModal').classList.remove('hidden'); },
@@ -2716,7 +2907,6 @@ window.VD = {
     document.body.removeChild(ta);
   },
 
-  /* Authorized Admin Mobiles & Staff Management */
   toggleStrictDevices(){
     const sec = S.data.security;
     sec.strictAdminDevices = !sec.strictAdminDevices;
@@ -2744,28 +2934,24 @@ window.VD = {
   saveStaff(){
     const name = ($('stName').value||'').trim(), user = ($('stUser').value||'').trim(), pass = ($('stPass').value||'').trim();
     if(!name || !user || !pass){ toast('பெயர், பயனர் பெயர் & கடவுச்சொல் கட்டாயம்','#DC2626'); return; }
-    if(user === S.data.creds.user){ toast('அட்மின் பயனர் பெயரைப் பயன்படுத்த முடியாது','#DC2626'); return; }
+    if(user.toLowerCase() === String(S.data.creds.user).toLowerCase()){ toast('அட்மின் பயனர் பெயரைப் பயன்படுத்த முடியாது','#DC2626'); return; }
     const eid = $('stEditId').value;
     const rec = {id:eid||uid('st'), name, user, pass, active:true};
     if(eid){
       const i = S.data.staff.findIndex(x=>x.id===eid);
       if(i>=0){ rec.active = S.data.staff[i].active; S.data.staff[i] = rec; }
-    } else {
-      S.data.staff.push(rec);
-    }
+    } else { S.data.staff.push(rec); }
     this.cancelStaffEdit();
     save(); queueSync('staff', rec.id, rec); renderBackup(); toast('✅ வசூல் ஆள் சேமிக்கப்பட்டார்');
   },
   editStaff(id){
     const st = S.data.staff.find(x=>x.id===id); if(!st) return;
     $('stEditId').value=st.id; $('stName').value=st.name; $('stUser').value=st.user; $('stPass').value=st.pass;
-    $('stSaveBtn').textContent='💾 திருத்தம் சேமி';
-    $('stCancelBtn').classList.remove('hidden');
+    $('stSaveBtn').textContent='💾 திருத்தம் சேமி'; $('stCancelBtn').classList.remove('hidden');
   },
   cancelStaffEdit(){
     $('stEditId').value=''; $('stName').value=''; $('stUser').value=''; $('stPass').value='';
-    $('stSaveBtn').textContent='➕ புதிய வசூல் ஆள் சேர்';
-    $('stCancelBtn').classList.add('hidden');
+    $('stSaveBtn').textContent='➕ புதிய வசூல் ஆள் சேர்'; $('stCancelBtn').classList.add('hidden');
   },
   toggleStaffActive(id){
     const st = S.data.staff.find(x=>x.id===id); if(!st) return;
@@ -2778,7 +2964,7 @@ window.VD = {
     });
   },
 
-  /* AES-256 Encrypted & Standard JSON Backup */
+  /* Encrypted & Plain JSON Backup */
   async exportEncrypted(){
     const pw = ($('encPass').value||'').trim();
     if(pw.length < 4){ toast('குறைந்தது 4 எழுத்து கடவுச்சொல் உள்ளிடவும்','#DC2626'); return; }
@@ -2806,7 +2992,6 @@ window.VD = {
     };
     r.readAsText(f);
   },
-
   saveCreds(){
     S.data.creds = {
       user:($('setU').value||'').trim()||'admin',
@@ -2849,6 +3034,22 @@ function init(){
   try{
     load();
     if($('loginDevId')) $('loginDevId').textContent = DEVICE_ID;
+
+    // Bulletproof Login & Auth button listeners
+    if($('loginSubmitBtn')) $('loginSubmitBtn').addEventListener('click', ()=>VD.login());
+    if($('loginEye')) $('loginEye').addEventListener('click', ()=>VD.toggleLoginPass());
+    if($('forgotOpenBtn')) $('forgotOpenBtn').addEventListener('click', ()=>VD.openForgot());
+    if($('approveDevBtn')) $('approveDevBtn').addEventListener('click', ()=>VD.approveThisDeviceByPin());
+    if($('fillAdminBtn')) $('fillAdminBtn').addEventListener('click', ()=>{
+      $('loginUser').value = 'admin'; $('loginPass').value = '1234'; VD.login();
+    });
+    if($('fillStaffBtn')) $('fillStaffBtn').addEventListener('click', ()=>{
+      $('loginUser').value = 'staff1'; $('loginPass').value = '1111'; VD.login();
+    });
+    ['loginUser','loginPass'].forEach(id=>{
+      const el = $(id);
+      if(el) el.addEventListener('keydown', ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); VD.login(); } });
+    });
 
     window.addEventListener('online', ()=>{ updateSyncUI(); flushSyncQueue(); });
     window.addEventListener('offline', ()=>{ updateSyncUI(); });
@@ -2911,7 +3112,8 @@ function init(){
       }
     });
   }catch(err){
-    console.error('Vasool Dairy Init Error:', err);
+    const errBox = $('loginErrBox');
+    if(errBox){ errBox.textContent = '❌ ஆப் தொடக்கப் பிழை: ' + (err && err.message ? err.message : ''); errBox.classList.remove('hidden'); }
   }
 }
 
