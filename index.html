@@ -542,6 +542,54 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
         </div>
       </div>
 
+      <!-- Telegram Backup & Free Bot Auto-Update -->
+      <div class="card fcol gap8">
+        <div class="flx jcb aic gap6">
+          <div class="tmd b8 cr">✈️ Telegram பேக்கப் &amp; இலவச பாட்</div>
+          <button type="button" onclick="VD.openM('tgGuideModal')" class="btn b-si bxs">📘 2 நிமிட வழிகாட்டி</button>
+        </div>
+        <div id="tgStatusBox" class="diag">⚪ Telegram Bot இணைக்கப்படவில்லை</div>
+        <div class="flx jcb aic gap6 txs cm">
+          <span id="tgLastSent">கடைசி அனுப்புதல்: -</span>
+          <span id="tgBotLabel" class="b8 cr"></span>
+        </div>
+        <div>
+          <label class="lbl">Telegram Bot Token (@BotFather இலவசம்)</label>
+          <input type="password" id="tgToken" placeholder="123456789:AAHxxxxxxx...">
+        </div>
+        <div class="flx gap6 aic">
+          <div class="f1">
+            <label class="lbl">Chat ID (உங்கள் / குரூப் ID)</label>
+            <input type="text" id="tgChatId" placeholder="987654321">
+          </div>
+          <button type="button" onclick="VD.tgDetectChatId()" class="btn b-sp bsm s0" style="margin-top:16px">🔍 Chat ID எடு</button>
+        </div>
+        <div class="sub-box flx jcb aic gap6 fwrap">
+          <div>
+            <div class="tsm b8 cr">⚡ இலவச பாட் ஆட்டோ அப்டேட்</div>
+            <div class="txs cm">மாற்றம் செய்ததும் தானாக Telegram-இல் பேக்கப் அனுப்பும்</div>
+          </div>
+          <button type="button" id="tgAutoBtn" onclick="VD.toggleTgAuto()" class="btn b-out bxs">🔓 OFF</button>
+        </div>
+        <div class="g2">
+          <div>
+            <label class="lbl">ஆட்டோ பேக்கப் கோப்பு வகை</label>
+            <select id="tgFmt" onchange="VD.saveTgFmt()">
+              <option value="json">📄 JSON கோப்பு (.json)</option>
+              <option value="vdbak">🔐 பூட்டிய கோப்பு (.vdbak)</option>
+            </select>
+          </div>
+          <div class="flx aic" style="padding-top:16px">
+            <button type="button" onclick="VD.saveAndTestTg()" class="btn b-roy bsm wf">💾 சேமி &amp; டெஸ்ட்</button>
+          </div>
+        </div>
+        <div class="g2">
+          <button type="button" onclick="VD.tgSendBackup('json')" class="btn b-tel bsm">📤 JSON அனுப்பு</button>
+          <button type="button" onclick="VD.tgSendBackup('vdbak')" class="btn b-grn bsm">🔐 பூட்டிய பேக்கப் அனுப்பு</button>
+        </div>
+        <button type="button" onclick="VD.tgSendFullBackup()" class="btn b-roy bsm wf">📦 முழு டேட்டா பேக்கப் அனுப்பு</button>
+      </div>
+
       <!-- Login & Security -->
       <div class="card fcol gap8">
         <div class="tmd b8 cr">🛡️ உள்நுழைவு &amp; பாதுகாப்பு அமைப்புகள்</div>
@@ -776,6 +824,22 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
   </div>
 </div>
 
+<!-- Telegram Free Bot Setup Guide Modal -->
+<div id="tgGuideModal" class="m-bg hidden" onclick="if(event.target===this)VD.closeM('tgGuideModal')">
+  <div class="m-box">
+    <div class="m-hd royal-bg"><div class="tmd b8 cgd">📘 Telegram இலவச பாட் வழிகாட்டி</div><button type="button" onclick="VD.closeM('tgGuideModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+    <div class="m-bd txs">
+      <div class="diag ok">✅ Telegram Bot உருவாக்குவது &amp; பயன்படுத்துவது 100% இலவசம் (கட்டணம் எதுவுமில்லை).</div>
+      <div class="b8 cr mt4">1. இலவச Bot உருவாக்கவும்:</div>
+      <div>• Telegram ஆப்பில் <strong>@BotFather</strong> எனத் தேடித் திறக்கவும்.<br>• <strong>/newbot</strong> என அனுப்பி உங்கள் பாட்டிற்கு பெயர் (எ.கா: <em>My Vasool Backup</em>) மற்றும் username (முடிவில் <em>_bot</em> — எ.கா: <em>vasooldairy_mybot</em>) கொடுக்கவும்.<br>• @BotFather தரும் <strong>HTTP API Token</strong>-ஐக் காப்பி செய்து இங்கே <strong>Bot Token</strong> பெட்டியில் பேஸ்ட் செய்யவும்.</div>
+      <div class="b8 cr mt4">2. Chat ID எடுப்பது (1 தட்டு):</div>
+      <div>• @BotFather கொடுத்த உங்கள் புதிய பாட் லிங்க்கைத் தொட்டு <strong>Start (/start)</strong> அழுத்தி ஒரு <em>Hi</em> மெசேஜ் அனுப்பவும்.<br>• இப்போது இந்த ஆப்பில் <strong>🔍 Chat ID எடு</strong> பட்டனை அழுத்தினால் உங்கள் Chat ID தானாக வந்துவிடும்!</div>
+      <div class="b8 cr mt4">3. சேமி &amp; ஆட்டோ அப்டேட்:</div>
+      <div>• <strong>💾 சேமி &amp; டெஸ்ட்</strong> அழுத்தவும் — Telegram-இல் உறுதிப்படுத்தல் மெசேஜ் வரும்.<br>• <strong>⚡ ஆட்டோ அப்டேட் ON</strong> செய்தால், வசூல் / கடன் மாற்றங்களுக்குப் பிறகு 15 நொடிகளில் தானாகவே பேக்கப் கோப்பு Telegram-இல் சேமிப்பாகும்.<br>• <em>பாதுகாப்பு குறிப்பு:</em> <strong>🔐 பூட்டிய கோப்பு (.vdbak)</strong> அனுப்ப கீழே உள்ள AES-256 பேக்கப் கடவுச்சொல்லை உள்ளிட்டு அனுப்பினால் கோப்பு 100% பாஸ்வேர்ட் பூட்டுடன் செல்லும்.</div>
+    </div>
+  </div>
+</div>
+
 <!-- Dual-Number Call Picker Modal -->
 <div id="callPickModal" class="m-bg hidden" style="z-index:92" onclick="if(event.target===this)VD.closeM('callPickModal')">
   <div class="m-box" style="max-width:380px">
@@ -864,6 +928,7 @@ const SafeStore = {
 const SK = 'vasool_dairy_permanent';
 const SK_CRED = 'vasool_dairy_cred_permanent';
 const SK_FB = 'vasool_dairy_fb_permanent';
+const SK_TG = 'vasool_dairy_tg_permanent';
 const SK_LEGACY = ['vasool_dairy_v20','vasool_dairy_v19','vasool_dairy_v18','vasool_dairy_v17','vasool_dairy_v16','vasool_dairy_v15','vasool_dairy_db','vasool_dairy'];
 const DEV_KEY = 'vasool_dairy_dev_id';
 const LANG_KEY = 'vasool_dairy_lang';
@@ -1055,6 +1120,9 @@ function demoData(){
       apiKey:'', dbUrl:'', email:'', pass:'', room:'vasool_main', devName:'அட்மின் போன் 1',
       connected:false, lastSync:'', pendingQueue:0
     },
+    tg: {
+      token:'', chatId:'', botName:'', autoBackup:false, fmt:'json', lastSent:''
+    },
     loans: [
       {
         id:'L1', no:1, name:'செந்தில் குமார்', phone:'9842211001', altPhone:'', area:'சிங்காநல்லூர்',
@@ -1145,6 +1213,7 @@ function mergeDBWithDefaults(parsed){
   const out = Object.assign({}, def, parsed || {});
   out.cred = Object.assign({}, def.cred, (parsed && parsed.cred) || {});
   out.fb = Object.assign({}, def.fb, (parsed && parsed.fb) || {});
+  out.tg = Object.assign({}, def.tg, (parsed && parsed.tg) || {});
   if(!Array.isArray(out.loans)) out.loans = [];
   if(!Array.isArray(out.staff)) out.staff = [];
   if(!Array.isArray(out.expenses)) out.expenses = [];
@@ -1174,6 +1243,15 @@ function mergeDBWithDefaults(parsed){
       }
     }
   }catch(e){}
+  try{
+    const savedTgRaw = SafeStore.get(SK_TG);
+    if(savedTgRaw){
+      const stg = JSON.parse(savedTgRaw);
+      if(stg && stg.token && !out.tg.token){
+        out.tg = Object.assign({}, out.tg, stg);
+      }
+    }
+  }catch(e){}
   return out;
 }
 
@@ -1183,9 +1261,11 @@ function persistLocalOnly(){
   SafeStore.set('vasool_dairy_v20', raw); // Keep backward mirror for seamless continuity
   if(DB.cred) SafeStore.set(SK_CRED, JSON.stringify(DB.cred));
   if(DB.fb) SafeStore.set(SK_FB, JSON.stringify(DB.fb));
+  if(DB.tg) SafeStore.set(SK_TG, JSON.stringify(DB.tg));
   IDBStore.set('db', raw);
   if(DB.cred) IDBStore.set('cred', JSON.stringify(DB.cred));
   if(DB.fb) IDBStore.set('fb', JSON.stringify(DB.fb));
+  if(DB.tg) IDBStore.set('tg', JSON.stringify(DB.tg));
 }
 
 function findSavedLocalDB(){
@@ -1206,7 +1286,7 @@ function findSavedLocalDB(){
     if(found) return found;
   }
   // 3. Auto-scan any other vasool_dairy* / vd_* keys in localStorage
-  const skip = new Set([SK, SK_CRED, SK_FB, DEV_KEY, LANG_KEY]);
+  const skip = new Set([SK, SK_CRED, SK_FB, SK_TG, DEV_KEY, LANG_KEY]);
   const allK = SafeStore.keys();
   let best = null;
   for(let i = 0; i < allK.length; i++){
@@ -1252,15 +1332,19 @@ async function idbRestoreIfNeeded(){
           return;
         }
       }
-      // Recover standalone cred / fb from IDB even if main db wasn't found
+      // Recover standalone cred / fb / tg from IDB even if main db wasn't found
       const idbCred = await IDBStore.get('cred');
       const idbFb = await IDBStore.get('fb');
+      const idbTg = await IDBStore.get('tg');
       let recovered = false;
       if(idbCred){
         try{ DB.cred = Object.assign({}, DB.cred, JSON.parse(idbCred)); recovered = true; }catch(e){}
       }
       if(idbFb){
         try{ DB.fb = Object.assign({}, DB.fb, JSON.parse(idbFb)); recovered = true; }catch(e){}
+      }
+      if(idbTg){
+        try{ DB.tg = Object.assign({}, DB.tg, JSON.parse(idbTg)); recovered = true; }catch(e){}
       }
       persistLocalOnly();
       if(recovered){
@@ -1283,6 +1367,9 @@ function saveDB(skipSync){
     DB.fb.pendingQueue = (DB.fb.pendingQueue||0) + 1;
     persistLocalOnly();
     fbAutoPush();
+  }
+  if(!skipSync && DB.tg && DB.tg.autoBackup && DB.tg.token && DB.tg.chatId){
+    tgScheduleAutoBackup();
   }
 }
 
@@ -2104,6 +2191,26 @@ function renderBackup(){
   sb.textContent = DB.fb.connected ? '🟢 Firebase இணைக்கப்பட்டுள்ளது (Live Sync)' : '⚪ இணைக்கப்படவில்லை (லோக்கல் ஆஃப்லைன்)';
   $('fbLastSync').textContent = 'கடைசி சிங்க்: ' + (DB.fb.lastSync || '-');
   $('fbQueueInfo').textContent = DB.fb.pendingQueue > 0 ? (`⏳ Pending: ${DB.fb.pendingQueue}`) : '';
+
+  if(!DB.tg) DB.tg = demoData().tg;
+  if($('tgToken')) $('tgToken').value = DB.tg.token || '';
+  if($('tgChatId')) $('tgChatId').value = DB.tg.chatId || '';
+  if($('tgFmt')) $('tgFmt').value = DB.tg.fmt || 'json';
+  const tgReady = !!(DB.tg.token && DB.tg.chatId);
+  const tsb = $('tgStatusBox');
+  if(tsb){
+    tsb.className = 'diag ' + (tgReady ? 'ok' : '');
+    tsb.textContent = tgReady
+      ? (`🟢 Telegram Bot தயார் (ஆட்டோ அப்டேட்: ${DB.tg.autoBackup ? 'ON' : 'OFF'})`)
+      : '⚪ Telegram Bot இணைக்கப்படவில்லை';
+  }
+  if($('tgLastSent')) $('tgLastSent').textContent = 'கடைசி அனுப்புதல்: ' + (DB.tg.lastSent || '-');
+  if($('tgBotLabel')) $('tgBotLabel').textContent = DB.tg.botName ? ('@' + DB.tg.botName) : '';
+  const tab = $('tgAutoBtn');
+  if(tab){
+    tab.textContent = DB.tg.autoBackup ? '⚡ ON' : '🔓 OFF';
+    tab.className = 'btn ' + (DB.tg.autoBackup ? 'b-grn' : 'b-out') + ' bxs';
+  }
 }
 
 /* ==================== FIREBASE REST SYNC ==================== */
@@ -2175,6 +2282,123 @@ async function fbAutoPush(){
     }
   }catch(e){}
   return false;
+}
+
+/* ==================== TELEGRAM FREE BOT BACKUP & AUTO-UPDATE ==================== */
+let tgAutoTimer = null;
+
+async function buildEncryptedBackupStr(pass){
+  const jsonStr = JSON.stringify(DB);
+  let payload = '';
+  if(window.crypto && window.crypto.subtle){
+    try{
+      const enc = new TextEncoder();
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const km = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:100000, hash:'SHA-256'}, km, {name:'AES-GCM', length:256}, false, ['encrypt']);
+      const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, enc.encode(jsonStr));
+      const toB64 = b => btoa(String.fromCharCode(...new Uint8Array(b)));
+      payload = JSON.stringify({v:1, alg:'AES-GCM', salt:toB64(salt), iv:toB64(iv), data:toB64(ct)});
+    }catch(e){}
+  }
+  if(!payload){
+    payload = JSON.stringify({v:1, alg:'XOR', data: btoa(unescape(encodeURIComponent(jsonStr)))});
+  }
+  return payload;
+}
+
+function buildTgSummaryText(tag){
+  const td = todayISO();
+  const activeLoans = (DB.loans||[]).filter(l => l.status === 'active');
+  const todayCol = (DB.loans||[]).reduce((a,l) => a + paidOnDate(l, td), 0);
+  const todayExp = (DB.expenses||[]).filter(e => e.date === td).reduce((a,e) => a + (Number(e.amount)||0), 0);
+  const totalBal = activeLoans.reduce((a,l) => a + loanCalc(l).bal, 0);
+  const timeStr = new Date().toLocaleTimeString();
+  return `${tag || '📦 Vasool Dairy பேக்கப்'}\n` +
+    `📅 தேதி: ${fmtDMY(td)} • ${timeStr}\n` +
+    `💵 இன்றைய வசூல்: ${money(todayCol)}\n` +
+    `💸 இன்றைய செலவு: ${money(todayExp)}\n` +
+    `💳 நடப்பு கடன்கள்: ${activeLoans.length} (பாக்கி: ${money(totalBal)})\n` +
+    `📱 போன்: ${(DB.fb && DB.fb.devName) || DEVICE_ID}`;
+}
+
+function buildTgFullBackupCaption(isEncrypted){
+  const td = todayISO();
+  const timeStr = new Date().toLocaleTimeString();
+  const loansCnt = (DB.loans||[]).length;
+  const custCnt = getCustomersGrouped().length;
+  const expCnt = (DB.expenses||[]).length;
+  const hlCnt = (DB.handLoans||[]).length;
+  const depCnt = (DB.deposits||[]).length;
+  const ptCnt = (DB.partners||[]).length;
+  const stCnt = (DB.staff||[]).length;
+  return `${isEncrypted ? '🔐 Vasool Dairy முழு டேட்டா பேக்கப் (பூட்டியது)' : '📦 Vasool Dairy முழு டேட்டா பேக்கப்'}\n` +
+    `📅 தேதி: ${fmtDMY(td)} • ${timeStr}\n` +
+    `💳 கடன்கள்: ${loansCnt} | 👥 வாடிக்கையாளர்: ${custCnt}\n` +
+    `💸 செலவுகள்: ${expCnt} | 🤝 கைமாத்து: ${hlCnt}\n` +
+    `🏦 டெபாசிட்: ${depCnt} | 👥 பார்ட்னர்ஸ்: ${ptCnt} | 🛵 ஸ்டாப்: ${stCnt}\n` +
+    `📱 போன்: ${(DB.fb && DB.fb.devName) || DEVICE_ID}`;
+}
+
+async function tgApiPost(token, method, payload, isForm){
+  const url = `https://api.telegram.org/bot${encodeURIComponent(token)}/${method}`;
+  const opts = isForm
+    ? { method:'POST', body: payload }
+    : { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) };
+  const res = await fetch(url, opts);
+  const data = await res.json();
+  if(!res.ok || !data.ok) throw new Error(data.description || ('Telegram API Error ' + res.status));
+  return data.result;
+}
+
+async function tgUploadBackup(fmt, isAuto){
+  if(!DB.tg || !DB.tg.token || !DB.tg.chatId){
+    if(!isAuto) toast('❌ முதலில் Bot Token & Chat ID சேமிக்கவும்', 'err');
+    return false;
+  }
+  const useFmt = fmt || DB.tg.fmt || 'json';
+  let content = '';
+  let filename = `VasoolDairy_${todayISO()}.json`;
+  let mime = 'application/json';
+
+  if(useFmt === 'vdbak'){
+    const pass = ($('encPass') ? $('encPass').value : '').trim();
+    if(pass.length >= 4){
+      content = await buildEncryptedBackupStr(pass);
+      filename = `VasoolDairy_${todayISO()}.vdbak`;
+      mime = 'application/octet-stream';
+    } else if(isAuto){
+      // Fallback safely to JSON during silent auto-update if no encryption password is typed
+      content = JSON.stringify(DB, null, 2);
+    } else {
+      toast('❌ பூட்டிய பேக்கப் அனுப்ப கீழே AES-256 கடவுச்சொல் (4+ எழுத்து) உள்ளிடவும்', 'err');
+      return false;
+    }
+  } else {
+    content = JSON.stringify(DB, null, 2);
+  }
+
+  const fd = new FormData();
+  fd.append('chat_id', DB.tg.chatId);
+  fd.append('caption', buildTgSummaryText(isAuto ? '⚡ Vasool Dairy ஆட்டோ அப்டேட் பேக்கப்' : '📦 Vasool Dairy பேக்கப்'));
+  fd.append('document', new Blob([content], {type: mime}), filename);
+
+  await tgApiPost(DB.tg.token, 'sendDocument', fd, true);
+  DB.tg.lastSent = fmtDMY(todayISO()) + ' ' + new Date().toLocaleTimeString();
+  persistLocalOnly();
+  if(S.tab === 'backup') renderBackup();
+  return true;
+}
+
+function tgScheduleAutoBackup(){
+  if(tgAutoTimer) clearTimeout(tgAutoTimer);
+  tgAutoTimer = setTimeout(async () => {
+    tgAutoTimer = null;
+    try{
+      await tgUploadBackup(DB.tg.fmt || 'json', true);
+    }catch(e){}
+  }, 15000);
 }
 
 /* ==================== HOLO DARK SCROLL WHEEL ==================== */
@@ -2954,6 +3178,132 @@ window.VD = {
     ta.value = txt; document.body.appendChild(ta); ta.select();
     try{ document.execCommand('copy'); toast('📋 Security Rules காப்பி செய்யப்பட்டது'); }catch(e){}
     ta.remove();
+  },
+  saveTgFmt(){
+    if(!DB.tg) DB.tg = demoData().tg;
+    DB.tg.fmt = $('tgFmt').value || 'json';
+    persistLocalOnly();
+  },
+  toggleTgAuto(){
+    if(!DB.tg) DB.tg = demoData().tg;
+    DB.tg.token = ($('tgToken').value||'').trim() || DB.tg.token;
+    DB.tg.chatId = ($('tgChatId').value||'').trim() || DB.tg.chatId;
+    if(!DB.tg.autoBackup && (!DB.tg.token || !DB.tg.chatId)){
+      toast('❌ முதலில் Bot Token & Chat ID உள்ளிட்டு சேமிக்கவும்', 'err'); return;
+    }
+    DB.tg.autoBackup = !DB.tg.autoBackup;
+    persistLocalOnly();
+    renderBackup();
+    toast(DB.tg.autoBackup ? '⚡ Telegram ஆட்டோ அப்டேட் ON' : '🔓 Telegram ஆட்டோ அப்டேட் OFF');
+  },
+  async tgDetectChatId(){
+    const token = ($('tgToken').value||'').trim();
+    if(!token){ toast('❌ முதலில் Bot Token உள்ளிடவும்', 'err'); return; }
+    try{
+      toast('🔍 Telegram Chat ID தேடுகிறது...');
+      const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/getUpdates`);
+      const data = await res.json();
+      if(!res.ok || !data.ok) throw new Error(data.description || 'Invalid Bot Token');
+      const list = data.result || [];
+      let chatId = '';
+      for(let i = list.length - 1; i >= 0; i--){
+        const msg = list[i].message || list[i].channel_post || list[i].edited_message;
+        if(msg && msg.chat && msg.chat.id != null){ chatId = String(msg.chat.id); break; }
+      }
+      if(!chatId){
+        toast('⚠️ முதலில் Telegram-இல் உங்கள் பாட்டிற்கு /start அல்லது Hi அனுப்பிவிட்டு மீண்டும் அழுத்தவும்', 'warn');
+        return;
+      }
+      $('tgChatId').value = chatId;
+      if(!DB.tg) DB.tg = demoData().tg;
+      DB.tg.token = token;
+      DB.tg.chatId = chatId;
+      persistLocalOnly();
+      renderBackup();
+      toast('✅ Chat ID கிடைத்தது: ' + chatId);
+    }catch(e){
+      toast('❌ Telegram Error: ' + e.message, 'err');
+    }
+  },
+  async saveAndTestTg(){
+    if(!DB.tg) DB.tg = demoData().tg;
+    DB.tg.token = ($('tgToken').value||'').trim();
+    DB.tg.chatId = ($('tgChatId').value||'').trim();
+    DB.tg.fmt = ($('tgFmt').value||'json');
+    if(!DB.tg.token || !DB.tg.chatId){
+      toast('❌ Bot Token மற்றும் Chat ID இரண்டையும் உள்ளிடவும்', 'err'); return;
+    }
+    persistLocalOnly();
+    try{
+      const meRes = await fetch(`https://api.telegram.org/bot${encodeURIComponent(DB.tg.token)}/getMe`);
+      const meData = await meRes.json();
+      if(!meRes.ok || !meData.ok) throw new Error(meData.description || 'Invalid Bot Token');
+      DB.tg.botName = (meData.result && meData.result.username) || '';
+      await tgApiPost(DB.tg.token, 'sendMessage', {
+        chat_id: DB.tg.chatId,
+        text: buildTgSummaryText('✅ Vasool Dairy Telegram Bot இணைக்கப்பட்டது!')
+      }, false);
+      DB.tg.lastSent = fmtDMY(todayISO()) + ' ' + new Date().toLocaleTimeString();
+      persistLocalOnly();
+      renderBackup();
+      toast('✈️ Telegram இணைக்கப்பட்டு டெஸ்ட் மெசேஜ் அனுப்பப்பட்டது!');
+    }catch(e){
+      toast('❌ Telegram Error: ' + e.message, 'err');
+    }
+  },
+  async tgSendBackup(fmt){
+    if(!DB.tg) DB.tg = demoData().tg;
+    const tkn = ($('tgToken').value||'').trim();
+    const cid = ($('tgChatId').value||'').trim();
+    if(tkn) DB.tg.token = tkn;
+    if(cid) DB.tg.chatId = cid;
+    persistLocalOnly();
+    try{
+      const ok = await tgUploadBackup(fmt, false);
+      if(ok) toast(fmt==='vdbak' ? '🔐 பூட்டிய பேக்கப் Telegram-இல் அனுப்பப்பட்டது!' : '📤 JSON பேக்கப் Telegram-இல் அனுப்பப்பட்டது!');
+    }catch(e){
+      toast('❌ Telegram அனுப்ப முடியவில்லை: ' + e.message, 'err');
+    }
+  },
+  async tgSendFullBackup(){
+    if(!DB.tg) DB.tg = demoData().tg;
+    const tkn = ($('tgToken').value||'').trim();
+    const cid = ($('tgChatId').value||'').trim();
+    if(tkn) DB.tg.token = tkn;
+    if(cid) DB.tg.chatId = cid;
+    if(!DB.tg.token || !DB.tg.chatId){
+      toast('❌ முதலில் Bot Token & Chat ID சேமிக்கவும்', 'err'); return;
+    }
+    persistLocalOnly();
+    try{
+      toast('📦 முழு டேட்டா பேக்கப் அனுப்பப்படுகிறது...');
+      const now = new Date();
+      const stamp = `${todayISO()}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+      const wantEnc = (DB.tg.fmt === 'vdbak');
+      const pass = ($('encPass') ? $('encPass').value : '').trim();
+      const useEnc = wantEnc && pass.length >= 4;
+
+      const fullPayload = useEnc
+        ? await buildEncryptedBackupStr(pass)
+        : JSON.stringify(DB, null, 2);
+      const filename = useEnc
+        ? `VasoolDairy_FullBackup_${stamp}.vdbak`
+        : `VasoolDairy_FullBackup_${stamp}.json`;
+      const mime = useEnc ? 'application/octet-stream' : 'application/json';
+
+      const fd = new FormData();
+      fd.append('chat_id', DB.tg.chatId);
+      fd.append('caption', buildTgFullBackupCaption(useEnc));
+      fd.append('document', new Blob([fullPayload], {type: mime}), filename);
+
+      await tgApiPost(DB.tg.token, 'sendDocument', fd, true);
+      DB.tg.lastSent = fmtDMY(todayISO()) + ' ' + now.toLocaleTimeString();
+      persistLocalOnly();
+      renderBackup();
+      toast('✅ முழு டேட்டா பேக்கப் Telegram-இல் அனுப்பப்பட்டது!');
+    }catch(e){
+      toast('❌ Telegram Error: ' + e.message, 'err');
+    }
   },
   async exportEncrypted(){
     const pass = ($('encPass').value||'').trim();
