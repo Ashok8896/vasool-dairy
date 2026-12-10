@@ -288,12 +288,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
       </div>
       <div>
         <label id="lblLoginUser" class="lbl">பயனர் பெயர்</label>
-        <input type="text" id="loginUser" value="admin" autocomplete="username">
+        <input type="text" id="loginUser" placeholder="admin" autocomplete="username">
       </div>
       <div>
         <label id="lblLoginPass" class="lbl">கடவுச்சொல்</label>
         <div class="s-wrap">
-          <input type="password" id="loginPass" value="1234" autocomplete="current-password">
+          <input type="password" id="loginPass" placeholder="••••" autocomplete="current-password">
           <button type="button" id="loginEye" onclick="VD.togglePassVis()" class="s-clr" style="background:#F1F5F9" title="Show/Hide">👁️</button>
         </div>
       </div>
@@ -840,7 +840,7 @@ window.onerror = function(msg, src, line){
   return false;
 };
 
-/* ==================== SAFE STORAGE ==================== */
+/* ==================== SAFE STORAGE + PERMANENT KEYS + IDB MIRROR ==================== */
 const memDB = {};
 const SafeStore = {
   get(k){
@@ -850,12 +850,62 @@ const SafeStore = {
   set(k, v){
     memDB[k] = String(v);
     try{ window.localStorage.setItem(k, String(v)); }catch(e){}
+  },
+  keys(){
+    try{
+      const out = [];
+      for(let i = 0; i < window.localStorage.length; i++) out.push(window.localStorage.key(i));
+      return out;
+    }catch(e){ return Object.keys(memDB); }
   }
 };
 
-const SK = 'vasool_dairy_v20';
+// Fixed permanent keys (never change across future GitHub updates)
+const SK = 'vasool_dairy_permanent';
+const SK_CRED = 'vasool_dairy_cred_permanent';
+const SK_FB = 'vasool_dairy_fb_permanent';
+const SK_LEGACY = ['vasool_dairy_v20','vasool_dairy_v19','vasool_dairy_v18','vasool_dairy_v17','vasool_dairy_v16','vasool_dairy_v15','vasool_dairy_db','vasool_dairy'];
 const DEV_KEY = 'vasool_dairy_dev_id';
 const LANG_KEY = 'vasool_dairy_lang';
+
+const IDBStore = {
+  open(){
+    return new Promise((resolve, reject) => {
+      try{
+        if(!window.indexedDB) return reject(new Error('no idb'));
+        const req = window.indexedDB.open('VasoolDairyPermanentIDB', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if(!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      }catch(e){ reject(e); }
+    });
+  },
+  async get(key){
+    try{
+      const db = await this.open();
+      return await new Promise((resolve) => {
+        const tx = db.transaction('kv', 'readonly');
+        const req = tx.objectStore('kv').get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    }catch(e){ return null; }
+  },
+  async set(key, val){
+    try{
+      const db = await this.open();
+      await new Promise((resolve) => {
+        const tx = db.transaction('kv', 'readwrite');
+        tx.objectStore('kv').put(val, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    }catch(e){}
+  }
+};
 
 function getDeviceId(){
   let id = SafeStore.get(DEV_KEY);
@@ -1088,33 +1138,150 @@ function dayName(i){ return getLang()==='en' ? (DAYS_EN[i]||'') : (DAYS_TA[i]||'
 function monName(i){ return getLang()==='en' ? (MON_EN[i]||'') : (MON_TA[i]||''); }
 function isAdmin(){ return S.session && S.session.role === 'admin'; }
 
-function loadDB(){
-  const raw = SafeStore.get(SK);
-  if(raw){
-    try{
-      const parsed = JSON.parse(raw);
-      if(parsed && parsed.cred && Array.isArray(parsed.loans)){
-        DB = parsed;
-        if(!Array.isArray(DB.staff)) DB.staff = [];
-        if(!Array.isArray(DB.expenses)) DB.expenses = [];
-        if(!Array.isArray(DB.handLoans)) DB.handLoans = [];
-        if(!Array.isArray(DB.deposits)) DB.deposits = [];
-        if(!Array.isArray(DB.partners)) DB.partners = [];
-        if(!DB.fb) DB.fb = demoData().fb;
-        if(!Array.isArray(DB.cred.authDevices)) DB.cred.authDevices = [{id:DEVICE_ID, name:'Admin Phone'}];
-        return;
-      }
-    }catch(e){}
+let dbLoadedFromStorage = false;
+
+function mergeDBWithDefaults(parsed){
+  const def = demoData();
+  const out = Object.assign({}, def, parsed || {});
+  out.cred = Object.assign({}, def.cred, (parsed && parsed.cred) || {});
+  out.fb = Object.assign({}, def.fb, (parsed && parsed.fb) || {});
+  if(!Array.isArray(out.loans)) out.loans = [];
+  if(!Array.isArray(out.staff)) out.staff = [];
+  if(!Array.isArray(out.expenses)) out.expenses = [];
+  if(!Array.isArray(out.handLoans)) out.handLoans = [];
+  if(!Array.isArray(out.deposits)) out.deposits = [];
+  if(!Array.isArray(out.partners)) out.partners = [];
+  if(!Array.isArray(out.cred.authDevices) || !out.cred.authDevices.length){
+    out.cred.authDevices = [{id:DEVICE_ID, name:'Admin Phone'}];
   }
-  DB = demoData();
-  saveDB(true);
+  // Restore separately backed-up credentials/Firebase if missing or reset to default
+  try{
+    const savedCredRaw = SafeStore.get(SK_CRED);
+    if(savedCredRaw){
+      const sc = JSON.parse(savedCredRaw);
+      const isDef = (out.cred.user === 'admin' && out.cred.pass === '1234');
+      if(sc && sc.user && (isDef || !out.cred.pass)){
+        out.cred = Object.assign({}, out.cred, sc);
+      }
+    }
+  }catch(e){}
+  try{
+    const savedFbRaw = SafeStore.get(SK_FB);
+    if(savedFbRaw){
+      const sf = JSON.parse(savedFbRaw);
+      if(sf && sf.apiKey && !out.fb.apiKey){
+        out.fb = Object.assign({}, out.fb, sf);
+      }
+    }
+  }catch(e){}
+  return out;
+}
+
+function persistLocalOnly(){
+  const raw = JSON.stringify(DB);
+  SafeStore.set(SK, raw);
+  SafeStore.set('vasool_dairy_v20', raw); // Keep backward mirror for seamless continuity
+  if(DB.cred) SafeStore.set(SK_CRED, JSON.stringify(DB.cred));
+  if(DB.fb) SafeStore.set(SK_FB, JSON.stringify(DB.fb));
+  IDBStore.set('db', raw);
+  if(DB.cred) IDBStore.set('cred', JSON.stringify(DB.cred));
+  if(DB.fb) IDBStore.set('fb', JSON.stringify(DB.fb));
+}
+
+function findSavedLocalDB(){
+  const tryParse = (raw) => {
+    if(!raw) return null;
+    try{
+      const p = JSON.parse(raw);
+      if(p && p.cred && Array.isArray(p.loans)) return p;
+    }catch(e){}
+    return null;
+  };
+  // 1. Primary permanent key
+  let found = tryParse(SafeStore.get(SK));
+  if(found) return found;
+  // 2. Known legacy keys (including vasool_dairy_v20)
+  for(let i = 0; i < SK_LEGACY.length; i++){
+    found = tryParse(SafeStore.get(SK_LEGACY[i]));
+    if(found) return found;
+  }
+  // 3. Auto-scan any other vasool_dairy* / vd_* keys in localStorage
+  const skip = new Set([SK, SK_CRED, SK_FB, DEV_KEY, LANG_KEY]);
+  const allK = SafeStore.keys();
+  let best = null;
+  for(let i = 0; i < allK.length; i++){
+    const k = allK[i];
+    if(!k || skip.has(k)) continue;
+    if(/^(vasool_dairy|vd_)/i.test(k)){
+      const p = tryParse(SafeStore.get(k));
+      if(p && (!best || (p._updatedAt||0) > (best._updatedAt||0) || (p.loans||[]).length > (best.loans||[]).length)){
+        best = p;
+      }
+    }
+  }
+  return best;
+}
+
+function loadDB(){
+  const found = findSavedLocalDB();
+  if(found){
+    DB = mergeDBWithDefaults(found);
+    dbLoadedFromStorage = true;
+    persistLocalOnly();
+    return;
+  }
+  // No localStorage entry found yet — load defaults (preserving SK_CRED / SK_FB if present)
+  // Do NOT overwrite IndexedDB yet so idbRestoreIfNeeded() can recover data if WebView cleared localStorage
+  DB = mergeDBWithDefaults(demoData());
+  dbLoadedFromStorage = false;
+}
+
+async function idbRestoreIfNeeded(){
+  try{
+    if(!dbLoadedFromStorage){
+      const idbRaw = await IDBStore.get('db');
+      if(idbRaw){
+        const parsed = JSON.parse(idbRaw);
+        if(parsed && parsed.cred && Array.isArray(parsed.loans)){
+          DB = mergeDBWithDefaults(parsed);
+          dbLoadedFromStorage = true;
+          persistLocalOnly();
+          syncLoginUI();
+          if(S.session) renderAll();
+          if(DB.fb && DB.fb.connected) fbAutoPull();
+          return;
+        }
+      }
+      // Recover standalone cred / fb from IDB even if main db wasn't found
+      const idbCred = await IDBStore.get('cred');
+      const idbFb = await IDBStore.get('fb');
+      let recovered = false;
+      if(idbCred){
+        try{ DB.cred = Object.assign({}, DB.cred, JSON.parse(idbCred)); recovered = true; }catch(e){}
+      }
+      if(idbFb){
+        try{ DB.fb = Object.assign({}, DB.fb, JSON.parse(idbFb)); recovered = true; }catch(e){}
+      }
+      persistLocalOnly();
+      if(recovered){
+        syncLoginUI();
+        if(S.session) renderAll();
+        if(DB.fb && DB.fb.connected) fbAutoPull();
+      }
+    } else if(DB.fb && DB.fb.connected){
+      // Already loaded from localStorage & Firebase connected: sync latest in background
+      if(DB.fb.pendingQueue > 0) fbAutoPush();
+      else fbAutoPull();
+    }
+  }catch(e){}
 }
 
 function saveDB(skipSync){
-  SafeStore.set(SK, JSON.stringify(DB));
+  DB._updatedAt = Date.now();
+  persistLocalOnly();
   if(!skipSync && DB.fb && DB.fb.connected){
     DB.fb.pendingQueue = (DB.fb.pendingQueue||0) + 1;
-    SafeStore.set(SK, JSON.stringify(DB));
+    persistLocalOnly();
     fbAutoPush();
   }
 }
@@ -1181,6 +1348,10 @@ function applyStaticLang(){
   };
   Object.keys(map).forEach(id => { const el = $(id); if(el) el.textContent = t(map[id]); });
   ['hSearch','lSearch','cSearch'].forEach(id => { const el = $(id); if(el) el.placeholder = t('searchPh'); });
+  if(DB && DB.cred && $('fillAdminBtn')){
+    const isDef = (DB.cred.user === 'admin' && DB.cred.pass === '1234');
+    if(!isDef) $('fillAdminBtn').textContent = '👑 ' + (DB.cred.user || 'Admin');
+  }
 }
 
 function renderNav(){
@@ -1948,8 +2119,48 @@ async function fbAuthToken(){
   return data.idToken;
 }
 
+async function fbFetchCloud(){
+  const tok = await fbAuthToken();
+  const base = DB.fb.dbUrl.replace(/\/+$/,'');
+  const url = `${base}/rooms/${encodeURIComponent(DB.fb.room||'vasool_main')}/db.json?auth=${tok}`;
+  const res = await fetch(url);
+  if(!res.ok) throw new Error('Firebase Read Failed (' + res.status + ')');
+  return await res.json();
+}
+
+async function fbAutoPull(forceApply){
+  if(!DB.fb || !DB.fb.connected || !DB.fb.apiKey || !DB.fb.dbUrl || !DB.fb.email || !DB.fb.pass) return false;
+  try{
+    const cloud = await fbFetchCloud();
+    if(cloud && cloud.cred && Array.isArray(cloud.loans)){
+      const cloudTs = Number(cloud._updatedAt) || 0;
+      const localTs = Number(DB._updatedAt) || 0;
+      if(forceApply || !dbLoadedFromStorage || cloudTs > localTs){
+        const localFb = Object.assign({}, DB.fb, {
+          connected: true,
+          pendingQueue: 0,
+          lastSync: new Date().toLocaleTimeString()
+        });
+        DB = mergeDBWithDefaults(cloud);
+        DB.fb = localFb;
+        dbLoadedFromStorage = true;
+        persistLocalOnly();
+        syncLoginUI();
+        updateHeader();
+        if(S.session) renderAll();
+        return true;
+      } else {
+        DB.fb.lastSync = new Date().toLocaleTimeString();
+        persistLocalOnly();
+        updateHeader();
+      }
+    }
+  }catch(e){}
+  return false;
+}
+
 async function fbAutoPush(){
-  if(!DB.fb.connected || !DB.fb.apiKey || !DB.fb.dbUrl) return;
+  if(!DB.fb || !DB.fb.connected || !DB.fb.apiKey || !DB.fb.dbUrl) return false;
   try{
     const tok = await fbAuthToken();
     const base = DB.fb.dbUrl.replace(/\/+$/,'');
@@ -1958,10 +2169,12 @@ async function fbAutoPush(){
     if(res.ok){
       DB.fb.pendingQueue = 0;
       DB.fb.lastSync = new Date().toLocaleTimeString();
-      SafeStore.set(SK, JSON.stringify(DB));
+      persistLocalOnly();
       updateHeader();
+      return true;
     }
   }catch(e){}
+  return false;
 }
 
 /* ==================== HOLO DARK SCROLL WHEEL ==================== */
@@ -2044,8 +2257,17 @@ window.VD = {
   },
   quickLogin(who){
     if(who==='admin'){
+      const isDef = (DB.cred.user === 'admin' && DB.cred.pass === '1234');
       $('loginUser').value = DB.cred.user || 'admin';
-      $('loginPass').value = DB.cred.pass || '1234';
+      if(isDef){
+        $('loginPass').value = '1234';
+        VD.login();
+      } else {
+        $('loginPass').value = '';
+        $('loginPass').focus();
+        toast(getLang()==='en' ? '🔑 Enter your Admin password' : '🔑 உங்கள் அட்மின் கடவுச்சொல்லை உள்ளிடவும்', 'warn');
+      }
+      return;
     } else {
       const st = DB.staff[0] || {user:'staff1', pass:'1111'};
       $('loginUser').value = st.user;
@@ -2106,6 +2328,7 @@ window.VD = {
     S.session = null;
     $('appShell').style.display = 'none';
     $('loginScreen').style.display = 'flex';
+    syncLoginUI();
   },
   openForgot(){
     $('fpSecQ').textContent = DB.cred.secQ || 'உங்கள் தொழில் பெயர் என்ன?';
@@ -2658,7 +2881,9 @@ window.VD = {
     DB.cred.pin = ($('setPin').value||'0000').trim();
     DB.cred.secQ = ($('setSecQ').value||'').trim();
     DB.cred.secA = ($('setSecA').value||'').trim();
-    saveDB(); toast('✅ பாதுகாப்பு அமைப்புகள் சேமிக்கப்பட்டன');
+    saveDB();
+    syncLoginUI();
+    toast('✅ பாதுகாப்பு அமைப்புகள் சேமிக்கப்பட்டன');
   },
   async saveAndConnectFb(){
     DB.fb.apiKey = ($('fbApiKey').value||'').trim();
@@ -2670,21 +2895,51 @@ window.VD = {
     if(!DB.fb.apiKey || !DB.fb.dbUrl || !DB.fb.email || !DB.fb.pass){
       toast('❌ அனைத்து Firebase விவரங்களையும் நிரப்பவும்', 'err'); return;
     }
+    // Save credentials locally immediately so they never disappear
+    persistLocalOnly();
     try{
       await fbAuthToken();
+      const cloud = await fbFetchCloud();
       DB.fb.connected = true;
-      await fbAutoPush();
-      renderBackup();
-      toast('🟢 Firebase இணைக்கப்பட்டது!');
+      if(cloud && cloud.cred && Array.isArray(cloud.loans)){
+        // Cloud already has data — restore safely instead of overwriting with demo/local data
+        const localFb = Object.assign({}, DB.fb, {
+          connected: true,
+          pendingQueue: 0,
+          lastSync: new Date().toLocaleTimeString()
+        });
+        DB = mergeDBWithDefaults(cloud);
+        DB.fb = localFb;
+        dbLoadedFromStorage = true;
+        persistLocalOnly();
+        syncLoginUI();
+        renderAll();
+        toast('🟢 Firebase இணைக்கப்பட்டது — கிளவுட் டேட்டா மீட்டெடுக்கப்பட்டது!');
+      } else {
+        DB._updatedAt = Date.now();
+        persistLocalOnly();
+        await fbAutoPush();
+        renderBackup();
+        toast('🟢 Firebase இணைக்கப்பட்டது & டேட்டா பதிவேற்றப்பட்டது!');
+      }
     }catch(e){
       toast('❌ Firebase Error: ' + e.message, 'err');
     }
   },
   async fbSyncNow(){
     if(!DB.fb.connected){ toast('⚠️ முதலில் Firebase இணைக்கவும்', 'warn'); return; }
-    await fbAutoPush();
-    renderBackup();
-    toast('🔄 சிங்க் முடிந்தது');
+    try{
+      if(DB.fb.pendingQueue > 0){
+        await fbAutoPush();
+      } else {
+        const pulled = await fbAutoPull(false);
+        if(!pulled) await fbAutoPush();
+      }
+      renderBackup();
+      toast('🔄 சிங்க் முடிந்தது');
+    }catch(e){
+      toast('❌ Sync Error: ' + e.message, 'err');
+    }
   },
   disconnectFb(){
     DB.fb.connected = false;
@@ -2797,6 +3052,17 @@ function downloadFile(content, filename){
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 
+function syncLoginUI(){
+  if(!DB || !DB.cred) return;
+  const isDef = (DB.cred.user === 'admin' && DB.cred.pass === '1234');
+  const uEl = $('loginUser'), pEl = $('loginPass'), btn = $('fillAdminBtn');
+  if(uEl) uEl.value = DB.cred.user || 'admin';
+  if(pEl) pEl.value = isDef ? '1234' : '';
+  if(btn){
+    btn.textContent = isDef ? t('fillAdmin') : ('👑 ' + (DB.cred.user || 'Admin'));
+  }
+}
+
 /* ==================== BOOTSTRAP ==================== */
 function init(){
   loadDB();
@@ -2804,6 +3070,8 @@ function init(){
   initExpenseSelects();
   setDMY('expDate', todayISO());
   applyStaticLang();
+  syncLoginUI();
+  idbRestoreIfNeeded();
 
   // Enter key on login inputs
   ['loginUser','loginPass'].forEach(id => {
