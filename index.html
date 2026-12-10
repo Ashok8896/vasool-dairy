@@ -644,13 +644,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
         </div>
         <div class="g2">
           <button type="button" onclick="VD.exportEncrypted()" class="btn b-grn bsm">🔐 பூட்டிய பேக்கப் (.vdbak)</button>
-          <button type="button" onclick="$('encImpFile').click()" class="btn b-tel bsm">🔓 பூட்டிய ரீஸ்டோர்</button>
-          <input type="file" id="encImpFile" accept=".vdbak,.json" class="hidden" onchange="VD.importEncrypted(event)">
+          <button type="button" onclick="VD.pickEncRestore()" class="btn b-tel bsm">🔓 பூட்டிய ரீஸ்டோர்</button>
+          <input type="file" id="encImpFile" accept=".vdbak,.json,application/json,text/plain,*/*" class="hidden" onchange="VD.importEncrypted(event)">
         </div>
         <div class="g2 mt4">
           <button type="button" onclick="VD.dlJson()" class="btn b-sp bsm">⬇️ JSON பேக்கப்</button>
-          <button type="button" onclick="$('jsonImpFile').click()" class="btn b-out bsm">⬆️ JSON ரீஸ்டோர்</button>
-          <input type="file" id="jsonImpFile" accept=".json" class="hidden" onchange="VD.impJson(event)">
+          <button type="button" onclick="VD.pickJsonRestore()" class="btn b-out bsm">⬆️ JSON ரீஸ்டோர்</button>
+          <input type="file" id="jsonImpFile" accept=".json,application/json,text/plain,*/*" class="hidden" onchange="VD.impJson(event)">
         </div>
         <button type="button" onclick="VD.askResetDemo()" class="btn b-sr bsm wf mt4">🔄 டெமோ டேட்டா மீட்டமை</button>
       </div>
@@ -2287,6 +2287,16 @@ async function fbAutoPush(){
 /* ==================== TELEGRAM FREE BOT BACKUP & AUTO-UPDATE ==================== */
 let tgAutoTimer = null;
 
+function bytesToB64(buf){
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  const chunk = 0x8000;
+  for(let i = 0; i < bytes.length; i += chunk){
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
 async function buildEncryptedBackupStr(pass){
   const jsonStr = JSON.stringify(DB);
   let payload = '';
@@ -2298,8 +2308,7 @@ async function buildEncryptedBackupStr(pass){
       const km = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
       const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:100000, hash:'SHA-256'}, km, {name:'AES-GCM', length:256}, false, ['encrypt']);
       const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, enc.encode(jsonStr));
-      const toB64 = b => btoa(String.fromCharCode(...new Uint8Array(b)));
-      payload = JSON.stringify({v:1, alg:'AES-GCM', salt:toB64(salt), iv:toB64(iv), data:toB64(ct)});
+      payload = JSON.stringify({v:1, alg:'AES-GCM', salt:bytesToB64(salt), iv:bytesToB64(iv), data:bytesToB64(ct)});
     }catch(e){}
   }
   if(!payload){
@@ -3305,26 +3314,18 @@ window.VD = {
       toast('❌ Telegram Error: ' + e.message, 'err');
     }
   },
+  pickEncRestore(){
+    const inp = $('encImpFile');
+    if(inp){ inp.value = ''; inp.click(); }
+  },
+  pickJsonRestore(){
+    const inp = $('jsonImpFile');
+    if(inp){ inp.value = ''; inp.click(); }
+  },
   async exportEncrypted(){
     const pass = ($('encPass').value||'').trim();
     if(pass.length < 4){ toast('❌ குறைந்தது 4 எழுத்து பாஸ்வேர்ட் உள்ளிடவும்', 'err'); return; }
-    const jsonStr = JSON.stringify(DB);
-    let payload = '';
-    if(window.crypto && window.crypto.subtle){
-      try{
-        const enc = new TextEncoder();
-        const salt = crypto.getRandomValues(new Uint8Array(16));
-        const iv = crypto.getRandomValues(new Uint8Array(12));
-        const km = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
-        const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:100000, hash:'SHA-256'}, km, {name:'AES-GCM', length:256}, false, ['encrypt']);
-        const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, enc.encode(jsonStr));
-        const toB64 = b => btoa(String.fromCharCode(...new Uint8Array(b)));
-        payload = JSON.stringify({v:1, alg:'AES-GCM', salt:toB64(salt), iv:toB64(iv), data:toB64(ct)});
-      }catch(e){}
-    }
-    if(!payload){
-      payload = JSON.stringify({v:1, alg:'XOR', data: btoa(unescape(encodeURIComponent(jsonStr)))});
-    }
+    const payload = await buildEncryptedBackupStr(pass);
     downloadFile(payload, `VasoolDairy_${todayISO()}.vdbak`);
     toast('🔐 பூட்டிய பேக்கப் பதிவிறக்கம் ஆனது');
   },
@@ -3335,9 +3336,12 @@ window.VD = {
     const r = new FileReader();
     r.onload = async () => {
       try{
-        const obj = JSON.parse(r.result);
+        const text = String(r.result || '').replace(/^\uFEFF/, '').trim();
+        const obj = JSON.parse(text);
         let plain = '';
-        if(obj.alg === 'AES-GCM' && window.crypto && window.crypto.subtle){
+        if(obj.alg === 'AES-GCM'){
+          if(!pass){ toast('❌ முதலில் பேக்கப் கடவுச்சொல்லை உள்ளிட்டு மீண்டும் முயற்சிக்கவும்', 'err'); return; }
+          if(!window.crypto || !window.crypto.subtle){ toast('❌ இந்த பிரவுசரில் AES-256 டிகிரிப்ஷன் ஆதரவு இல்லை', 'err'); return; }
           const fromB64 = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
           const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
           const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:fromB64(obj.salt), iterations:100000, hash:'SHA-256'}, km, {name:'AES-GCM', length:256}, false, ['decrypt']);
@@ -3346,11 +3350,20 @@ window.VD = {
         } else if(obj.alg === 'XOR'){
           plain = decodeURIComponent(escape(atob(obj.data)));
         } else {
-          plain = r.result;
+          plain = text;
         }
         const parsed = JSON.parse(plain);
-        if(!parsed.loans) throw new Error('Invalid');
-        DB = parsed; saveDB(); renderAll(); toast('✅ பேக்கப் மீட்டெடுக்கப்பட்டது');
+        if(!parsed || !Array.isArray(parsed.loans)) throw new Error('Invalid');
+        const keepFb = DB && DB.fb ? Object.assign({}, DB.fb) : null;
+        const keepTg = DB && DB.tg ? Object.assign({}, DB.tg) : null;
+        DB = mergeDBWithDefaults(parsed);
+        if(keepFb && (!parsed.fb || !parsed.fb.apiKey)) DB.fb = keepFb;
+        if(keepTg && (!parsed.tg || !parsed.tg.token)) DB.tg = keepTg;
+        dbLoadedFromStorage = true;
+        saveDB();
+        syncLoginUI();
+        renderAll();
+        toast('✅ பூட்டிய பேக்கப் வெற்றிகரமாக மீட்டெடுக்கப்பட்டது!');
       }catch(e){ toast('❌ தவறான பாஸ்வேர்ட் அல்லது கோப்பு', 'err'); }
     };
     r.readAsText(file);
@@ -3366,9 +3379,23 @@ window.VD = {
     const r = new FileReader();
     r.onload = () => {
       try{
-        const parsed = JSON.parse(r.result);
-        if(!parsed.loans) throw new Error('Invalid');
-        DB = parsed; saveDB(); renderAll(); toast('✅ JSON மீட்டெடுக்கப்பட்டது');
+        const text = String(r.result || '').replace(/^\uFEFF/, '').trim();
+        const parsed = JSON.parse(text);
+        if(parsed && (parsed.alg === 'AES-GCM' || parsed.alg === 'XOR')){
+          toast('🔐 இது பூட்டிய (.vdbak) கோப்பு! மேலே கடவுச்சொல் இட்டு "🔓 பூட்டிய ரீஸ்டோர்" பயன்படுத்தவும்', 'warn');
+          return;
+        }
+        if(!parsed || !Array.isArray(parsed.loans)) throw new Error('Invalid');
+        const keepFb = DB && DB.fb ? Object.assign({}, DB.fb) : null;
+        const keepTg = DB && DB.tg ? Object.assign({}, DB.tg) : null;
+        DB = mergeDBWithDefaults(parsed);
+        if(keepFb && (!parsed.fb || !parsed.fb.apiKey)) DB.fb = keepFb;
+        if(keepTg && (!parsed.tg || !parsed.tg.token)) DB.tg = keepTg;
+        dbLoadedFromStorage = true;
+        saveDB();
+        syncLoginUI();
+        renderAll();
+        toast('✅ JSON பேக்கப் வெற்றிகரமாக மீட்டெடுக்கப்பட்டது!');
       }catch(e){ toast('❌ தவறான JSON கோப்பு', 'err'); }
     };
     r.readAsText(file);
