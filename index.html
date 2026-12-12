@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Vasool Dairy — வசூல் டைரி</title>
+<meta name="claude:search" content="Vasool Dairy is a Tamil and English weekly loan collection diary app. Admins, partners and collectors track loans, daily collections, expenses, deposits, hand loans, balance sheet and reports. It has a purple and gold mobile-first look with PIN and fingerprint app lock.">
 <meta name="theme-color" content="#6D28D9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
@@ -273,6 +274,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
 }
 .pin-key:active{transform:scale(.95);background:var(--p100);border-color:var(--p700)}
 .pin-key.act{font-size:16px;background:var(--p50);color:var(--p800)}
+
+/* ==================== PARTNER RESTRICTIONS & DEVICE LOCK ==================== */
+body.role-partner .owner-only{display:none!important}
+.hdr-lock-on{background:rgba(253,224,71,.32)!important;border:1px solid rgba(253,224,71,.8)!important}
+.dl-screen{position:fixed;inset:0;z-index:200;background:linear-gradient(135deg,#2E1065,#6D28D9 55%,#4F46E5);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.dl-card{width:100%;max-width:340px;background:#FFF;border-radius:22px;border:2px solid var(--gold);padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+@keyframes dlShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.dl-shake{animation:dlShake .3s}
 </style>
 </head>
 <body>
@@ -332,6 +341,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
         <button type="button" id="fillAdminBtn" onclick="VD.quickLogin('admin')" class="btn b-si bxs">👑 அட்மின் (admin / 1234)</button>
         <button type="button" id="fillStaffBtn" onclick="VD.quickLogin('staff')" class="btn b-sg bxs">🛵 வசூல் ஆள் (staff1 / 1111)</button>
       </div>
+      <button type="button" id="fillPartnerBtn" onclick="VD.quickLogin('partner')" class="btn b-sp bxs wf hidden">🤝 பார்ட்னர்</button>
+      <button type="button" id="dlLoginBtn" onclick="VD.dlOpenFromLogin()" class="btn b-grn wf hidden">🔒 பிங்கர் பிரிண்ட் / PIN மூலம் திற</button>
       <button type="button" id="forgotOpenBtn" onclick="VD.openForgot()" class="btn b-sp bsm wf">🔑 கடவுச்சொல் மறந்துவிட்டதா?</button>
       <div class="tc txs cm" style="background:#F8FAFC;padding:6px;border-radius:10px">
         <span id="lblThisDev">இந்த மொபைல் ID:</span> <strong id="loginDevId" class="cr">DEV-0000</strong>
@@ -361,6 +372,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
       </div>
       <div class="flx aic gap4 s0">
         <button type="button" onclick="VD.toggleLang()" class="lang-pill">🌐 <span id="hlTxt">EN</span></button>
+        <button type="button" id="hdrLockBtn" onclick="VD.openDevLock()" class="btn bxs" style="background:rgba(255,255,255,.16);color:#FFF;padding:5px 9px" title="App Lock — Fingerprint / PIN">🔒</button>
         <button type="button" id="hdrLogoutBtn" onclick="VD.logout()" class="btn bxs" style="background:rgba(255,255,255,.16);color:#FFF">🚪 வெளியேறு</button>
       </div>
     </div>
@@ -610,7 +622,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
       </div>
 
       <!-- Login & Security -->
-      <div class="card fcol gap8">
+      <div class="card fcol gap8 owner-only" id="secSettingsCard">
         <div class="tmd b8 cr">🛡️ உள்நுழைவு &amp; பாதுகாப்பு அமைப்புகள்</div>
         <div class="sub-box fcol gap8">
           <div id="qaTitle" class="tsm b8 cr">👆 பிங்கர் பிரிண்ட் &amp; 🔢 4-இலக்க Quick PIN உள்நுழைவு</div>
@@ -705,7 +717,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
           <button type="button" onclick="VD.pickJsonRestore()" class="btn b-out bsm">⬆️ JSON ரீஸ்டோர்</button>
           <input type="file" id="jsonImpFile" accept=".json,application/json,text/plain,*/*" class="hidden" onchange="VD.impJson(event)">
         </div>
-        <button type="button" onclick="VD.askResetDemo()" class="btn b-sr bsm wf mt4">🔄 டெமோ டேட்டா மீட்டமை</button>
+        <button type="button" onclick="VD.askResetDemo()" class="btn b-sr bsm wf mt4 owner-only" id="demoResetBtn">🔄 டெமோ டேட்டா மீட்டமை</button>
       </div>
     </section>
   </main>
@@ -938,6 +950,76 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
       </div>
       <div><label class="lbl">குறிப்பு</label><input type="text" id="ndNote" placeholder="குறிப்பு"></div>
       <button type="button" onclick="VD.submitNipDeduct()" class="btn b-amb wf">📉 நிப் கழிப்பு சேமி</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== DEVICE APP LOCK SCREEN (Fingerprint / 4-digit PIN) ==================== -->
+<div id="devLockScreen" class="dl-screen hidden">
+  <div class="dl-card" id="dlCard">
+    <div class="tc" style="font-size:34px;line-height:1">🔒</div>
+    <div class="tmd b9 cr tc">Vasool Dairy</div>
+    <div id="dlWho" class="txs b8 cm tc"></div>
+    <div id="dlDots" class="pin-dots">
+      <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+    </div>
+    <div id="dlErr" class="diag err tc hidden"></div>
+    <div class="pin-pad">
+        <button type="button" class="pin-key" onclick="VD.dlKey('1')">1</button>
+        <button type="button" class="pin-key" onclick="VD.dlKey('2')">2</button>
+        <button type="button" class="pin-key" onclick="VD.dlKey('3')">3</button>
+        <button type="button" class="pin-key" onclick="VD.dlKey('4')">4</button>
+        <button type="button" class="pin-key" onclick="VD.dlKey('5')">5</button>
+        <button type="button" class="pin-key" onclick="VD.dlKey('6')">6</button>
+        <button type="button" class="pin-key" onclick="VD.dlKey('7')">7</button>
+        <button type="button" class="pin-key" onclick="VD.dlKey('8')">8</button>
+        <button type="button" class="pin-key" onclick="VD.dlKey('9')">9</button>
+        <button type="button" class="pin-key act" onclick="VD.dlClear()">✕</button>
+        <button type="button" class="pin-key" onclick="VD.dlKey('0')">0</button>
+        <button type="button" class="pin-key act" onclick="VD.dlBack()">⌫</button>
+    </div>
+    <button type="button" id="dlBioBtn" onclick="VD.dlTryBio()" class="btn b-grn bsm wf hidden">👆 பிங்கர் பிரிண்ட் மூலம் திற</button>
+    <button type="button" id="dlPassBtn" onclick="VD.dlUsePass()" class="btn b-out bsm wf">🔑 கடவுச்சொல் மூலம் உள்நுழைக</button>
+  </div>
+</div>
+
+<!-- App Lock Setup Modal -->
+<div id="devLockModal" class="m-bg hidden" style="z-index:95" onclick="if(event.target===this)VD.closeM('devLockModal')">
+  <div class="m-box" style="max-width:380px">
+    <div class="m-hd royal-bg"><div class="tmd b8 cgd trunc">🔒 ஆப் லாக் / App Lock</div><button type="button" onclick="VD.closeM('devLockModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+    <div class="m-bd">
+      <div id="dlmStatus" class="diag">⚪</div>
+      <div id="dlmHelp" class="txs cm"></div>
+      <div class="g2">
+        <input type="password" id="dlmPin" placeholder="4-இலக்க PIN" inputmode="numeric" maxlength="4" autocomplete="off" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)">
+        <input type="password" id="dlmPin2" placeholder="உறுதி PIN" inputmode="numeric" maxlength="4" autocomplete="off" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)">
+      </div>
+      <label class="flx aic gap8 txs b8 cr" style="cursor:pointer">
+        <input type="checkbox" id="dlmBio" style="width:20px;height:20px;padding:0;flex-shrink:0">
+        <span id="dlmBioTxt">👆 பிங்கர் பிரிண்ட் / போன் லாக்-உம் பயன்படுத்து</span>
+      </label>
+      <div id="dlmMsg" class="diag warn hidden"></div>
+      <button type="button" id="dlmSaveBtn" onclick="VD.saveDevLock()" class="btn b-grn wf">💾 லாக் சேமி</button>
+      <button type="button" id="dlmDelBtn" onclick="VD.removeDevLock()" class="btn b-sr bsm wf hidden">🔓 லாக் நீக்கு</button>
+    </div>
+  </div>
+</div>
+
+<!-- Partner Login Setup Modal (Admin only) -->
+<div id="ptLoginModal" class="m-bg hidden" style="z-index:92" onclick="if(event.target===this)VD.closeM('ptLoginModal')">
+  <div class="m-box" style="max-width:380px">
+    <div class="m-hd royal-bg"><div class="tmd b8 cgd trunc">🔑 பார்ட்னர் லாகின்</div><button type="button" onclick="VD.closeM('ptLoginModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+    <div class="m-bd">
+      <input type="hidden" id="ptLgId">
+      <div id="ptLgInfo" class="txs b8 cr"></div>
+      <div class="txs cm">பார்ட்னர் உள்நுழைந்தால் டெலிட் (🗑️) பட்டன்கள், பாதுகாப்பு செட்டிங்ஸ் மற்றும் டெமோ ரீசெட் மட்டும் மறைக்கப்படும்.</div>
+      <div class="g2">
+        <div><label class="lbl">Username *</label><input type="text" id="ptLgUser" autocomplete="off" placeholder="partner1"></div>
+        <div><label class="lbl">Password *</label><input type="text" id="ptLgPass" autocomplete="off" placeholder="2222"></div>
+      </div>
+      <div id="ptLgMsg" class="diag err hidden"></div>
+      <button type="button" onclick="VD.savePtLogin()" class="btn b-grn wf">💾 லாகின் சேமி</button>
+      <button type="button" id="ptLgClrBtn" onclick="VD.clearPtLogin()" class="btn b-sr bsm wf hidden">🔓 லாகினை நீக்கு</button>
     </div>
   </div>
 </div>
@@ -1294,8 +1376,8 @@ function demoData(){
       }
     ],
     partners: [
-      {id:'pt1', name:'விஜய் (பார்ட்னர் 1)', date:addDaysISO(td,-40), capital:100000, withdrawals:[]},
-      {id:'pt2', name:'பிரகாஷ் (பார்ட்னர் 2)', date:addDaysISO(td,-40), capital:50000, withdrawals:[]}
+      {id:'pt1', name:'விஜய் (பார்ட்னர் 1)', date:addDaysISO(td,-40), capital:100000, withdrawals:[], user:'partner1', pass:'2222'},
+      {id:'pt2', name:'பிரகாஷ் (பார்ட்னர் 2)', date:addDaysISO(td,-40), capital:50000, withdrawals:[], user:'', pass:''}
     ]
   };
 }
@@ -1316,7 +1398,7 @@ const S = {
   nlFrom: '',
   nlTo: '',
   wheelTarget: 'exp', // 'exp' | 'newloans'
-  accSub: 'balance', // hand | deposit | balance | partners | report
+  accSub: 'balance', // hand | deposit | balance | report | partners
   search: {h:'', l:'', c:''},
   openCards: {},
   expMon: null, // {m:0..11, y:2026} or null
@@ -1337,7 +1419,10 @@ function getLang(){ return S.lang === 'en' ? 'en' : 'ta'; }
 function t(k){ return (I18N[getLang()] && I18N[getLang()][k]) || I18N.ta[k] || k; }
 function dayName(i){ return getLang()==='en' ? (DAYS_EN[i]||'') : (DAYS_TA[i]||''); }
 function monName(i){ return getLang()==='en' ? (MON_EN[i]||'') : (MON_TA[i]||''); }
-function isAdmin(){ return S.session && S.session.role === 'admin'; }
+function isPartner(){ return !!(S.session && S.session.role === 'partner'); }
+// Admin-level access: Admin + Partner (partner has only delete / security / demo-reset hidden)
+function isAdmin(){ return !!(S.session && (S.session.role === 'admin' || S.session.role === 'partner')); }
+function L(ta, en){ return getLang()==='en' ? en : ta; }
 
 let dbLoadedFromStorage = false;
 
@@ -1610,6 +1695,7 @@ function applyStaticLang(){
     const isDef = (DB.cred.user === 'admin' && DB.cred.pass === '1234');
     if(!isDef) $('fillAdminBtn').textContent = '👑 ' + (DB.cred.user || 'Admin');
   }
+  syncExtraLoginBtns();
 }
 
 function renderNav(){
@@ -1638,12 +1724,14 @@ function renderNav(){
 function updateHeader(){
   const rw = $('hdrRoleWrap');
   if(rw && S.session){
-    rw.innerHTML = `<span class="role-pill">${isAdmin()?t('adminRole'):t('staffRole')}: ${esc(S.session.name)}</span>`;
+    rw.innerHTML = `<span class="role-pill">${isPartner()?L('பார்ட்னர்','Partner'):(isAdmin()?t('adminRole'):t('staffRole'))}: ${esc(S.session.name)}</span>`;
   }
   const dot = $('hdrSyncDot');
   if(dot && DB.fb){
     dot.className = 'sync-dot ' + (DB.fb.connected ? (DB.fb.pendingQueue>0?'warn':'live') : 'off');
   }
+  document.body.classList.toggle('role-partner', isPartner());
+  if($('hdrLockBtn')) $('hdrLockBtn').classList.toggle('hdr-lock-on', !!DL.get());
   if($('hNewLoanBtn')) $('hNewLoanBtn').classList.toggle('hidden', !isAdmin());
   if($('lNewLoanBtn')) $('lNewLoanBtn').classList.toggle('hidden', !isAdmin());
 }
@@ -2111,8 +2199,8 @@ function renderAccounts(){
     ['hand', t('accHand')],
     ['deposit', t('accDep')],
     ['balance', t('accBal')],
-    ['partners', t('accPt')],
-    ['report', t('accRep')]
+    ['report', t('accRep')],
+    ['partners', t('accPt')]
   ];
   $('accSubTabs').innerHTML = tabs.map(x =>
     `<button type="button" class="seg-b ${S.accSub===x[0]?'active':''}" onclick="VD.setAccSub('${x[0]}')">${x[1]}</button>`
@@ -2269,6 +2357,10 @@ function renderBalanceSheet(){
   });
 
   const regReceivable = (regPrin + regInt) - regCol;
+  // தகவலுக்கு மட்டும் (Info only): மொத்தங்கள் / டேலியில் சேராது
+  const regTotDueInfo = regPrin + regInt;
+  const regRemPrinInfo = regTotDueInfo > 0 ? Math.round(regReceivable * regPrin / regTotDueInfo) : 0;
+  const regRemIntInfo = regReceivable - regRemPrinInfo;
   const nipGrossBal = (nipPrin + nipInt) - nipCol;
   const nipDedTot = nipDedCap + nipDedProf;
   const nipNetBal = nipGrossBal - nipDedTot;
@@ -2361,6 +2453,8 @@ function renderBalanceSheet(){
           <div>− கடன் அசல் (${money(regPrin+nipPrin)}) − கைமாத்து கொடுத்தது (${money(handGiven)}) − செலவு (${money(expTot)}) − டெபாசிட் வட்டி (${money(depIntPaid)}) − பார்ட்னர் லாபம் எடுத்தல் (${money(ptProfDraw)}) = <strong class="cr">${money(cashInHand)}</strong></div>
         </div>` : ''}
       <div class="rep-r"><span>📋 நடப்பு கடன் பாக்கி</span><span class="cr">${money(regReceivable)}</span></div>
+      <div class="rep-r" style="background:#F8FAFC;padding-left:22px"><span class="txs cm">↳ நடப்பு கடன்கள் வழங்கிய அசல்</span><span class="txs b8 cm">${money(regPrin)}</span></div>
+      <div class="rep-r" style="background:#F8FAFC;padding-left:22px"><span class="txs cm">↳ பாக்கியில் மீதமுள்ள அசல் | மீதமுள்ள வட்டி</span><span class="txs b8 cm">${money(regRemPrinInfo)} | ${money(regRemIntInfo)}</span></div>
       ${S.showNip ? `
         <div class="rep-r">
           <div>
@@ -2461,8 +2555,10 @@ function renderPartners(){
           <div class="flx gap6 fwrap">
             <button type="button" onclick="VD.openPtAct('${p.id}')" class="btn b-amb bxs f1">💸 பணம் எடுத்தல்</button>
             <button type="button" onclick="VD.openPtHist('${p.id}')" class="btn b-sp bxs">📜 வரலாறு</button>
+            <button type="button" onclick="VD.openPtLogin('${p.id}')" class="btn b-tel bxs owner-only">🔑 லாகின்</button>
             <button type="button" onclick="VD.askDelPartner('${p.id}')" class="btn b-sr bxs">🗑️ டெலிட்</button>
           </div>
+          <div class="txs cm owner-only">🔑 ${p.user ? ('லாகின்: <strong>'+esc(p.user)+'</strong>') : 'லாகின் அமைக்கப்படவில்லை'}</div>
         </div>`;
       }).join('') || `<div class="card tc cm tsm">${t('noRec')}</div>`}
     </div>`;
@@ -2669,6 +2765,13 @@ function completeQuickLogin(role, user, name){
       }
     }
     S.session = {role:'admin', user: DB.cred.user||user, name: DB.cred.user||name};
+  } else if(role === 'partner'){
+    const pt = (DB.partners||[]).find(x => x.user && x.user === user);
+    if(!pt){
+      toast(L('❌ இணைக்கப்பட்ட பார்ட்னர் லாகின் இல்லை', '❌ Linked partner login no longer exists'), 'err');
+      return false;
+    }
+    S.session = {role:'partner', user: pt.user, name: pt.name};
   } else {
     const st = (DB.staff||[]).find(x => x.user === user);
     if(!st){
@@ -2969,6 +3072,14 @@ window.VD = {
     $('loginEye').textContent = isP ? '🙈' : '👁️';
   },
   quickLogin(who){
+    if(who==='partner'){
+      const pt = (DB.partners||[]).find(x => x.user && x.pass);
+      if(!pt){ toast(L('🔑 பார்ட்னர் லாகின் இன்னும் அமைக்கப்படவில்லை', '🔑 No partner login set yet'), 'warn'); return; }
+      $('loginUser').value = pt.user;
+      $('loginPass').value = pt.pass;
+      VD.login();
+      return;
+    }
     if(who==='admin'){
       const isDef = (DB.cred.user === 'admin' && DB.cred.pass === '1234');
       $('loginUser').value = DB.cred.user || 'admin';
@@ -3023,6 +3134,17 @@ window.VD = {
       return;
     }
 
+    const pt = (DB.partners||[]).find(x => x.user && x.user === u && x.pass === p);
+    if(pt){
+      S.session = {role:'partner', user:pt.user, name:pt.name};
+      S.tab = 'home';
+      $('loginScreen').style.display = 'none';
+      $('appShell').style.display = 'flex';
+      renderAll();
+      toast('✅ ' + pt.name);
+      return;
+    }
+
     $('loginErrBox').textContent = getLang()==='en' ? '❌ Invalid username or password' : '❌ தவறான பயனர் பெயர் அல்லது கடவுச்சொல்';
     $('loginErrBox').classList.remove('hidden');
   },
@@ -3039,6 +3161,7 @@ window.VD = {
   },
   logout(){
     S.session = null;
+    document.body.classList.remove('role-partner');
     $('appShell').style.display = 'none';
     $('loginScreen').style.display = 'flex';
     syncLoginUI();
@@ -4103,6 +4226,139 @@ window.VD = {
     });
   },
 
+  /* ===== PARTNER LOGIN (Admin sets) ===== */
+  openPtLogin(id){
+    if(isPartner()) return;
+    const pt = DB.partners.find(x=>x.id===id);
+    if(!pt) return;
+    $('ptLgId').value = id;
+    $('ptLgInfo').textContent = '👥 ' + pt.name;
+    $('ptLgUser').value = pt.user || '';
+    $('ptLgPass').value = pt.pass || '';
+    $('ptLgMsg').classList.add('hidden');
+    $('ptLgClrBtn').classList.toggle('hidden', !(pt.user && pt.pass));
+    VD.openM('ptLoginModal');
+  },
+  savePtLogin(){
+    if(isPartner()) return;
+    const pt = DB.partners.find(x=>x.id===$('ptLgId').value);
+    if(!pt) return;
+    const u = ($('ptLgUser').value||'').trim();
+    const pw = ($('ptLgPass').value||'').trim();
+    const msg = $('ptLgMsg');
+    const bad = (m) => { msg.textContent = m; msg.classList.remove('hidden'); };
+    if(u.length < 3 || pw.length < 3){ bad(L('❌ Username & Password குறைந்தது 3 எழுத்து வேண்டும்','❌ Username & Password need at least 3 characters')); return; }
+    const lu = u.toLowerCase();
+    const clash = (DB.cred.user||'').toLowerCase() === lu
+      || (DB.staff||[]).some(x => (x.user||'').toLowerCase() === lu)
+      || DB.partners.some(x => x.id !== pt.id && (x.user||'').toLowerCase() === lu);
+    if(clash){ bad(L('❌ இந்த Username ஏற்கனவே பயன்பாட்டில் உள்ளது','❌ This username is already in use')); return; }
+    pt.user = u; pt.pass = pw;
+    saveDB();
+    VD.closeM('ptLoginModal');
+    renderPartners();
+    syncLoginUI();
+    toast(L('✅ பார்ட்னர் லாகின் சேமிக்கப்பட்டது','✅ Partner login saved'));
+  },
+  clearPtLogin(){
+    if(isPartner()) return;
+    const pt = DB.partners.find(x=>x.id===$('ptLgId').value);
+    if(!pt) return;
+    pt.user = ''; pt.pass = '';
+    saveDB();
+    VD.closeM('ptLoginModal');
+    renderPartners();
+    syncLoginUI();
+    toast(L('🔓 பார்ட்னர் லாகின் நீக்கப்பட்டது','🔓 Partner login removed'));
+  },
+
+  /* ===== DEVICE APP LOCK (per phone, all roles) ===== */
+  openDevLock(){
+    if(!S.session) return;
+    const lk = DL.get();
+    $('dlmPin').value = ''; $('dlmPin2').value = '';
+    $('dlmMsg').classList.add('hidden');
+    const bioOk = dlBioSupported();
+    $('dlmBio').checked = bioOk;
+    $('dlmBio').disabled = !bioOk;
+    $('dlmBioTxt').textContent = bioOk
+      ? L('👆 பிங்கர் பிரிண்ட் / போன் லாக்-உம் பயன்படுத்து','👆 Also use Fingerprint / Phone Lock')
+      : L('👆 இந்த போன்/பிரவுசரில் பிங்கர் பிரிண்ட் ஆதரவு இல்லை — PIN மட்டும்','👆 Fingerprint not supported here — PIN only');
+    $('dlmHelp').textContent = L(
+      'இந்த போனில் மட்டும் பொருந்தும். ஆப்பைத் திறக்கும்போது தானாக பிங்கர் பிரிண்ட் கேட்கும்; பிங்கர் பிரிண்ட் இல்லாத போனில் 4-இலக்க PIN திரை வரும். PIN எப்போதும் மாற்று வழியாக இருக்கும்.',
+      'Applies to this phone only. On every app open it asks for fingerprint automatically; phones without fingerprint get the 4-digit PIN screen. PIN is always the fallback.');
+    const st = $('dlmStatus');
+    if(lk){
+      st.className = 'diag ok';
+      st.textContent = L('🟢 இயக்கம்: ','🟢 Active: ') + dlRoleLbl(lk.role) + ' — ' + lk.name + ' • ' + (lk.credId ? '👆 + 🔢' : '🔢 PIN');
+    } else {
+      st.className = 'diag';
+      st.textContent = L('⚪ இந்த போனில் லாக் அமைக்கப்படவில்லை','⚪ No lock set on this phone');
+    }
+    $('dlmSaveBtn').textContent = lk ? L('💾 லாக் புதுப்பி','💾 Update lock') : L('💾 லாக் சேமி','💾 Save lock');
+    $('dlmDelBtn').classList.toggle('hidden', !lk);
+    VD.openM('devLockModal');
+  },
+  saveDevLock(){
+    const p1 = ($('dlmPin').value||'').replace(/\D/g,'');
+    const p2 = ($('dlmPin2').value||'').replace(/\D/g,'');
+    if(p1.length !== 4){ toast(L('❌ சரியாக 4 இலக்க எண்களை உள்ளிடவும்','❌ Enter exactly 4 digits'), 'err'); return; }
+    if(p1 !== p2){ toast(L('❌ இரண்டு PIN-உம் பொருந்தவில்லை','❌ PINs do not match'), 'err'); return; }
+    const lk = DL.get();
+    const want = !!$('dlmBio').checked && !$('dlmBio').disabled;
+    if(lk && (lk.user !== S.session.user || lk.role !== S.session.role)){
+      VD.confirm(L(`இந்த போனில் ஏற்கனவே "${lk.name}" லாக் உள்ளது. உங்கள் கணக்குக்கு மாற்றவா?`, `This phone already has a lock for "${lk.name}". Replace it with yours?`),
+        () => dlDoSave(p1, want));
+      return;
+    }
+    dlDoSave(p1, want);
+  },
+  removeDevLock(){
+    DL.clear();
+    VD.closeM('devLockModal');
+    updateHeader();
+    syncLoginUI();
+    toast(L('🔓 ஆப் லாக் நீக்கப்பட்டது','🔓 App lock removed'));
+  },
+  dlOpenFromLogin(){ dlShow(true); },
+  dlKey(d){
+    if(DLS.busy || DLS.buf.length >= 4) return;
+    $('dlErr').classList.add('hidden');
+    DLS.buf += String(d);
+    dlDots(false);
+    if(DLS.buf.length === 4) dlVerifyPin();
+  },
+  dlBack(){ if(!DLS.buf.length) return; DLS.buf = DLS.buf.slice(0,-1); dlDots(false); },
+  dlClear(){ DLS.buf = ''; $('dlErr').classList.add('hidden'); dlDots(false); },
+  async dlTryBio(){
+    const lk = DL.get();
+    if(!lk || !lk.credId || DLS.bioBusy) return;
+    if(!dlBioSupported()){ return; }
+    DLS.bioBusy = true;
+    try{
+      const a = await navigator.credentials.get({
+        publicKey:{
+          challenge: randomBytes(32),
+          allowCredentials:[{type:'public-key', id: b64UrlToUint8(lk.credId)}],
+          userVerification: 'required',
+          timeout: 60000
+        }
+      });
+      DLS.bioBusy = false;
+      if(a) dlSuccess();
+    }catch(e){
+      DLS.bioBusy = false;
+      const er = $('dlErr');
+      er.textContent = L('⚠️ பிங்கர் பிரிண்ட் சரிபார்ப்பு ஆகவில்லை — PIN உள்ளிடவும்','⚠️ Fingerprint not verified — enter your PIN');
+      er.classList.remove('hidden');
+    }
+  },
+  dlUsePass(){
+    $('devLockScreen').classList.add('hidden');
+    DLS.buf = '';
+    if(S.session) VD.logout();
+  },
+
   /* MODALS */
   openM(id){ const el=$(id); if(el) el.classList.remove('hidden'); },
   closeM(id){ const el=$(id); if(el) el.classList.add('hidden'); },
@@ -4114,6 +4370,162 @@ window.VD = {
   closeCf(){ S.cfFn = null; VD.closeM('cfModal'); },
   runCf(){ const f = S.cfFn; VD.closeCf(); if(f) f(); }
 };
+
+/* ==================== DEVICE APP LOCK HELPERS ==================== */
+const DL_KEY = 'vasool_dairy_devlock_v1';
+const DL = {
+  get(){
+    try{
+      const r = SafeStore.get(DL_KEY);
+      if(!r) return null;
+      const o = JSON.parse(r);
+      return (o && o.pinHash) ? o : null;
+    }catch(e){ return null; }
+  },
+  set(o){ const raw = JSON.stringify(o); SafeStore.set(DL_KEY, raw); IDBStore.set('devlock', raw); },
+  clear(){ SafeStore.set(DL_KEY, ''); IDBStore.set('devlock', ''); }
+};
+const DLS = {buf:'', fail:0, busy:false, bioBusy:false};
+
+function dlRoleLbl(r){
+  return r==='partner' ? L('பார்ட்னர்','Partner') : (r==='admin' ? L('அட்மின்','Admin') : L('வசூல் ஆள்','Collector'));
+}
+function dlBioSupported(){
+  try{
+    const secure = window.isSecureContext && (location.protocol === 'https:' || location.hostname === 'localhost');
+    return !!(secure && window.PublicKeyCredential && navigator.credentials && navigator.credentials.create && navigator.credentials.get);
+  }catch(e){ return false; }
+}
+async function dlHash(pin, salt, alg){
+  const str = 'vd|' + salt + '|' + pin;
+  if(alg === 'sha256'){
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2,'0')).join('');
+  }
+  let h = 5381;
+  for(let i = 0; i < str.length; i++){ h = (((h << 5) + h) ^ str.charCodeAt(i)) >>> 0; }
+  return 'h' + h.toString(16);
+}
+function dlDots(isErr){
+  document.querySelectorAll('#dlDots .pin-dot').forEach((d, i) => {
+    d.classList.toggle('filled', i < DLS.buf.length);
+    d.classList.toggle('err', !!isErr);
+  });
+}
+function dlShow(auto){
+  const lk = DL.get();
+  if(!lk) return false;
+  DLS.buf = ''; DLS.fail = 0; DLS.busy = false; DLS.bioBusy = false;
+  $('dlWho').textContent = dlRoleLbl(lk.role) + ': ' + lk.name;
+  $('dlErr').classList.add('hidden');
+  dlDots(false);
+  const useBio = !!(lk.credId && dlBioSupported() && (!lk.deviceId || lk.deviceId === DEVICE_ID));
+  $('dlBioBtn').classList.toggle('hidden', !useBio);
+  $('devLockScreen').classList.remove('hidden');
+  if(useBio && auto) setTimeout(() => VD.dlTryBio(), 300);
+  return true;
+}
+function dlSuccess(){
+  const lk = DL.get();
+  $('devLockScreen').classList.add('hidden');
+  DLS.buf = ''; DLS.fail = 0;
+  if(S.session) return; // re-lock after background: session still active
+  if(lk) completeQuickLogin(lk.role, lk.user, lk.name);
+}
+async function dlVerifyPin(){
+  const lk = DL.get();
+  if(!lk){ $('devLockScreen').classList.add('hidden'); return; }
+  DLS.busy = true;
+  let ok = false;
+  try{ ok = ((await dlHash(DLS.buf, lk.salt, lk.alg)) === lk.pinHash); }catch(e){ ok = false; }
+  DLS.busy = false;
+  if(ok){ dlSuccess(); return; }
+  DLS.fail++;
+  dlDots(true);
+  const card = $('dlCard');
+  card.classList.remove('dl-shake'); void card.offsetWidth; card.classList.add('dl-shake');
+  const er = $('dlErr');
+  er.textContent = t('qpWrong');
+  er.classList.remove('hidden');
+  setTimeout(() => { DLS.buf = ''; dlDots(false); }, 450);
+  if(DLS.fail >= 5){
+    toast(L('🔑 5 முறை தவறு — கடவுச்சொல் மூலம் உள்நுழையவும்','🔑 Too many wrong tries — please sign in with password'), 'warn');
+    setTimeout(() => VD.dlUsePass(), 600);
+  }
+}
+async function dlDoSave(pin, wantBio){
+  const msg = $('dlmMsg');
+  msg.classList.add('hidden');
+  const salt = Array.from(randomBytes(8)).map(x => x.toString(16).padStart(2,'0')).join('');
+  let alg = 'fnv';
+  try{ if(window.crypto && crypto.subtle && crypto.subtle.digest) alg = 'sha256'; }catch(e){}
+  let pinHash;
+  try{ pinHash = await dlHash(pin, salt, alg); }
+  catch(e){ alg = 'fnv'; pinHash = await dlHash(pin, salt, alg); }
+  const rec = {v:1, role:S.session.role, user:S.session.user, name:S.session.name, salt, alg, pinHash, credId:'', deviceId:DEVICE_ID, at:Date.now()};
+  let bioMsg = '';
+  if(wantBio){
+    try{
+      const rp = (location.hostname && location.hostname !== 'localhost' && !/^\d+\.\d+\.\d+\.\d+$/.test(location.hostname))
+        ? {name:'Vasool Dairy', id:location.hostname} : {name:'Vasool Dairy'};
+      const cred = await navigator.credentials.create({
+        publicKey:{
+          challenge: randomBytes(32),
+          rp,
+          user:{id: randomBytes(16), name: S.session.user, displayName: S.session.name},
+          pubKeyCredParams:[{type:'public-key', alg:-7}, {type:'public-key', alg:-257}],
+          authenticatorSelection:{authenticatorAttachment:'platform', userVerification:'required'},
+          timeout: 60000,
+          attestation: 'none'
+        }
+      });
+      if(!cred || !cred.rawId) throw new Error('Cancelled');
+      rec.credId = bufToB64Url(cred.rawId);
+    }catch(e){
+      bioMsg = L('⚠️ பிங்கர் பிரிண்ட் அமைக்க முடியவில்லை — PIN மட்டும் இயக்கப்பட்டது. ','⚠️ Fingerprint setup failed — PIN-only lock enabled. ') + (e && e.message ? e.message : '');
+    }
+  }
+  DL.set(rec);
+  updateHeader();
+  syncLoginUI();
+  if(bioMsg){
+    msg.textContent = bioMsg;
+    msg.classList.remove('hidden');
+    $('dlmStatus').className = 'diag ok';
+    $('dlmStatus').textContent = L('🟢 இயக்கம்: ','🟢 Active: ') + dlRoleLbl(rec.role) + ' — ' + rec.name + ' • 🔢 PIN';
+    $('dlmDelBtn').classList.remove('hidden');
+    toast(L('✅ PIN லாக் சேமிக்கப்பட்டது','✅ PIN lock saved'));
+    return;
+  }
+  VD.closeM('devLockModal');
+  toast(rec.credId ? L('✅ பிங்கர் பிரிண்ட் + PIN லாக் இயக்கப்பட்டது!','✅ Fingerprint + PIN lock enabled!') : L('✅ 4-இலக்க PIN லாக் இயக்கப்பட்டது!','✅ 4-digit PIN lock enabled!'));
+}
+
+/* ==================== PARTNER RESTRICTIONS ==================== */
+(function(){
+  // 1) Function-level guard: partner can never run delete / security / demo-reset actions
+  ['askDelLoan','askDelCust','delPay','delExpense','delHandLoan','askDelDep','delDepTxn','askDelPartner','delPtW',
+   'askResetDemo','toggleStrictDevices','addAuthDevice','delAuthDevice','addStaff','delStaff','saveCreds',
+   'registerBiometric','disableBiometric','saveQuickPin','disableQuickPin'].forEach(name => {
+    const orig = VD[name];
+    if(typeof orig !== 'function') return;
+    VD[name] = function(){
+      if(isPartner()){ toast(L('🚫 பார்ட்னருக்கு இந்த அனுமதி இல்லை','🚫 Not allowed for partners'), 'err'); return; }
+      return orig.apply(this, arguments);
+    };
+  });
+  // 2) UI-level: tag every 🗑️ button (incl. dynamically rendered) so CSS hides it for partners
+  let pend = false;
+  function tagDeleteBtns(){
+    pend = false;
+    document.querySelectorAll('button').forEach(b => {
+      if(b.textContent.indexOf('\u{1F5D1}') > -1) b.classList.add('owner-only');
+    });
+  }
+  const mo = new MutationObserver(() => { if(!pend){ pend = true; requestAnimationFrame(tagDeleteBtns); } });
+  mo.observe(document.body, {childList:true, subtree:true, characterData:true});
+  tagDeleteBtns();
+})();
 
 function downloadFile(content, filename){
   const blob = new Blob([content], {type:'application/octet-stream'});
@@ -4141,6 +4553,19 @@ function syncLoginUI(){
   if($('bioLoginBtn')) $('bioLoginBtn').classList.toggle('hidden', !showBio);
   if($('pinLoginBtn')) $('pinLoginBtn').classList.toggle('hidden', !showPin);
   if($('quickAuthBtns')) $('quickAuthBtns').classList.toggle('hidden', !(showBio || showPin));
+  syncExtraLoginBtns();
+}
+function syncExtraLoginBtns(){
+  const pb = $('fillPartnerBtn');
+  if(pb && DB){
+    const pt = (DB.partners||[]).find(x => x.user && x.pass);
+    pb.classList.toggle('hidden', !pt);
+    if(pt) pb.textContent = (pt.user === 'partner1' && pt.pass === '2222')
+      ? L('🤝 பார்ட்னர் (partner1 / 2222)', '🤝 Partner (partner1 / 2222)')
+      : ('🤝 ' + pt.user);
+  }
+  const lb = $('dlLoginBtn');
+  if(lb) lb.classList.toggle('hidden', !DL.get());
 }
 
 /* ==================== BOOTSTRAP ==================== */
@@ -4152,6 +4577,32 @@ function init(){
   applyStaticLang();
   syncLoginUI();
   idbRestoreIfNeeded();
+
+  // App Lock: auto fingerprint / 4-digit PIN screen on every app open
+  if(!dlShow(true)){
+    IDBStore.get('devlock').then(raw => {
+      if(raw && !DL.get()){
+        try{ SafeStore.set(DL_KEY, raw); }catch(e){}
+        if(DL.get() && !S.session){ syncLoginUI(); dlShow(true); }
+      }
+    });
+  }
+  // Re-lock when the app comes back after being in the background for a while
+  let dlHiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if(document.hidden){ dlHiddenAt = Date.now(); return; }
+    if(S.session && DL.get() && dlHiddenAt && (Date.now() - dlHiddenAt) > 30000
+       && $('devLockScreen').classList.contains('hidden')){
+      dlShow(true);
+    }
+    dlHiddenAt = 0;
+  });
+  document.addEventListener('keydown', e => {
+    const ds = $('devLockScreen');
+    if(!ds || ds.classList.contains('hidden')) return;
+    if(/^[0-9]$/.test(e.key)){ e.preventDefault(); VD.dlKey(e.key); }
+    else if(e.key === 'Backspace'){ e.preventDefault(); VD.dlBack(); }
+  });
 
   // Enter key on login inputs
   ['loginUser','loginPass'].forEach(id => {
