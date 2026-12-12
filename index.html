@@ -282,6 +282,12 @@ body.role-partner .owner-only{display:none!important}
 .dl-card{width:100%;max-width:340px;background:#FFF;border-radius:22px;border:2px solid var(--gold);padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
 @keyframes dlShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 .dl-shake{animation:dlShake .3s}
+
+/* ==================== CUSTOMER LOCATION & PHOTO ==================== */
+.av.has-img{padding:0;overflow:hidden;background:#EDE9FE}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.lf-photo-prev{width:84px;height:84px;border-radius:14px;object-fit:cover;border:2px solid var(--gold);background:var(--p50);flex-shrink:0}
+.lf-photo-ph{width:84px;height:84px;border-radius:14px;border:2px dashed #C4B5FD;background:var(--p50);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
 </style>
 </head>
 <body>
@@ -777,6 +783,38 @@ body.role-partner .owner-only{display:none!important}
           <button type="button" onclick="VD.clearLoanPhone2()" class="btn b-sr bxs s0">✕</button>
         </div>
       </div>
+      <!-- வாடிக்கையாளர் புகைப்படம் -->
+      <div class="sub-box fcol gap6">
+        <div class="tsm b8 cr">📷 வாடிக்கையாளர் புகைப்படம்</div>
+        <div class="flx gap8 aic">
+          <div id="lfPhotoBox" class="s0"><div class="lf-photo-ph">👤</div></div>
+          <div class="fcol gap6 f1">
+            <div class="flx gap6">
+              <button type="button" onclick="document.getElementById('lfPhotoCam').click()" class="btn b-tel bxs f1">📷 கேமரா</button>
+              <button type="button" onclick="document.getElementById('lfPhotoFile').click()" class="btn b-sp bxs f1">🖼️ கேலரி</button>
+            </div>
+            <button type="button" id="lfPhotoDel" onclick="VD.clearLoanPhoto()" class="btn b-sr bxs hidden">✕ புகைப்படம் நீக்கு</button>
+            <div id="lfPhotoMsg" class="txs cm"></div>
+          </div>
+        </div>
+        <input type="file" id="lfPhotoCam" accept="image/*" capture="environment" class="hidden" onchange="VD.pickLoanPhoto(event)">
+        <input type="file" id="lfPhotoFile" accept="image/*" class="hidden" onchange="VD.pickLoanPhoto(event)">
+      </div>
+
+      <!-- வாடிக்கையாளர் லொகேஷன் -->
+      <div class="sub-box fcol gap6">
+        <div class="tsm b8 cr">📍 வாடிக்கையாளர் லொகேஷன்</div>
+        <div id="lfLocStatus" class="diag">⚪ லொகேஷன் சேர்க்கப்படவில்லை</div>
+        <div class="flx gap6">
+          <button type="button" id="lfLocBtn" onclick="VD.captureLoanLoc()" class="btn b-grn bxs f1">📍 இப்போதைய லொகேஷன் சேர்</button>
+          <button type="button" id="lfLocDel" onclick="VD.clearLoanLoc()" class="btn b-sr bxs hidden">✕</button>
+        </div>
+        <div class="flx gap6 aic">
+          <input type="text" id="lfLocPaste" placeholder="Google Maps லிங்க் அல்லது 10.99,76.96" class="f1">
+          <button type="button" onclick="VD.applyLoanLocPaste()" class="btn b-sp bxs s0">➕ சேர்</button>
+        </div>
+        <div class="txs cm">வாடிக்கையாளர் வீட்டில் இருக்கும்போது GPS பட்டனை அழுத்தவும். GPS இயங்காவிட்டால் Maps லிங்க் / எண்களை ஒட்டலாம்.</div>
+      </div>
       <div class="g2">
         <div><label class="lbl">கடன் தேதி</label><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_lfDate"></span><input type="date" id="lfDate" class="dmy-native"></div></div>
         <div><label class="lbl">வசூல் கிழமை</label><select id="lfDay"></select></div>
@@ -792,6 +830,14 @@ body.role-partner .owner-only{display:none!important}
       <div id="lfPrev" class="sub-box txs b8 cr"></div>
       <button type="button" onclick="VD.saveLoan()" class="btn b-roy wf">💾 கடன் சேமி</button>
     </div>
+  </div>
+</div>
+
+<!-- Customer Photo Viewer -->
+<div id="photoModal" class="m-bg hidden" style="z-index:91" onclick="if(event.target===this)VD.closeM('photoModal')">
+  <div class="m-box" style="max-width:380px">
+    <div class="m-hd royal-bg"><div id="phTitle" class="tmd b8 cgd trunc">👤</div><button type="button" onclick="VD.closeM('photoModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+    <div class="m-bd"><img id="phImg" alt="" style="width:100%;max-height:70vh;object-fit:contain;border-radius:12px;background:#F8FAFC"></div>
   </div>
 </div>
 
@@ -1412,7 +1458,8 @@ const S = {
   repFrom: addDaysISO(todayISO(), -30),
   repTo: todayISO(),
   qpBuf: '',
-  cfFn: null
+  cfFn: null,
+  lf: {photo:'', lat:null, lng:null}
 };
 
 function getLang(){ return S.lang === 'en' ? 'en' : 'ta'; }
@@ -1620,6 +1667,71 @@ function saveDB(skipSync){
 }
 
 /* ==================== LOAN CALCULATIONS & WEEKS ==================== */
+/* ===== Customer photo & location helpers ===== */
+function mediaForLoan(l){
+  const nm = (l.name||'').trim();
+  const out = {photo: l.photo||'', lat: l.lat, lng: l.lng};
+  if(!out.photo || out.lat==null){
+    (DB.loans||[]).forEach(x => {
+      if((x.name||'').trim() !== nm) return;
+      if(!out.photo && x.photo) out.photo = x.photo;
+      if(out.lat==null && x.lat!=null && x.lng!=null){ out.lat = x.lat; out.lng = x.lng; }
+    });
+  }
+  out.hasLoc = (out.lat!=null && out.lng!=null && isFinite(out.lat) && isFinite(out.lng));
+  return out;
+}
+function avatarHTML(l){
+  const m = mediaForLoan(l);
+  const init = esc((l.name||'?').charAt(0));
+  if(m.photo && String(m.photo).indexOf('data:image/')===0)
+    return `<div class="av has-img" onclick="event.stopPropagation();VD.viewPhoto('${l.id}')"><img src="${m.photo}" alt="${init}"></div>`;
+  return `<div class="av">${init}</div>`;
+}
+function mapUrl(lat, lng){ return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(lat + ',' + lng); }
+function parseLatLng(str){
+  str = String(str||'').trim();
+  let m = str.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/) || str.match(/[?&](?:q|query|ll)=(-?\d+(?:\.\d+)?)(?:,|%2C)\s*(-?\d+(?:\.\d+)?)/i) || str.match(/^(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)$/);
+  if(!m) return null;
+  const lat = parseFloat(m[1]), lng = parseFloat(m[2]);
+  if(!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) return null;
+  return {lat: Math.round(lat*1e6)/1e6, lng: Math.round(lng*1e6)/1e6};
+}
+function lfRenderMedia(){
+  const f = S.lf || {};
+  const box = $('lfPhotoBox');
+  box.innerHTML = f.photo ? `<img class="lf-photo-prev" src="${f.photo}" alt="">` : '<div class="lf-photo-ph">👤</div>';
+  $('lfPhotoDel').classList.toggle('hidden', !f.photo);
+  const st = $('lfLocStatus');
+  const has = (f.lat!=null && f.lng!=null);
+  st.className = 'diag ' + (has ? 'ok' : '');
+  st.innerHTML = has ? `🟢 லொகேஷன் சேர்க்கப்பட்டது: <strong>${f.lat}, ${f.lng}</strong> • <a href="${mapUrl(f.lat,f.lng)}" target="_blank" rel="noopener" style="color:#065F46;text-decoration:underline">🗺️ வரைபடம்</a>` : '⚪ லொகேஷன் சேர்க்கப்படவில்லை';
+  $('lfLocDel').classList.toggle('hidden', !has);
+}
+function compressImage(file, maxDim, quality){
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onerror = () => reject(new Error('read'));
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('img'));
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        const sc = Math.min(1, maxDim / Math.max(w, h));
+        w = Math.max(1, Math.round(w*sc)); h = Math.max(1, Math.round(h*sc));
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        const cx = cv.getContext('2d');
+        cx.fillStyle = '#FFF'; cx.fillRect(0,0,w,h);
+        cx.drawImage(img, 0, 0, w, h);
+        resolve(cv.toDataURL('image/jpeg', quality));
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
 function loanCalc(l){
   const prin = Number(l.principal)||0;
   const intPct = Number(l.intPct)||0;
@@ -1788,7 +1900,7 @@ function loanCardHTML(l, ctx){
   <div class="acc ${l.nip?'nip':''} ${colObj.shifted?'shifted':''} ${isOpen?'open':''}">
     <div class="acc-h" onclick="VD.toggleCard('${ctx}_${l.id}')">
       <div class="flx aic gap8 f1">
-        <div class="av">${esc((l.name||'?').charAt(0))}</div>
+        ${avatarHTML(l)}
         <div class="f1">
           <div class="flx aic gap4 fwrap">
             <span class="tmd b9 cr trunc">${esc(l.name)}</span>
@@ -1824,6 +1936,7 @@ function loanCardHTML(l, ctx){
       ${ctx!=='h' ? payRow : ''}
       <div class="flx gap6 fwrap aic">
         <button type="button" onclick="VD.openHist('${l.id}')" class="btn b-sp bxs">${t('hist')}</button>
+        ${(() => { const m = mediaForLoan(l); return m.hasLoc ? `<a href="${mapUrl(m.lat,m.lng)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="btn b-grn bxs">🗺️ லொகேஷன்</a>` : ''; })()}
         ${admin ? `
           <button type="button" onclick="VD.openLoanModal('edit','${l.id}')" class="btn b-out bxs">${t('edit')}</button>
           <button type="button" onclick="VD.openLoanModal('reloan','${l.id}')" class="btn b-tel bxs">${t('reloan')}</button>
@@ -2091,6 +2204,7 @@ function renderCustomers(){
         </div>
         <div class="flx gap6 fwrap">
           <button type="button" onclick="VD.openHist('${l.id}')" class="btn b-sp bxs">${t('hist')}</button>
+          ${(() => { const m = mediaForLoan(l); return m.hasLoc ? `<a href="${mapUrl(m.lat,m.lng)}" target="_blank" rel="noopener" class="btn b-grn bxs">🗺️ லொகேஷன்</a>` : ''; })()}
         </div>
       </div>`;
     }).join('');
@@ -2098,7 +2212,7 @@ function renderCustomers(){
     return `<div class="acc ${isOpen?'open':''}">
       <div class="acc-h" onclick="VD.toggleCard('c_${safeName}')">
         <div class="flx aic gap8 f1">
-          <div class="av">${esc(c.name.charAt(0))}</div>
+          ${c.loans[0] ? avatarHTML(c.loans[0]) : `<div class="av">${esc(c.name.charAt(0))}</div>`}
           <div class="f1">
             <div class="flx aic gap4 fwrap">
               <span class="tmd b9 cr trunc">${esc(c.name)}</span>
@@ -2413,13 +2527,17 @@ function renderBalanceSheet(){
 
   $('accBody').innerHTML = `
     <div class="card fcol gap8">
-      <div class="seg g4">
+      <div class="seg g4" style="grid-template-columns:repeat(2,1fr)">
         <button type="button" class="seg-b ${per==='all'?'active':''}" onclick="VD.setBalPer('all')">${t('allTime')}</button>
         <button type="button" class="seg-b ${per==='month'?'active':''}" onclick="VD.setBalPer('month')">${t('thisMon')}</button>
         <button type="button" class="seg-b ${per==='year'?'active':''}" onclick="VD.setBalPer('year')">${t('thisYr')}</button>
-        <button type="button" class="seg-b ${per==='range'?'active':''}" onclick="VD.setBalPer('range')">${t('dateRng')}</button>
+        <button type="button" class="seg-b ${per==='range'?'active':''}" onclick="VD.setBalPer('range')">📆 ${t('dateRng')}</button>
       </div>
       ${per==='range'?`
+        <div class="flx jcb aic gap8 fwrap" style="background:var(--p50);border:1.5px solid #C4B5FD;border-radius:10px;padding:8px 10px">
+          <span class="tsm b8 cr">📆 ${fmtDMY(f)} – ${fmtDMY(to)}</span>
+          <span class="txs cm">தேதிகளை மாற்ற கீழே தொடவும் 👇</span>
+        </div>
         <div class="g2">
           <div><label class="lbl">From</label><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_balFrom"></span><input type="date" id="balFrom" class="dmy-native"></div></div>
           <div><label class="lbl">To</label><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_balTo"></span><input type="date" id="balTo" class="dmy-native"></div></div>
@@ -3337,6 +3455,57 @@ window.VD = {
     renderCustomers();
   },
 
+  /* CUSTOMER PHOTO & LOCATION */
+  async pickLoanPhoto(ev){
+    const f = ev.target.files && ev.target.files[0];
+    ev.target.value = '';
+    if(!f) return;
+    const msg = $('lfPhotoMsg');
+    msg.textContent = '⏳ ...';
+    try{
+      S.lf.photo = await compressImage(f, 360, 0.7);
+      msg.textContent = '✅ ' + Math.round(S.lf.photo.length * 0.75 / 1024) + ' KB';
+      lfRenderMedia();
+    }catch(e){
+      msg.textContent = '';
+      toast('❌ புகைப்படத்தை ஏற்ற முடியவில்லை', 'err');
+    }
+  },
+  clearLoanPhoto(){ S.lf.photo = ''; $('lfPhotoMsg').textContent = ''; lfRenderMedia(); },
+  captureLoanLoc(){
+    if(!navigator.geolocation){ toast('⚠️ இந்த பிரவுசரில் GPS இல்லை — Maps லிங்க் ஒட்டவும்', 'warn'); return; }
+    const b = $('lfLocBtn');
+    b.disabled = true; b.textContent = '⏳ GPS தேடுகிறது...';
+    navigator.geolocation.getCurrentPosition(pos => {
+      b.disabled = false; b.textContent = '📍 இப்போதைய லொகேஷன் சேர்';
+      S.lf.lat = Math.round(pos.coords.latitude*1e6)/1e6;
+      S.lf.lng = Math.round(pos.coords.longitude*1e6)/1e6;
+      lfRenderMedia();
+      toast('✅ லொகேஷன் சேர்க்கப்பட்டது');
+    }, err => {
+      b.disabled = false; b.textContent = '📍 இப்போதைய லொகேஷன் சேர்';
+      toast('⚠️ GPS அனுமதி / சிக்னல் இல்லை — Maps லிங்க் ஒட்டவும்', 'warn');
+    }, {enableHighAccuracy:true, timeout:20000, maximumAge:0});
+  },
+  applyLoanLocPaste(){
+    const r = parseLatLng($('lfLocPaste').value);
+    if(!r){ toast('❌ லிங்க்/எண் புரியவில்லை (உதா: 10.99,76.96 அல்லது ...@10.99,76.96 உள்ள Maps லிங்க்)', 'err'); return; }
+    S.lf.lat = r.lat; S.lf.lng = r.lng;
+    $('lfLocPaste').value = '';
+    lfRenderMedia();
+    toast('✅ லொகேஷன் சேர்க்கப்பட்டது');
+  },
+  clearLoanLoc(){ S.lf.lat = null; S.lf.lng = null; lfRenderMedia(); },
+  viewPhoto(loanId){
+    const l = DB.loans.find(x=>x.id===loanId);
+    if(!l) return;
+    const m = mediaForLoan(l);
+    if(!m.photo) return;
+    $('phTitle').textContent = '👤 ' + l.name;
+    $('phImg').src = m.photo;
+    VD.openM('photoModal');
+  },
+
   /* LOAN CREATE / EDIT / RELOAN / RENEW */
   openLoanModal(mode, loanId){
     if(!isAdmin()) return;
@@ -3344,6 +3513,10 @@ window.VD = {
     $('lfMode').value = mode;
     $('lfId').value = ''; $('lfRenewId').value = '';
     const l = loanId ? DB.loans.find(x=>x.id===loanId) : null;
+    { const m = l ? mediaForLoan(l) : null;
+      S.lf = {photo: m ? (m.photo||'') : '', lat: (m && m.hasLoc) ? m.lat : null, lng: (m && m.hasLoc) ? m.lng : null}; }
+    $('lfLocPaste').value = ''; $('lfPhotoMsg').textContent = '';
+    lfRenderMedia();
 
     if(mode==='edit' && l){
       $('lmTitle').textContent = '✏️ கடன் திருத்து';
@@ -3402,7 +3575,9 @@ window.VD = {
       principal: prin,
       intPct: Number($('lfInt').value)||0,
       docCharge: Number($('lfDoc').value)||0,
-      weeks: Math.max(1, Number($('lfWks').value)||10)
+      weeks: Math.max(1, Number($('lfWks').value)||10),
+      photo: S.lf.photo || '',
+      lat: S.lf.lat, lng: S.lf.lng
     };
     if(mode==='edit'){
       const l = DB.loans.find(x=>x.id===$('lfId').value);
