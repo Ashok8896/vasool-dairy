@@ -259,6 +259,20 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
 .holo-ft{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #3A3A3A;background:#2A2A2A}
 .holo-ft-btn{padding:13px 10px;font-size:14.5px;font-weight:700;color:#FFF;text-align:center;min-height:46px}
 .holo-ft-btn.all-b{color:#CBD5E1;border-right:1px solid #3A3A3A;font-size:13px}
+
+/* ==================== QUICK PIN KEYPAD ==================== */
+.pin-dots{display:flex;justify-content:center;gap:14px;padding:10px 0 6px}
+.pin-dot{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--p700);background:#FFF;transition:all .15s}
+.pin-dot.filled{background:var(--p700);transform:scale(1.12);box-shadow:0 0 0 3px rgba(109,40,217,.18)}
+.pin-dot.err{border-color:var(--red600);background:var(--red600)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.pin-key{
+  height:52px;border-radius:14px;background:#F8FAFC;border:1.5px solid #CBD5E1;
+  font-size:20px;font-weight:900;color:var(--p950);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 4px rgba(15,23,42,.06);
+}
+.pin-key:active{transform:scale(.95);background:var(--p100);border-color:var(--p700)}
+.pin-key.act{font-size:16px;background:var(--p50);color:var(--p800)}
 </style>
 </head>
 <body>
@@ -310,6 +324,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
       </div>
 
       <button type="button" id="loginSubmitBtn" onclick="VD.login()" class="btn b-roy wf">🔓 உள்நுழைக</button>
+      <div id="quickAuthBtns" class="fcol gap6 hidden">
+        <button type="button" id="bioLoginBtn" onclick="VD.loginWithBiometric()" class="btn b-grn wf hidden">👆 பிங்கர் பிரிண்ட் / போன் லாக் உள்நுழைவு</button>
+        <button type="button" id="pinLoginBtn" onclick="VD.openQuickPinModal()" class="btn b-tel wf hidden">🔢 4-இலக்க Quick PIN உள்நுழைவு</button>
+      </div>
       <div class="g2">
         <button type="button" id="fillAdminBtn" onclick="VD.quickLogin('admin')" class="btn b-si bxs">👑 அட்மின் (admin / 1234)</button>
         <button type="button" id="fillStaffBtn" onclick="VD.quickLogin('staff')" class="btn b-sg bxs">🛵 வசூல் ஆள் (staff1 / 1111)</button>
@@ -404,7 +422,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
 
     <!-- TAB 2: LOANS (கடன்கள்) -->
     <section id="tab-loans" class="tab-panel">
-      <div id="lSubTabs" class="seg g3"></div>
+      <div id="lSubTabs" class="seg g4"></div>
+      <div id="lNewFilters" class="card fcol gap8 hidden"></div>
       <div id="lDateBox" class="card fcol gap6">
         <div class="flx aic gap6">
           <div class="dmy-box f1">
@@ -593,6 +612,40 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
       <!-- Login & Security -->
       <div class="card fcol gap8">
         <div class="tmd b8 cr">🛡️ உள்நுழைவு &amp; பாதுகாப்பு அமைப்புகள்</div>
+        <div class="sub-box fcol gap8">
+          <div id="qaTitle" class="tsm b8 cr">👆 பிங்கர் பிரிண்ட் &amp; 🔢 4-இலக்க Quick PIN உள்நுழைவு</div>
+          <div>
+            <label id="qaAccLbl" class="lbl">இணைக்க வேண்டிய கணக்கு (Account)</label>
+            <select id="qaAccountSel"></select>
+          </div>
+          <div class="fcol gap6" style="background:#FFF;padding:9px;border-radius:10px;border:1px solid var(--bd)">
+            <div class="flx jcb aic gap6">
+              <span id="bioTitle" class="txs b8 cr">👆 பிங்கர் பிரிண்ட் / போன் லாக்</span>
+              <span id="bioStatusBadge" class="bdg bg-p">⚪ OFF</span>
+            </div>
+            <div id="bioStatusTxt" class="txs cm">அமைக்கப்படவில்லை</div>
+            <div id="bioWarnBox" class="diag warn hidden"></div>
+            <div class="flx gap6">
+              <button type="button" id="bioRegBtn" onclick="VD.registerBiometric()" class="btn b-grn bxs f1">👆 பிங்கர் பிரிண்ட் / போன் லாக் அமை</button>
+              <button type="button" id="bioDelBtn" onclick="VD.disableBiometric()" class="btn b-sr bxs hidden">🗑️ நீக்கு</button>
+            </div>
+          </div>
+          <div class="fcol gap6" style="background:#FFF;padding:9px;border-radius:10px;border:1px solid var(--bd)">
+            <div class="flx jcb aic gap6">
+              <span id="pinTitle" class="txs b8 cr">🔢 4-இலக்க Quick PIN (ஆஃப்லைன் / APK)</span>
+              <span id="pinStatusBadge" class="bdg bg-p">⚪ OFF</span>
+            </div>
+            <div id="pinStatusTxt" class="txs cm">அமைக்கப்படவில்லை</div>
+            <div class="g2">
+              <input type="password" id="qaPinInput" placeholder="4-இலக்க PIN" inputmode="numeric" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)">
+              <input type="password" id="qaPinConf" placeholder="உறுதி PIN" inputmode="numeric" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)">
+            </div>
+            <div class="flx gap6">
+              <button type="button" id="pinSaveBtn" onclick="VD.saveQuickPin()" class="btn b-tel bxs f1">🔢 4-இலக்க PIN சேமி</button>
+              <button type="button" id="pinDelBtn" onclick="VD.disableQuickPin()" class="btn b-sr bxs hidden">🔓 PIN நீக்கு</button>
+            </div>
+          </div>
+        </div>
         <div class="sub-box fcol gap6">
           <div class="flx jcb aic gap6">
             <div>
@@ -868,7 +921,56 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
   </div>
 </div>
 
+<!-- NIP Deduct Modal -->
+<div id="nipDeductModal" class="m-bg hidden" onclick="if(event.target===this)VD.closeM('nipDeductModal')">
+  <div class="m-box" style="max-width:400px">
+    <div class="m-hd royal-bg"><div id="ndTitle" class="tmd b8 cgd trunc">📉 நிப் கழிப்பு (NIP Deduct)</div><button type="button" onclick="VD.closeM('nipDeductModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+    <div class="m-bd">
+      <input type="hidden" id="ndLoanId"><input type="hidden" id="ndSource" value="capital">
+      <div id="ndInfo" class="sub-box txs b8 cr"></div>
+      <div class="seg g2">
+        <button type="button" id="ndSrcCap" onclick="VD.setNdSrc('capital')" class="seg-b active">💰 அசல் / முதல் (Capital)</button>
+        <button type="button" id="ndSrcProf" onclick="VD.setNdSrc('profit')" class="seg-b">📈 லாபம் (Profit)</button>
+      </div>
+      <div class="g2">
+        <div><label class="lbl">தேதி</label><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_ndDate"></span><input type="date" id="ndDate" class="dmy-native"></div></div>
+        <div><label class="lbl">கழிக்கும் தொகை (₹) *</label><input type="number" id="ndAmt" inputmode="numeric"></div>
+      </div>
+      <div><label class="lbl">குறிப்பு</label><input type="text" id="ndNote" placeholder="குறிப்பு"></div>
+      <button type="button" onclick="VD.submitNipDeduct()" class="btn b-amb wf">📉 நிப் கழிப்பு சேமி</button>
+    </div>
+  </div>
+</div>
+
 <!-- Confirmation Modal -->
+<div id="quickPinModal" class="m-bg hidden" style="z-index:93" onclick="if(event.target===this)VD.closeM('quickPinModal')">
+  <div class="m-box" style="max-width:350px">
+    <div class="m-hd royal-bg"><div id="qpTitle" class="tmd b8 cgd trunc">🔢 4-இலக்க Quick PIN</div><button type="button" onclick="VD.closeM('quickPinModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+    <div class="m-bd">
+      <div id="qpAccLbl" class="txs b8 cr tc"></div>
+      <div id="qpDots" class="pin-dots">
+        <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+      </div>
+      <div id="qpErr" class="diag err tc hidden"></div>
+      <div class="pin-pad">
+        <button type="button" class="pin-key" onclick="VD.qpKey('1')">1</button>
+        <button type="button" class="pin-key" onclick="VD.qpKey('2')">2</button>
+        <button type="button" class="pin-key" onclick="VD.qpKey('3')">3</button>
+        <button type="button" class="pin-key" onclick="VD.qpKey('4')">4</button>
+        <button type="button" class="pin-key" onclick="VD.qpKey('5')">5</button>
+        <button type="button" class="pin-key" onclick="VD.qpKey('6')">6</button>
+        <button type="button" class="pin-key" onclick="VD.qpKey('7')">7</button>
+        <button type="button" class="pin-key" onclick="VD.qpKey('8')">8</button>
+        <button type="button" class="pin-key" onclick="VD.qpKey('9')">9</button>
+        <button type="button" class="pin-key act" onclick="VD.qpClear()">✕</button>
+        <button type="button" class="pin-key" onclick="VD.qpKey('0')">0</button>
+        <button type="button" class="pin-key act" onclick="VD.qpBack()">⌫</button>
+      </div>
+      <button type="button" id="qpUsePassBtn" onclick="VD.closeM('quickPinModal')" class="btn b-out bsm wf mt4">🔑 கடவுச்சொல் மூலம் உள்நுழைக</button>
+    </div>
+  </div>
+</div>
+
 <div id="cfModal" class="m-bg hidden" style="z-index:94" onclick="if(event.target===this)VD.closeCf()">
   <div class="m-box" style="max-width:360px">
     <div class="m-hd royal-bg"><div id="cfTitle" class="tmd b8 cgd">உறுதிப்படுத்தல்</div><button type="button" onclick="VD.closeCf()" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
@@ -929,6 +1031,7 @@ const SK = 'vasool_dairy_permanent';
 const SK_CRED = 'vasool_dairy_cred_permanent';
 const SK_FB = 'vasool_dairy_fb_permanent';
 const SK_TG = 'vasool_dairy_tg_permanent';
+const SK_QUICKAUTH = 'vasool_dairy_quickauth_permanent';
 const SK_LEGACY = ['vasool_dairy_v20','vasool_dairy_v19','vasool_dairy_v18','vasool_dairy_v17','vasool_dairy_v16','vasool_dairy_v15','vasool_dairy_db','vasool_dairy'];
 const DEV_KEY = 'vasool_dairy_dev_id';
 const LANG_KEY = 'vasool_dairy_lang';
@@ -1006,8 +1109,10 @@ const I18N = {
     col:'வசூல்', pend:'பாக்கி', paidBy:'கட்டியவர்', missBy:'கட்டாதவர்',
     prin:'அசல்', totDue:'கட்ட வேண்டியது', paid:'வசூல்', bal:'பாக்கி',
     intLbl:'வட்டி', docLbl:'டாக்', nextLbl:'⏭️ அடுத்த',
-    collect:'💵 வசூல்', hist:'📜 வரலாறு', edit:'✏️ திருத்து', reloan:'➕ மறு கடன்', renew:'🔄 புதுப்பித்தல்', nip:'⚠️ நிப்', del:'🗑️ டெலிட்',
-    subActive:'நடப்பு', subNip:'⚠️ நிப்', subClosed:'✅ முடிந்தது',
+    collect:'💵 வசூல்', hist:'📜 வரலாறு', edit:'✏️ திருத்து', reloan:'➕ மறு கடன்', renew:'🔄 புதுப்பித்தல்', nip:'⚠️ நிப்', nipDeduct:'📉 நிப் கழி', del:'🗑️ டெலிட்',
+    subActive:'நடப்பு', subNewLoans:'🆕 புதியவை', subNip:'⚠️ நிப்', subClosed:'✅ முடிந்தது',
+    typeNew:'புதிய கடன்', typeReloan:'மறுகடன்', typeRenew:'புதுப்பித்தல்',
+    loanCusts:'👥 கடன் வழங்கிய வாடிக்கையாளர்கள்',
     noActive:'நடப்பு கடன்கள் இல்லை', noRec:'பதிவுகள் இல்லை', noCust:'வாடிக்கையாளர்கள் இல்லை',
     call:'அழை', callWhich:'எந்த எண்ணுக்கு அழைக்க வேண்டும்?', num1:'📞 எண் 1:', num2:'📞 எண் 2:',
     expNew:'💸 புதிய செலவு பதிவு', expSave:'➕ செலவு சேமி',
@@ -1015,7 +1120,15 @@ const I18N = {
     accHand:'கைமாத்து', accDep:'டெபாசிட்', accBal:'பேலன்ஸ்', accPt:'பார்ட்னர்ஸ்', accRep:'ரிப்போர்ட்',
     allTime:'அனைத்து காலம்', thisYr:'இந்த வருடம்', dateRng:'நாட்கள் ரேஞ்ச்',
     tallyOk:'✅ 100% டேலி (வித்தியாசம்: ₹0)', diffLbl:'⚠️ வித்தியாசம்:',
-    adminRole:'👑 அட்மின்', staffRole:'🛵 வசூல் ஆள்'
+    adminRole:'👑 அட்மின்', staffRole:'🛵 வசூல் ஆள்',
+    bioLogin:'👆 பிங்கர் பிரிண்ட் / போன் லாக் உள்நுழைவு',
+    pinLogin:'🔢 4-இலக்க Quick PIN உள்நுழைவு',
+    qaTitle:'👆 பிங்கர் பிரிண்ட் & 🔢 4-இலக்க Quick PIN உள்நுழைவு',
+    qaAccLbl:'இணைக்க வேண்டிய கணக்கு (Account)',
+    bioRegBtn:'👆 பிங்கர் பிரிண்ட் / போன் லாக் அமை',
+    pinSaveBtn:'🔢 4-இலக்க PIN சேமி',
+    qpUsePass:'🔑 கடவுச்சொல் மூலம் உள்நுழைக',
+    qpWrong:'❌ தவறான 4-இலக்க PIN! மீண்டும் முயற்சிக்கவும்.'
   },
   en:{
     subTitle:'Vasool Dairy — Weekly Loan & Live Collection',
@@ -1033,8 +1146,10 @@ const I18N = {
     col:'Collected', pend:'Pending', paidBy:'Paid', missBy:'Unpaid',
     prin:'Principal', totDue:'Total Due', paid:'Paid', bal:'Balance',
     intLbl:'Int', docLbl:'Doc', nextLbl:'⏭️ Next',
-    collect:'💵 Collect', hist:'📜 History', edit:'✏️ Edit', reloan:'➕ Re-loan', renew:'🔄 Renew', nip:'⚠️ NIP', del:'🗑️ Delete',
-    subActive:'Active', subNip:'⚠️ NIP', subClosed:'✅ Closed',
+    collect:'💵 Collect', hist:'📜 History', edit:'✏️ Edit', reloan:'➕ Re-loan', renew:'🔄 Renew', nip:'⚠️ NIP', nipDeduct:'📉 Deduct NIP', del:'🗑️ Delete',
+    subActive:'Active', subNewLoans:'🆕 New', subNip:'⚠️ NIP', subClosed:'✅ Closed',
+    typeNew:'New Loan', typeReloan:'Re-loan', typeRenew:'Renew',
+    loanCusts:'👥 Loan Customers',
     noActive:'No active loans', noRec:'No records found', noCust:'No customers found',
     call:'Call', callWhich:'Which number would you like to call?', num1:'📞 Number 1:', num2:'📞 Number 2:',
     expNew:'💸 New Expense Entry', expSave:'➕ Save Expense',
@@ -1042,7 +1157,15 @@ const I18N = {
     accHand:'Hand Loan', accDep:'Deposits', accBal:'Balance', accPt:'Partners', accRep:'Reports',
     allTime:'All Time', thisYr:'This Year', dateRng:'Date Range',
     tallyOk:'✅ 100% Tallied (Difference: ₹0)', diffLbl:'⚠️ Difference:',
-    adminRole:'👑 Admin', staffRole:'🛵 Staff'
+    adminRole:'👑 Admin', staffRole:'🛵 Staff',
+    bioLogin:'👆 Fingerprint / Phone Lock Login',
+    pinLogin:'🔢 4-Digit Quick PIN Login',
+    qaTitle:'👆 Fingerprint & 🔢 4-Digit Quick PIN Login',
+    qaAccLbl:'Linked Account',
+    bioRegBtn:'👆 Setup Fingerprint / Phone Lock',
+    pinSaveBtn:'🔢 Save 4-Digit PIN',
+    qpUsePass:'🔑 Login with Password',
+    qpWrong:'❌ Wrong 4-digit PIN! Please try again.'
   }
 };
 
@@ -1111,7 +1234,9 @@ function demoData(){
       user:'admin', pass:'1234', pin:'0000',
       secQ:'உங்கள் தொழில் பெயர் என்ன?', secA:'vasool',
       strictDevices:false,
-      authDevices:[{id:DEVICE_ID, name:'Primary Admin Phone'}]
+      authDevices:[{id:DEVICE_ID, name:'Primary Admin Phone'}],
+      bio:{enabled:false, credId:'', role:'admin', user:'admin', name:'admin', deviceId:''},
+      quickPin:{enabled:false, pin:'', role:'admin', user:'admin', name:'admin'}
     },
     staff: [
       {id:'st_1', name:'குமார் (வசூல்)', user:'staff1', pass:'1111'}
@@ -1127,7 +1252,7 @@ function demoData(){
       {
         id:'L1', no:1, name:'செந்தில் குமார்', phone:'9842211001', altPhone:'', area:'சிங்காநல்லூர்',
         startDate:sun1, day:0, principal:10000, intPct:25, docCharge:500, weeks:10,
-        status:'active', nip:false,
+        status:'active', nip:false, loanType:'new', nipDeductions:[],
         payments:[
           {id:'p1', date:sunP1, amount:1250, by:'admin'},
           {id:'p2', date:sunP2, amount:1250, by:'admin'},
@@ -1137,7 +1262,7 @@ function demoData(){
       {
         id:'L2', no:2, name:'அருண்', phone:'9842211002', altPhone:'9944112233', area:'பீளமேடு',
         startDate:mon1, day:1, principal:10000, intPct:25, docCharge:500, weeks:10,
-        status:'active', nip:false,
+        status:'active', nip:false, loanType:'reloan', nipDeductions:[],
         payments:[
           {id:'p4', date:addDaysISO(mon1, 7), amount:1250, by:'admin'}
         ]
@@ -1145,7 +1270,7 @@ function demoData(){
       {
         id:'L3', no:3, name:'முருகன்', phone:'9842211003', altPhone:'', area:'உக்கடம்',
         startDate:wed1, day:3, principal:20000, intPct:25, docCharge:1000, weeks:10,
-        status:'active', nip:false,
+        status:'active', nip:false, loanType:'new', nipDeductions:[],
         payments:[
           {id:'p5', date:addDaysISO(wed1, 7), amount:2500, by:'admin'}
         ]
@@ -1185,7 +1310,12 @@ const S = {
   hDay: -1, // -1 = all
   lDay: -1,
   cDay: -1,
-  lSub: 'active', // active | nip | closed
+  lSub: 'active', // active | newloans | nip | closed
+  nlType: 'all', // all | new | reloan | renew
+  nlMon: null, // {m:0..11, y:2026} or null
+  nlFrom: '',
+  nlTo: '',
+  wheelTarget: 'exp', // 'exp' | 'newloans'
   accSub: 'balance', // hand | deposit | balance | partners | report
   search: {h:'', l:'', c:''},
   openCards: {},
@@ -1195,8 +1325,11 @@ const S = {
   balPer: 'all', // all | month | year | range
   balFrom: addDaysISO(todayISO(), -30),
   balTo: todayISO(),
+  showNip: true,
+  balCashOpen: false,
   repFrom: addDaysISO(todayISO(), -30),
   repTo: todayISO(),
+  qpBuf: '',
   cfFn: null
 };
 
@@ -1223,6 +1356,8 @@ function mergeDBWithDefaults(parsed){
   if(!Array.isArray(out.cred.authDevices) || !out.cred.authDevices.length){
     out.cred.authDevices = [{id:DEVICE_ID, name:'Admin Phone'}];
   }
+  out.cred.bio = Object.assign({}, def.cred.bio, (out.cred.bio || {}));
+  out.cred.quickPin = Object.assign({}, def.cred.quickPin, (out.cred.quickPin || {}));
   // Restore separately backed-up credentials/Firebase if missing or reset to default
   try{
     const savedCredRaw = SafeStore.get(SK_CRED);
@@ -1252,6 +1387,18 @@ function mergeDBWithDefaults(parsed){
       }
     }
   }catch(e){}
+  try{
+    const savedQaRaw = SafeStore.get(SK_QUICKAUTH);
+    if(savedQaRaw){
+      const sqa = JSON.parse(savedQaRaw);
+      if(sqa && sqa.bio && sqa.bio.enabled && !out.cred.bio.enabled){
+        out.cred.bio = Object.assign({}, out.cred.bio, sqa.bio);
+      }
+      if(sqa && sqa.quickPin && sqa.quickPin.enabled && !out.cred.quickPin.enabled){
+        out.cred.quickPin = Object.assign({}, out.cred.quickPin, sqa.quickPin);
+      }
+    }
+  }catch(e){}
   return out;
 }
 
@@ -1262,6 +1409,11 @@ function persistLocalOnly(){
   if(DB.cred) SafeStore.set(SK_CRED, JSON.stringify(DB.cred));
   if(DB.fb) SafeStore.set(SK_FB, JSON.stringify(DB.fb));
   if(DB.tg) SafeStore.set(SK_TG, JSON.stringify(DB.tg));
+  if(DB.cred){
+    const qaRaw = JSON.stringify({bio: DB.cred.bio||{}, quickPin: DB.cred.quickPin||{}});
+    SafeStore.set(SK_QUICKAUTH, qaRaw);
+    IDBStore.set('quickauth', qaRaw);
+  }
   IDBStore.set('db', raw);
   if(DB.cred) IDBStore.set('cred', JSON.stringify(DB.cred));
   if(DB.fb) IDBStore.set('fb', JSON.stringify(DB.fb));
@@ -1286,7 +1438,7 @@ function findSavedLocalDB(){
     if(found) return found;
   }
   // 3. Auto-scan any other vasool_dairy* / vd_* keys in localStorage
-  const skip = new Set([SK, SK_CRED, SK_FB, SK_TG, DEV_KEY, LANG_KEY]);
+  const skip = new Set([SK, SK_CRED, SK_FB, SK_TG, SK_QUICKAUTH, DEV_KEY, LANG_KEY]);
   const allK = SafeStore.keys();
   let best = null;
   for(let i = 0; i < allK.length; i++){
@@ -1336,6 +1488,7 @@ async function idbRestoreIfNeeded(){
       const idbCred = await IDBStore.get('cred');
       const idbFb = await IDBStore.get('fb');
       const idbTg = await IDBStore.get('tg');
+      const idbQa = await IDBStore.get('quickauth');
       let recovered = false;
       if(idbCred){
         try{ DB.cred = Object.assign({}, DB.cred, JSON.parse(idbCred)); recovered = true; }catch(e){}
@@ -1345,6 +1498,14 @@ async function idbRestoreIfNeeded(){
       }
       if(idbTg){
         try{ DB.tg = Object.assign({}, DB.tg, JSON.parse(idbTg)); recovered = true; }catch(e){}
+      }
+      if(idbQa){
+        try{
+          const qa = JSON.parse(idbQa);
+          if(qa.bio) DB.cred.bio = Object.assign({}, DB.cred.bio, qa.bio);
+          if(qa.quickPin) DB.cred.quickPin = Object.assign({}, DB.cred.quickPin, qa.quickPin);
+          recovered = true;
+        }catch(e){}
       }
       persistLocalOnly();
       if(recovered){
@@ -1384,6 +1545,13 @@ function loanCalc(l){
   const wks = Math.max(1, Number(l.weeks)||10);
   const inst = Math.round(totDue / wks);
   return {prin, intPct, intAmt, totDue, paid, bal, wks, inst};
+}
+
+function nipDeducted(l){
+  return (l.nipDeductions||[]).reduce((a,x)=>a+(Number(x.amount)||0), 0);
+}
+function nipDeductBySource(l, src){
+  return (l.nipDeductions||[]).filter(x=>x.source===src).reduce((a,x)=>a+(Number(x.amount)||0), 0);
 }
 
 // Paid Weeks (Green) & Unpaid Weeks (Red)
@@ -1431,7 +1599,10 @@ function applyStaticLang(){
     lblThisDev:'thisDev', hdrLogoutBtn:'logout',
     hNewLoanBtn:'newLoan', lNewLoanBtn:'newLoan',
     heroTitle:'lineStatus', hsColL:'col', hsPendL:'pend', hsPaidL:'paidBy', hsMissL:'missBy',
-    expFormTitle:'expNew', expSaveBtn:'expSave'
+    expFormTitle:'expNew', expSaveBtn:'expSave',
+    bioLoginBtn:'bioLogin', pinLoginBtn:'pinLogin',
+    qaTitle:'qaTitle', qaAccLbl:'qaAccLbl', bioRegBtn:'bioRegBtn', pinSaveBtn:'pinSaveBtn',
+    qpUsePassBtn:'qpUsePass'
   };
   Object.keys(map).forEach(id => { const el = $(id); if(el) el.textContent = t(map[id]); });
   ['hSearch','lSearch','cSearch'].forEach(id => { const el = $(id); if(el) el.placeholder = t('searchPh'); });
@@ -1499,6 +1670,24 @@ function loanCardHTML(l, ctx){
   const admin = isAdmin();
   const has2 = !!(l.altPhone && l.altPhone.trim());
 
+  const lt = l.loanType || 'new';
+  const ltBadge = (ctx==='l' && S.lSub==='newloans')
+    ? `<span class="bdg ${lt==='reloan'?'bg-i':(lt==='renew'?'bg-gld':'bg-grn')}">${lt==='reloan'?t('typeReloan'):(lt==='renew'?t('typeRenew'):t('typeNew'))}</span>`
+    : '';
+
+  const ndTot = nipDeducted(l);
+  const ndCap = nipDeductBySource(l, 'capital');
+  const ndProf = nipDeductBySource(l, 'profit');
+  const nipStrip = (l.nip && ndTot > 0) ? `
+    <div class="sub-box fcol gap4" style="background:#FFFBEB;border-color:#FCD34D">
+      <div class="txs b8 cam">📉 நிப் கழிப்பு: ${money(ndTot)} (முதல்: ${money(ndCap)} | லாபம்: ${money(ndProf)})</div>
+      ${admin ? (l.nipDeductions||[]).map(nd => `
+        <div class="flx jcb aic txs">
+          <span>${fmtDMY(nd.date)} • ${nd.source==='capital'?'💰 முதல்':'📈 லாபம்'}: <strong>${money(nd.amount)}</strong>${nd.note?' • '+esc(nd.note):''}</span>
+          <button type="button" onclick="VD.undoNipDeduct('${l.id}','${nd.id}')" class="btn b-sr bxs" style="min-height:24px;padding:2px 7px">↩️ ரத்து</button>
+        </div>`).join('') : ''}
+    </div>` : '';
+
   const payRow = (l.status !== 'closed') ? `
     <div class="dash-pay">
       <div class="flx gap6 aic">
@@ -1517,6 +1706,7 @@ function loanCardHTML(l, ctx){
             <span class="tmd b9 cr trunc">${esc(l.name)}</span>
             <span class="bdg bg-i">#${l.no}</span>
             <span class="bdg bg-p">${dayName(l.day)}</span>
+            ${ltBadge}
             ${colObj.shifted?`<span class="bdg bg-fwd">${t('nextLbl')} ${dayName(l.day)}</span>`:''}
           </div>
           <div class="flx aic gap6 mt4 fwrap txs">
@@ -1542,6 +1732,7 @@ function loanCardHTML(l, ctx){
         <div class="stat4"><div class="stat4-lbl">${t('paid')}</div><div class="stat4-val cg">${money(c.paid)}</div></div>
         <div class="stat4"><div class="stat4-lbl">${t('bal')}</div><div class="stat4-val crd">${money(c.bal)}</div></div>
       </div>
+      ${nipStrip}
       ${ctx!=='h' ? payRow : ''}
       <div class="flx gap6 fwrap aic">
         <button type="button" onclick="VD.openHist('${l.id}')" class="btn b-sp bxs">${t('hist')}</button>
@@ -1550,6 +1741,7 @@ function loanCardHTML(l, ctx){
           <button type="button" onclick="VD.openLoanModal('reloan','${l.id}')" class="btn b-tel bxs">${t('reloan')}</button>
           <button type="button" onclick="VD.openLoanModal('renew','${l.id}')" class="btn b-amb bxs">${t('renew')}</button>
           <button type="button" onclick="VD.toggleNip('${l.id}')" class="btn b-sa bxs">${t('nip')}</button>
+          ${l.nip ? `<button type="button" onclick="VD.openNipDeduct('${l.id}')" class="btn b-sa bxs">${t('nipDeduct')}</button>` : ''}
           <span class="wk-box wk-paid" title="Paid Weeks">${wk.paidWeeks}</span>
           <span class="wk-box wk-unpaid" title="Unpaid Weeks">${wk.unpaidWeeks}</span>
           <button type="button" onclick="VD.askDelLoan('${l.id}')" class="btn b-sr bxs">${t('del')}</button>
@@ -1591,6 +1783,20 @@ function filterLoans(list, dayFilter, q){
     }
     return true;
   });
+}
+
+function getNewLoansPool(){
+  let list = DB.loans.slice();
+  if(S.nlType !== 'all'){
+    list = list.filter(l => (l.loanType || 'new') === S.nlType);
+  }
+  if(S.nlFrom || S.nlTo){
+    list = list.filter(l => (!S.nlFrom || l.startDate >= S.nlFrom) && (!S.nlTo || l.startDate <= S.nlTo));
+  } else if(S.nlMon){
+    const targetYM = S.nlMon.y + '-' + pad(S.nlMon.m + 1);
+    list = list.filter(l => (l.startDate||'').slice(0,7) === targetYM);
+  }
+  return list;
 }
 
 function updateExpandBtn(ctx, list){
@@ -1642,13 +1848,82 @@ function renderHome(){
 function renderLoans(){
   updateAutoUI();
   const cAct = DB.loans.filter(l=>l.status==='active'&&!l.nip).length;
+  const cNew = DB.loans.length;
   const cNip = DB.loans.filter(l=>l.status==='active'&&l.nip).length;
   const cCls = DB.loans.filter(l=>l.status==='closed').length;
   $('lSubTabs').innerHTML = [
     ['active', `${t('subActive')} (${cAct})`],
+    ['newloans', `${t('subNewLoans')} (${cNew})`],
     ['nip', `${t('subNip')} (${cNip})`],
     ['closed', `${t('subClosed')} (${cCls})`]
   ].map(x => `<button type="button" class="seg-b ${S.lSub===x[0]?'active':''}" onclick="VD.setLSub('${x[0]}')">${x[1]}</button>`).join('');
+
+  const isNewTab = S.lSub === 'newloans';
+  $('lDateBox').classList.toggle('hidden', isNewTab);
+  $('lNewFilters').classList.toggle('hidden', !isNewTab);
+
+  if(isNewTab){
+    const basePool = filterLoans(getNewLoansPool(), -1, S.search.l);
+    const counts = {};
+    basePool.forEach(l => { const d = Number(l.day)||0; counts[d] = (counts[d]||0) + 1; });
+    renderDayPills('lDayPills', S.lDay, 'setLDay', counts);
+
+    const shown = S.lDay === -1 ? basePool : basePool.filter(l => Number(l.day) === S.lDay);
+    const uniqCusts = new Set(shown.map(l => (l.name||'').trim().toLowerCase()).filter(Boolean)).size;
+    const sumPrin = shown.reduce((a,l) => a + (Number(l.principal)||0), 0);
+
+    $('lNewFilters').innerHTML = `
+      <div class="seg g4">
+        <button type="button" class="seg-b ${S.nlType==='all'?'active':''}" onclick="VD.setNlType('all')">${t('all')}</button>
+        <button type="button" class="seg-b ${S.nlType==='new'?'active':''}" onclick="VD.setNlType('new')">${t('typeNew')}</button>
+        <button type="button" class="seg-b ${S.nlType==='reloan'?'active':''}" onclick="VD.setNlType('reloan')">${t('typeReloan')}</button>
+        <button type="button" class="seg-b ${S.nlType==='renew'?'active':''}" onclick="VD.setNlType('renew')">${t('typeRenew')}</button>
+      </div>
+      <div>
+        <label class="lbl">மாதம் / வருடம் (Holo Wheel)</label>
+        <button type="button" onclick="VD.openMonthWheel('newloans')" class="dmy-box">
+          <span>🗓️</span>
+          <span class="dmy-val ${S.nlMon?'':'empty'}">${S.nlMon?(monName(S.nlMon.m)+' '+S.nlMon.y):t('allMons')}</span>
+        </button>
+      </div>
+      <div class="sub-box fcol gap6">
+        <div class="flx jcb aic gap6">
+          <span class="txs b8 cr">📆 நாட்கள் ரேஞ்ச் (Date Range)</span>
+          ${(S.nlFrom||S.nlTo)?`<button type="button" onclick="VD.clrNlRange()" class="btn b-sr bxs">✖️ அழி</button>`:''}
+        </div>
+        <div class="g2">
+          <div><label class="lbl">தொடக்கம் (From)</label><div class="dmy-box"><span>📅</span><span class="dmy-val ${S.nlFrom?'':'empty'}" id="disp_nlFrom">${S.nlFrom?fmtDMY(S.nlFrom):'தேதி தேர்வு'}</span><input type="date" id="nlFrom" class="dmy-native" value="${esc(S.nlFrom)}"></div></div>
+          <div><label class="lbl">முடிவு (To)</label><div class="dmy-box"><span>📅</span><span class="dmy-val ${S.nlTo?'':'empty'}" id="disp_nlTo">${S.nlTo?fmtDMY(S.nlTo):'தேதி தேர்வு'}</span><input type="date" id="nlTo" class="dmy-native" value="${esc(S.nlTo)}"></div></div>
+        </div>
+      </div>
+      <div class="g3">
+        <div class="stat"><div class="txs cm b7">கடன்கள்</div><div class="tsm b9 cr mt4">${shown.length}</div></div>
+        <div class="stat"><div class="txs cm b7">வாடிக்கையாளர்</div><div class="tsm b9 cg mt4">${uniqCusts}</div></div>
+        <div class="stat"><div class="txs cm b7">மொத்த அசல்</div><div class="tsm b9 mt4">${money(sumPrin)}</div></div>
+      </div>`;
+
+    $('nlFrom').onchange = () => { S.nlFrom = $('nlFrom').value; S.nlMon = null; renderLoans(); };
+    $('nlTo').onchange = () => { S.nlTo = $('nlTo').value; S.nlMon = null; renderLoans(); };
+
+    updateExpandBtn('l', shown);
+    if(!shown.length){
+      $('lList').innerHTML = `<div class="card tc cm tsm">${t('noRec')}</div>`;
+      return;
+    }
+    if(S.lDay === -1){
+      let html = '';
+      for(let d=0; d<7; d++){
+        const grp = shown.filter(l => Number(l.day) === d);
+        if(!grp.length) continue;
+        html += `<div class="cust-day-hdr"><span>📅 ${dayName(d)}</span><span>${grp.length}</span></div>`;
+        html += grp.map(l => loanCardHTML(l, 'l')).join('');
+      }
+      $('lList').innerHTML = html;
+    } else {
+      $('lList').innerHTML = shown.map(l => loanCardHTML(l, 'l')).join('');
+    }
+    return;
+  }
 
   renderDayPills('lDayPills', S.lDay, 'setLDay');
   const pool = DB.loans.filter(l => {
@@ -1959,20 +2234,44 @@ function inPeriod(iso, per, from, to){
 function renderBalanceSheet(){
   const per = S.balPer, f = S.balFrom, to = S.balTo;
 
-  // Consistent Accrual-Basis Balance Sheet => ALWAYS 100% Tallied (Diff = ₹0)
-  let loanPrin = 0, loanInt = 0, loanDoc = 0, loanCol = 0;
+  const loansInPer = DB.loans.filter(l => inPeriod(l.startDate, per, f, to));
+  const loanCustCount = new Set(loansInPer.map(l => (l.name||'').trim().toLowerCase()).filter(Boolean)).size;
+
+  // Regular vs NIP Loan Calculations
+  let regPrin = 0, regInt = 0, regDoc = 0, regCol = 0;
+  let nipPrin = 0, nipInt = 0, nipDoc = 0, nipCol = 0;
+  let nipDedCap = 0, nipDedProf = 0;
+
   DB.loans.forEach(l => {
     const c = loanCalc(l);
+    const isNip = !!l.nip;
     if(inPeriod(l.startDate, per, f, to)){
-      loanPrin += c.prin;
-      loanInt += c.intAmt;
-      loanDoc += Number(l.docCharge)||0;
+      if(isNip){
+        nipPrin += c.prin; nipInt += c.intAmt; nipDoc += Number(l.docCharge)||0;
+      } else {
+        regPrin += c.prin; regInt += c.intAmt; regDoc += Number(l.docCharge)||0;
+      }
     }
     (l.payments||[]).forEach(p => {
-      if(inPeriod(p.date, per, f, to)) loanCol += Number(p.amount)||0;
+      if(inPeriod(p.date, per, f, to)){
+        if(isNip) nipCol += Number(p.amount)||0;
+        else regCol += Number(p.amount)||0;
+      }
     });
+    if(isNip){
+      (l.nipDeductions||[]).forEach(nd => {
+        if(inPeriod(nd.date, per, f, to)){
+          if(nd.source === 'capital') nipDedCap += Number(nd.amount)||0;
+          else nipDedProf += Number(nd.amount)||0;
+        }
+      });
+    }
   });
-  const loanReceivable = (loanPrin + loanInt) - loanCol;
+
+  const regReceivable = (regPrin + regInt) - regCol;
+  const nipGrossBal = (nipPrin + nipInt) - nipCol;
+  const nipDedTot = nipDedCap + nipDedProf;
+  const nipNetBal = nipGrossBal - nipDedTot;
 
   let handGiven = 0, handTaken = 0;
   DB.handLoans.forEach(h => {
@@ -2003,13 +2302,22 @@ function renderBalanceSheet(){
 
   const expTot = DB.expenses.filter(e=>inPeriod(e.date, per, f, to)).reduce((a,e)=>a+(Number(e.amount)||0),0);
 
-  const cashInHand = ptCap + depHeld + handTaken - handGiven - loanPrin + loanDoc + loanCol - expTot - depIntPaid - ptProfDraw;
-  const netProfit = loanInt + loanDoc - expTot - depIntPaid;
-  const retainedProfit = netProfit - ptProfDraw;
+  const cashInHand = ptCap + depHeld + handTaken - handGiven - (regPrin + nipPrin) + (regDoc + nipDoc) + (regCol + nipCol) - expTot - depIntPaid - ptProfDraw;
 
-  const totalAssets = cashInHand + loanReceivable + handGiven;
-  const totalLiabCap = ptCap + depHeld + handTaken + retainedProfit;
-  const diff = totalAssets - totalLiabCap;
+  // Section 1: Assets & Receivables (A)
+  const shownNip = S.showNip ? nipNetBal : 0;
+  const totalA = cashInHand + regReceivable + shownNip + handGiven;
+
+  // Section 2: Capital & Liabilities (B)
+  const totalB = ptCap - nipDedCap + depHeld + handTaken;
+
+  // Section 3: Profit & Loss (C)
+  const hiddenNipAdj = S.showNip ? 0 : nipNetBal;
+  const netProfit = (regInt + nipInt) + (regDoc + nipDoc) - expTot - depIntPaid - nipDedProf - hiddenNipAdj;
+  const totalC = netProfit - ptProfDraw;
+
+  const totalBC = totalB + totalC;
+  const diff = totalA - totalBC;
 
   $('accBody').innerHTML = `
     <div class="card fcol gap8">
@@ -2024,27 +2332,84 @@ function renderBalanceSheet(){
           <div><label class="lbl">From</label><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_balFrom"></span><input type="date" id="balFrom" class="dmy-native"></div></div>
           <div><label class="lbl">To</label><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_balTo"></span><input type="date" id="balTo" class="dmy-native"></div></div>
         </div>`:''}
-      <div class="diag ${diff===0?'ok':'err'} tc">
-        ${diff===0 ? t('tallyOk') : (t('diffLbl')+' '+money(diff))}
+
+      <div class="flx jcb aic gap8 fwrap">
+        <div class="sub-box flx aic gap8 f1" style="background:var(--p50);border-color:#C4B5FD">
+          <div class="txl b9 cr" style="font-size:24px;min-width:34px;text-align:center">${loanCustCount}</div>
+          <div>
+            <div class="txs b8 cr">${t('loanCusts')}</div>
+            <div class="txs cm">மொத்த கடன்கள்: <strong>${loansInPer.length}</strong></div>
+          </div>
+        </div>
+        <button type="button" onclick="VD.toggleBalNip()" class="btn ${S.showNip?'b-grn':'b-out'} bsm s0">
+          ${S.showNip?'👁️ நிப் காட்டு (NIP ON)':'🙈 நிப் மறை (NIP OFF)'}
+        </button>
       </div>
     </div>
 
+    <!-- பிரிவு 1 — சொத்துக்கள் & வரவுகள் (A) -->
     <div class="rep-box">
-      <div class="rep-h"><span>🏦 சொத்துக்கள் (Assets)</span><span>${money(totalAssets)}</span></div>
-      <div class="rep-r"><span>💵 கையில் உள்ள பணம் (Cash in Hand)</span><span class="${cashInHand>=0?'cg':'crd'}">${money(cashInHand)}</span></div>
-      <div class="rep-r"><span>📋 வசூலாக வேண்டிய கடன் பாக்கி</span><span class="cr">${money(loanReceivable)}</span></div>
+      <div class="rep-h"><span>பிரிவு 1 — சொத்துக்கள் &amp; வரவுகள் (A)</span><span>${money(totalA)}</span></div>
+      <div class="rep-r" style="cursor:pointer" onclick="VD.toggleBalCash()">
+        <span>💵 கையில் உள்ள பணம் (Cash in Hand) <span class="txs cr">${S.balCashOpen?'▲':'▼'}</span></span>
+        <span class="${cashInHand>=0?'cg':'crd'}">${money(cashInHand)}</span>
+      </div>
+      ${S.balCashOpen ? `
+        <div class="sub-box txs cm" style="margin:0 10px 8px;line-height:1.55">
+          <div class="b8 cr" style="margin-bottom:3px">🧮 கையில் பணம் கணக்கீடு:</div>
+          <div>+ முதல் (${money(ptCap)}) + டெபாசிட் (${money(depHeld)}) + கைமாத்து வாங்கியது (${money(handTaken)}) + டாக் (${money(regDoc+nipDoc)}) + வசூல் (${money(regCol+nipCol)})</div>
+          <div>− கடன் அசல் (${money(regPrin+nipPrin)}) − கைமாத்து கொடுத்தது (${money(handGiven)}) − செலவு (${money(expTot)}) − டெபாசிட் வட்டி (${money(depIntPaid)}) − பார்ட்னர் லாபம் எடுத்தல் (${money(ptProfDraw)}) = <strong class="cr">${money(cashInHand)}</strong></div>
+        </div>` : ''}
+      <div class="rep-r"><span>📋 நடப்பு கடன் பாக்கி</span><span class="cr">${money(regReceivable)}</span></div>
+      ${S.showNip ? `
+        <div class="rep-r">
+          <div>
+            <div class="cam">⚠️ நிப் கடன் பாக்கி</div>
+            ${nipDedTot>0?`<div class="txs cm" style="font-weight:600">மொத்த நிப்: ${money(nipGrossBal)} • கழிப்பு: -${money(nipDedTot)}</div>`:''}
+          </div>
+          <span class="cam">${money(nipNetBal)}</span>
+        </div>` : `
+        <div class="rep-r" style="background:#FFFBEB">
+          <span class="txs cm">🙈 நிப் பாக்கி மறைக்கப்பட்டுள்ளது (${money(nipNetBal)})</span>
+          <span class="txs cm">₹0</span>
+        </div>`}
       <div class="rep-r"><span>🤝 கைமாத்து கொடுத்தது</span><span>${money(handGiven)}</span></div>
-      <div class="rep-r rep-sub"><span>மொத்த சொத்துக்கள்</span><span>${money(totalAssets)}</span></div>
+      <div class="rep-r rep-sub"><span>மொத்த பிரிவு 1 (A)</span><span>${money(totalA)}</span></div>
     </div>
 
+    <!-- பிரிவு 2 — முதல் & பொறுப்புகள் (B) -->
     <div class="rep-box">
-      <div class="rep-h"><span>⚖️ பொறுப்புகள் &amp; முதலீடு (Liabilities &amp; Capital)</span><span>${money(totalLiabCap)}</span></div>
+      <div class="rep-h"><span>பிரிவு 2 — முதல் &amp; பொறுப்புகள் (B)</span><span>${money(totalB)}</span></div>
       <div class="rep-r"><span>👥 பார்ட்னர் நிகர முதலீடு</span><span class="cr">${money(ptCap)}</span></div>
+      ${nipDedCap>0?`<div class="rep-r"><span>📉 நிப் அசல்/முதல் கழிப்பு (-)</span><span class="crd">-${money(nipDedCap)}</span></div>`:''}
       <div class="rep-r"><span>🏦 டெபாசிட் பாக்கி</span><span>${money(depHeld)}</span></div>
       <div class="rep-r"><span>🤝 கைமாத்து வாங்கியது</span><span>${money(handTaken)}</span></div>
-      <div class="rep-r"><span>📈 நிகர லாபம் (வட்டி + டாக் - செலவு - டெ.வட்டி)</span><span class="cg">${money(netProfit)}</span></div>
+      <div class="rep-r rep-sub"><span>மொத்த பிரிவு 2 (B)</span><span>${money(totalB)}</span></div>
+    </div>
+
+    <!-- பிரிவு 3 — லாப நஷ்டக் கணக்கு (C) -->
+    <div class="rep-box">
+      <div class="rep-h"><span>பிரிவு 3 — லாப நஷ்டக் கணக்கு (C)</span><span>${money(totalC)}</span></div>
+      <div class="rep-r"><span>📈 வட்டி வருமானம்</span><span class="cg">${money(regInt + nipInt)}</span></div>
+      <div class="rep-r"><span>📄 டாக் கட்டண வருமானம்</span><span class="cg">${money(regDoc + nipDoc)}</span></div>
+      <div class="rep-r"><span>💸 செலவுகள் (-)</span><span class="crd">-${money(expTot)}</span></div>
+      <div class="rep-r"><span>🏦 டெபாசிட் வட்டி (-)</span><span class="crd">-${money(depIntPaid)}</span></div>
+      ${nipDedProf>0?`<div class="rep-r"><span>📉 நிப் லாபக் கழிப்பு (-)</span><span class="crd">-${money(nipDedProf)}</span></div>`:''}
+      ${(!S.showNip && nipNetBal!==0)?`<div class="rep-r"><span>🙈 மறைக்கப்பட்ட நிப் ஒதுக்கீடு (-)</span><span class="cam">-${money(nipNetBal)}</span></div>`:''}
+      <div class="rep-r rep-prof"><span>🏆 நிகர லாபம்</span><span>${money(netProfit)}</span></div>
       <div class="rep-r"><span>💸 பார்ட்னர் லாபம் எடுத்தல் (-)</span><span class="crd">-${money(ptProfDraw)}</span></div>
-      <div class="rep-r rep-prof"><span>மொத்த பொறுப்புகள் &amp; முதலீடு</span><span>${money(totalLiabCap)}</span></div>
+      <div class="rep-r rep-sub"><span>மொத்த பிரிவு 3 (C — தக்கவைத்த லாபம்)</span><span>${money(totalC)}</span></div>
+    </div>
+
+    <!-- தெளிவான 100% டேலி சரிபார்ப்பு பெட்டி -->
+    <div class="card fcol gap6" style="border-color:${diff===0?'#34D399':'#F87171'};background:${diff===0?'#ECFDF5':'#FEF2F2'}">
+      <div class="g2">
+        <div class="stat"><div class="txs cm b7">பிரிவு 1 (A)</div><div class="tsm b9 cr mt4">${money(totalA)}</div></div>
+        <div class="stat"><div class="txs cm b7">பிரிவு 2 (B) + பிரிவு 3 (C)</div><div class="tsm b9 cr mt4">${money(totalBC)}</div></div>
+      </div>
+      <div class="tc tsm b9 ${diff===0?'cg':'crd'}">
+        வித்தியாசம் (A − (B + C)): ${money(diff)} ${diff===0?'✅ 100% டேலி':'⚠️ சரிபார்க்கவும்'}
+      </div>
     </div>`;
 
   if(per==='range'){
@@ -2110,9 +2475,11 @@ function renderReports(){
   const days = Math.max(1, Math.floor((parseISO(to) - parseISO(f)) / 86400000) + 1);
 
   let loansGiven = 0, intIncome = 0, docIncome = 0, colTotal = 0;
+  const loansInRange = [];
   DB.loans.forEach(l => {
     const c = loanCalc(l);
     if(inPeriod(l.startDate, 'range', f, to)){
+      loansInRange.push(l);
       loansGiven += c.prin;
       intIncome += c.intAmt;
       docIncome += Number(l.docCharge)||0;
@@ -2121,6 +2488,7 @@ function renderReports(){
       if(inPeriod(p.date, 'range', f, to)) colTotal += Number(p.amount)||0;
     });
   });
+  const repCustCount = new Set(loansInRange.map(l => (l.name||'').trim().toLowerCase()).filter(Boolean)).size;
   const expTot = DB.expenses.filter(e=>inPeriod(e.date,'range',f,to)).reduce((a,e)=>a+(Number(e.amount)||0),0);
   const netProfit = intIncome + docIncome - expTot;
 
@@ -2140,6 +2508,15 @@ function renderReports(){
         <button type="button" onclick="VD.setRepPreset(29)" class="btn b-sp bxs">30 நாட்கள்</button>
       </div>
     </div>
+
+    <div class="card flx aic gap10" style="background:var(--p50);border-color:#C4B5FD">
+      <div class="txl b9 cr" style="font-size:28px;min-width:42px;text-align:center">${repCustCount}</div>
+      <div>
+        <div class="tsm b8 cr">${t('loanCusts')}</div>
+        <div class="txs cm">இக்காலத்தில் வழங்கிய கடன்கள்: <strong>${loansInRange.length}</strong></div>
+      </div>
+    </div>
+
     <div class="rep-box">
       <div class="rep-h"><span>📊 ரிப்போர்ட் சுருக்கம்</span><span>${fmtDMY(f)} – ${fmtDMY(to)}</span></div>
       <div class="rep-r"><span>💳 வழங்கிய கடன்கள் (அசல்)</span><span class="cr">${money(loansGiven)}</span></div>
@@ -2211,6 +2588,108 @@ function renderBackup(){
     tab.textContent = DB.tg.autoBackup ? '⚡ ON' : '🔓 OFF';
     tab.className = 'btn ' + (DB.tg.autoBackup ? 'b-grn' : 'b-out') + ' bxs';
   }
+
+  // Biometric & 4-Digit Quick PIN UI
+  const sel = $('qaAccountSel');
+  if(sel){
+    const opts = [{val:'admin:'+(DB.cred.user||'admin'), lbl:`👑 அட்மின் (${DB.cred.user||'admin'})`}];
+    (DB.staff||[]).forEach(st => opts.push({val:'staff:'+st.user, lbl:`🛵 ${st.name} (${st.user})`}));
+    const curVal = sel.value;
+    sel.innerHTML = opts.map(o => `<option value="${esc(o.val)}">${esc(o.lbl)}</option>`).join('');
+    if(curVal && opts.some(o => o.val === curVal)) sel.value = curVal;
+  }
+  const bio = DB.cred.bio || {};
+  const bioOn = !!(bio.enabled && bio.credId);
+  if($('bioStatusBadge')){
+    $('bioStatusBadge').textContent = bioOn ? '🟢 ON' : '⚪ OFF';
+    $('bioStatusBadge').className = 'bdg ' + (bioOn ? 'bg-grn' : 'bg-p');
+  }
+  if($('bioStatusTxt')){
+    $('bioStatusTxt').textContent = bioOn
+      ? (getLang()==='en' ? `Active for: ${bio.name || bio.user} (${bio.role})` : `இயக்கம்: ${bio.name || bio.user} (${bio.role==='admin'?'அட்மின்':'வசூல் ஆள்'})`)
+      : (getLang()==='en' ? 'Not configured on this phone' : 'இந்த மொபைலில் அமைக்கப்படவில்லை');
+  }
+  if($('bioDelBtn')) $('bioDelBtn').classList.toggle('hidden', !bioOn);
+
+  const qp = DB.cred.quickPin || {};
+  const qpOn = !!(qp.enabled && qp.pin && qp.pin.length === 4);
+  if($('pinStatusBadge')){
+    $('pinStatusBadge').textContent = qpOn ? '🟢 ON' : '⚪ OFF';
+    $('pinStatusBadge').className = 'bdg ' + (qpOn ? 'bg-grn' : 'bg-p');
+  }
+  if($('pinStatusTxt')){
+    $('pinStatusTxt').textContent = qpOn
+      ? (getLang()==='en' ? `Active for: ${qp.name || qp.user} (${qp.role})` : `இயக்கம்: ${qp.name || qp.user} (${qp.role==='admin'?'அட்மின்':'வசூல் ஆள்'})`)
+      : (getLang()==='en' ? 'Not set' : 'அமைக்கப்படவில்லை');
+  }
+  if($('pinDelBtn')) $('pinDelBtn').classList.toggle('hidden', !qpOn);
+}
+
+/* ==================== BIOMETRIC (WEBAUTHN) & QUICK PIN HELPERS ==================== */
+function bufToB64Url(buf){
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for(let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function b64UrlToUint8(str){
+  const padStr = str.replace(/-/g,'+').replace(/_/g,'/') + '==='.slice((str.length + 3) % 4);
+  const bin = atob(padStr);
+  const out = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function randomBytes(n){
+  const arr = new Uint8Array(n);
+  if(window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(arr);
+  else { for(let i=0;i<n;i++) arr[i] = Math.floor(Math.random()*256); }
+  return arr;
+}
+function getSelectedQaAccount(){
+  const raw = ($('qaAccountSel') ? $('qaAccountSel').value : '') || ('admin:' + (DB.cred.user||'admin'));
+  const idx = raw.indexOf(':');
+  const role = idx > -1 ? raw.slice(0, idx) : 'admin';
+  const user = idx > -1 ? raw.slice(idx + 1) : (DB.cred.user||'admin');
+  if(role === 'staff'){
+    const st = (DB.staff||[]).find(x => x.user === user);
+    return {role:'staff', user, name: st ? st.name : user};
+  }
+  return {role:'admin', user: DB.cred.user||'admin', name: DB.cred.user||'admin'};
+}
+function completeQuickLogin(role, user, name){
+  $('loginErrBox').classList.add('hidden');
+  $('devBlockBox').classList.add('hidden');
+  if(role === 'admin'){
+    if(DB.cred.strictDevices){
+      const ok = (DB.cred.authDevices||[]).some(d => d.id === DEVICE_ID);
+      if(!ok){
+        $('devBlockId').textContent = DEVICE_ID;
+        $('devBlockBox').classList.remove('hidden');
+        return false;
+      }
+    }
+    S.session = {role:'admin', user: DB.cred.user||user, name: DB.cred.user||name};
+  } else {
+    const st = (DB.staff||[]).find(x => x.user === user);
+    if(!st){
+      toast(getLang()==='en' ? '❌ Linked staff account no longer exists' : '❌ இணைக்கப்பட்ட வசூல் ஆள் கணக்கு நீக்கப்பட்டுவிட்டது', 'err');
+      return false;
+    }
+    S.session = {role:'staff', user: st.user, name: st.name};
+  }
+  S.tab = 'home';
+  $('loginScreen').style.display = 'none';
+  $('appShell').style.display = 'flex';
+  renderAll();
+  toast('✅ ' + (role==='admin' ? (getLang()==='en'?'Welcome Admin!':'அட்மின் உள்நுழைவு வெற்றி!') : S.session.name));
+  return true;
+}
+function renderQpDots(isErr){
+  const dots = document.querySelectorAll('#qpDots .pin-dot');
+  dots.forEach((d, i) => {
+    d.classList.toggle('filled', i < S.qpBuf.length);
+    d.classList.toggle('err', !!isErr);
+  });
 }
 
 /* ==================== FIREBASE REST SYNC ==================== */
@@ -2442,8 +2921,9 @@ function buildHoloWheels(){
   wm.onscroll = syncHolo;
   wy.onscroll = syncHolo;
 
-  const initM = S.expMon ? S.expMon.m : new Date().getMonth();
-  const initY = S.expMon ? S.expMon.y : curY;
+  const curSel = S.wheelTarget === 'newloans' ? S.nlMon : S.expMon;
+  const initM = curSel ? curSel.m : new Date().getMonth();
+  const initY = curSel ? curSel.y : curY;
   const yi = Math.max(0, yrs.indexOf(initY));
   wm.scrollTop = initM * 48;
   wy.scrollTop = yi * 48;
@@ -2615,8 +3095,12 @@ window.VD = {
   setLDay(d){ S.lDay = d; renderLoans(); },
   setCDay(d){ S.cDay = d; renderCustomers(); },
   setLSub(s){ S.lSub = s; renderLoans(); },
+  setNlType(tp){ S.nlType = tp; renderLoans(); },
+  clrNlRange(){ S.nlFrom = ''; S.nlTo = ''; renderLoans(); },
   setAccSub(s){ S.accSub = s; renderAccounts(); },
   setBalPer(p){ S.balPer = p; renderBalanceSheet(); },
+  toggleBalNip(){ S.showNip = !S.showNip; renderBalanceSheet(); },
+  toggleBalCash(){ S.balCashOpen = !S.balCashOpen; renderBalanceSheet(); },
   setRepPreset(daysBack){
     const td = todayISO();
     S.repTo = td;
@@ -2659,7 +3143,9 @@ window.VD = {
     }
     const pool = ctx==='h'
       ? DB.loans.filter(l=>l.status==='active')
-      : DB.loans.filter(l=>S.lSub==='active'?(l.status==='active'&&!l.nip):S.lSub==='nip'?(l.status==='active'&&l.nip):l.status==='closed');
+      : (S.lSub==='newloans'
+          ? getNewLoansPool()
+          : DB.loans.filter(l=>S.lSub==='active'?(l.status==='active'&&!l.nip):S.lSub==='nip'?(l.status==='active'&&l.nip):l.status==='closed'));
     const shown = filterLoans(pool, ctx==='h'?S.hDay:S.lDay, S.search[ctx]);
     const allOpen = shown.length > 0 && shown.every(l => !!S.openCards[ctx+'_'+l.id]);
     shown.forEach(l => { S.openCards[ctx+'_'+l.id] = !allOpen; });
@@ -2804,7 +3290,8 @@ window.VD = {
         if(old) old.status = 'closed';
       }
       const nextNo = DB.loans.reduce((m,x)=>Math.max(m, Number(x.no)||0), 0) + 1;
-      DB.loans.push(Object.assign({id:uid('L'), no:nextNo, status:'active', nip:false, payments:[]}, obj));
+      const loanType = mode==='reloan' ? 'reloan' : (mode==='renew' ? 'renew' : 'new');
+      DB.loans.push(Object.assign({id:uid('L'), no:nextNo, status:'active', nip:false, loanType, nipDeductions:[], payments:[]}, obj));
     }
     saveDB();
     VD.closeM('loanModal');
@@ -2817,6 +3304,53 @@ window.VD = {
     l.nip = !l.nip;
     saveDB();
     toast(l.nip ? '⚠️ நிப் பட்டியலுக்கு மாற்றப்பட்டது' : '✅ நடப்பு பட்டியலுக்கு மாற்றப்பட்டது');
+    renderAll();
+  },
+  openNipDeduct(loanId){
+    if(!isAdmin()) return;
+    const l = DB.loans.find(x=>x.id===loanId);
+    if(!l) return;
+    const c = loanCalc(l);
+    const ded = nipDeducted(l);
+    const rem = Math.max(0, c.bal - ded);
+    $('ndLoanId').value = l.id;
+    $('ndTitle').textContent = `📉 நிப் கழிப்பு — ${l.name}`;
+    $('ndInfo').textContent = `${l.name} (#${l.no}) • பாக்கி: ${money(c.bal)} • கழித்தது: ${money(ded)} • மீதி நிப்: ${money(rem)}`;
+    VD.setNdSrc('capital');
+    setDMY('ndDate', todayISO());
+    $('ndAmt').value = rem > 0 ? rem : '';
+    $('ndNote').value = '';
+    VD.openM('nipDeductModal');
+  },
+  setNdSrc(src){
+    $('ndSource').value = src;
+    $('ndSrcCap').classList.toggle('active', src==='capital');
+    $('ndSrcProf').classList.toggle('active', src==='profit');
+  },
+  submitNipDeduct(){
+    const l = DB.loans.find(x=>x.id===$('ndLoanId').value);
+    const amt = Number($('ndAmt').value)||0;
+    if(!l || amt <= 0){ toast('❌ சரியான தொகை உள்ளிடவும்', 'err'); return; }
+    if(!Array.isArray(l.nipDeductions)) l.nipDeductions = [];
+    l.nipDeductions.push({
+      id: uid('nd'),
+      date: $('ndDate').value || todayISO(),
+      source: $('ndSource').value === 'profit' ? 'profit' : 'capital',
+      amount: amt,
+      note: ($('ndNote').value||'').trim()
+    });
+    saveDB();
+    VD.closeM('nipDeductModal');
+    toast('✅ நிப் கழிப்பு சேமிக்கப்பட்டது');
+    renderAll();
+  },
+  undoNipDeduct(loanId, ndId){
+    if(!isAdmin()) return;
+    const l = DB.loans.find(x=>x.id===loanId);
+    if(!l || !Array.isArray(l.nipDeductions)) return;
+    l.nipDeductions = l.nipDeductions.filter(x=>x.id!==ndId);
+    saveDB();
+    toast('↩️ நிப் கழிப்பு ரத்து செய்யப்பட்டது');
     renderAll();
   },
   askDelLoan(loanId){
@@ -2929,19 +3463,36 @@ window.VD = {
     toast('🗑️ செலவு நீக்கப்பட்டது');
   },
   openExpMonth(){
+    VD.openMonthWheel('exp');
+  },
+  openMonthWheel(target){
+    S.wheelTarget = target || 'exp';
     VD.openM('expMonthModal');
     setTimeout(buildHoloWheels, 30);
   },
   applyExpMonth(){
-    S.expMon = {m: holoM, y: holoY};
-    S.expFrom = ''; S.expTo = '';
-    VD.closeM('expMonthModal');
-    renderExpenses();
+    if(S.wheelTarget === 'newloans'){
+      S.nlMon = {m: holoM, y: holoY};
+      S.nlFrom = ''; S.nlTo = '';
+      VD.closeM('expMonthModal');
+      renderLoans();
+    } else {
+      S.expMon = {m: holoM, y: holoY};
+      S.expFrom = ''; S.expTo = '';
+      VD.closeM('expMonthModal');
+      renderExpenses();
+    }
   },
   clrExpMonth(){
-    S.expMon = null;
-    VD.closeM('expMonthModal');
-    renderExpenses();
+    if(S.wheelTarget === 'newloans'){
+      S.nlMon = null;
+      VD.closeM('expMonthModal');
+      renderLoans();
+    } else {
+      S.expMon = null;
+      VD.closeM('expMonthModal');
+      renderExpenses();
+    }
   },
   clrExpRange(){
     S.expFrom = ''; S.expTo = '';
@@ -3117,6 +3668,151 @@ window.VD = {
     saveDB();
     syncLoginUI();
     toast('✅ பாதுகாப்பு அமைப்புகள் சேமிக்கப்பட்டன');
+  },
+  async registerBiometric(){
+    const wb = $('bioWarnBox');
+    if(wb) wb.classList.add('hidden');
+    const isSecure = (window.isSecureContext && (location.protocol === 'https:' || location.hostname === 'localhost'));
+    if(!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.create || !isSecure){
+      const msg = getLang()==='en'
+        ? '⚠️ Fingerprint / Phone Lock requires Chrome on HTTPS (GitHub Pages / PWA). For WebView APK or file://, use the 4-Digit Quick PIN below!'
+        : '⚠️ பிங்கர் பிரிண்ட் / போன் லாக் Chrome HTTPS (GitHub Pages / PWA)-இல் மட்டுமே வேலை செய்யும். WebView APK-க்கு கீழே உள்ள 4-இலக்க Quick PIN பயன்படுத்தவும்!';
+      if(wb){ wb.textContent = msg; wb.classList.remove('hidden'); }
+      toast(msg, 'warn');
+      return;
+    }
+    try{
+      const acc = getSelectedQaAccount();
+      const rp = (location.hostname && location.hostname !== 'localhost' && !/^\d+\.\d+\.\d+\.\d+$/.test(location.hostname))
+        ? {name:'Vasool Dairy', id:location.hostname}
+        : {name:'Vasool Dairy'};
+      const cred = await navigator.credentials.create({
+        publicKey:{
+          challenge: randomBytes(32),
+          rp,
+          user:{
+            id: new TextEncoder().encode(acc.role + ':' + acc.user + ':' + DEVICE_ID),
+            name: acc.user,
+            displayName: acc.name
+          },
+          pubKeyCredParams:[{type:'public-key', alg:-7}, {type:'public-key', alg:-257}],
+          authenticatorSelection:{authenticatorAttachment:'platform', userVerification:'required'},
+          timeout: 60000,
+          attestation: 'none'
+        }
+      });
+      if(!cred || !cred.rawId) throw new Error('Cancelled');
+      DB.cred.bio = {
+        enabled: true,
+        credId: bufToB64Url(cred.rawId),
+        role: acc.role,
+        user: acc.user,
+        name: acc.name,
+        deviceId: DEVICE_ID
+      };
+      saveDB();
+      syncLoginUI();
+      renderBackup();
+      toast(getLang()==='en' ? '✅ Fingerprint / Phone Lock enabled!' : '✅ பிங்கர் பிரிண்ட் / போன் லாக் இணைக்கப்பட்டது!');
+    }catch(e){
+      const msg = (getLang()==='en' ? '⚠️ Biometric setup failed: ' : '⚠️ பிங்கர் பிரிண்ட் அமைக்க முடியவில்லை: ') + (e && e.message ? e.message : 'Cancelled');
+      if(wb){ wb.textContent = msg; wb.classList.remove('hidden'); }
+      toast(msg, 'warn');
+    }
+  },
+  disableBiometric(){
+    DB.cred.bio = {enabled:false, credId:'', role:'admin', user:'admin', name:'admin', deviceId:''};
+    saveDB();
+    syncLoginUI();
+    renderBackup();
+    toast(getLang()==='en' ? '🗑️ Fingerprint login removed' : '🗑️ பிங்கர் பிரிண்ட் உள்நுழைவு நீக்கப்பட்டது');
+  },
+  async loginWithBiometric(){
+    const bio = DB && DB.cred && DB.cred.bio;
+    if(!bio || !bio.enabled || !bio.credId){
+      toast('❌ பிங்கர் பிரிண்ட் அமைக்கப்படவில்லை', 'err'); return;
+    }
+    if(!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.get){
+      toast('⚠️ இந்த பிரவுசரில் பிங்கர் பிரிண்ட் ஆதரவு இல்லை — Quick PIN அல்லது கடவுச்சொல் பயன்படுத்தவும்', 'warn'); return;
+    }
+    try{
+      const assertion = await navigator.credentials.get({
+        publicKey:{
+          challenge: randomBytes(32),
+          allowCredentials:[{type:'public-key', id: b64UrlToUint8(bio.credId)}],
+          userVerification: 'required',
+          timeout: 60000
+        }
+      });
+      if(assertion) completeQuickLogin(bio.role, bio.user, bio.name);
+    }catch(e){
+      toast(getLang()==='en' ? '⚠️ Fingerprint verification cancelled' : '⚠️ பிங்கர் பிரிண்ட் சரிபார்ப்பு ரத்து செய்யப்பட்டது', 'warn');
+    }
+  },
+  saveQuickPin(){
+    const p1 = ($('qaPinInput').value||'').replace(/\D/g,'');
+    const p2 = ($('qaPinConf').value||'').replace(/\D/g,'');
+    if(p1.length !== 4){
+      toast(getLang()==='en' ? '❌ Enter exactly 4 digits' : '❌ சரியாக 4 இலக்க எண்களை உள்ளிடவும்', 'err'); return;
+    }
+    if(p1 !== p2){
+      toast(getLang()==='en' ? '❌ PINs do not match' : '❌ இரண்டு PIN-உம் பொருந்தவில்லை', 'err'); return;
+    }
+    const acc = getSelectedQaAccount();
+    DB.cred.quickPin = {enabled:true, pin:p1, role:acc.role, user:acc.user, name:acc.name};
+    $('qaPinInput').value = '';
+    $('qaPinConf').value = '';
+    saveDB();
+    syncLoginUI();
+    renderBackup();
+    toast(getLang()==='en' ? '✅ 4-Digit Quick PIN saved!' : '✅ 4-இலக்க Quick PIN சேமிக்கப்பட்டது!');
+  },
+  disableQuickPin(){
+    DB.cred.quickPin = {enabled:false, pin:'', role:'admin', user:'admin', name:'admin'};
+    saveDB();
+    syncLoginUI();
+    renderBackup();
+    toast(getLang()==='en' ? '🔓 Quick PIN removed' : '🔓 4-இலக்க Quick PIN நீக்கப்பட்டது');
+  },
+  openQuickPinModal(){
+    const qp = DB && DB.cred && DB.cred.quickPin;
+    if(!qp || !qp.enabled || !qp.pin || qp.pin.length !== 4){
+      toast('❌ 4-இலக்க Quick PIN அமைக்கப்படவில்லை', 'err'); return;
+    }
+    S.qpBuf = '';
+    $('qpErr').classList.add('hidden');
+    $('qpAccLbl').textContent = (qp.role==='admin' ? t('adminRole') : t('staffRole')) + ': ' + (qp.name || qp.user);
+    renderQpDots(false);
+    VD.openM('quickPinModal');
+  },
+  qpKey(d){
+    if(S.qpBuf.length >= 4) return;
+    $('qpErr').classList.add('hidden');
+    S.qpBuf += String(d);
+    renderQpDots(false);
+    if(S.qpBuf.length === 4){
+      const qp = DB.cred.quickPin || {};
+      if(S.qpBuf === qp.pin){
+        VD.closeM('quickPinModal');
+        S.qpBuf = '';
+        completeQuickLogin(qp.role, qp.user, qp.name);
+      } else {
+        renderQpDots(true);
+        $('qpErr').textContent = t('qpWrong');
+        $('qpErr').classList.remove('hidden');
+        setTimeout(() => { S.qpBuf = ''; renderQpDots(false); }, 450);
+      }
+    }
+  },
+  qpBack(){
+    if(!S.qpBuf.length) return;
+    S.qpBuf = S.qpBuf.slice(0, -1);
+    renderQpDots(false);
+  },
+  qpClear(){
+    S.qpBuf = '';
+    $('qpErr').classList.add('hidden');
+    renderQpDots(false);
   },
   async saveAndConnectFb(){
     DB.fb.apiKey = ($('fbApiKey').value||'').trim();
@@ -3438,6 +4134,13 @@ function syncLoginUI(){
   if(btn){
     btn.textContent = isDef ? t('fillAdmin') : ('👑 ' + (DB.cred.user || 'Admin'));
   }
+  const bio = DB.cred.bio || {};
+  const qp = DB.cred.quickPin || {};
+  const showBio = !!(bio.enabled && bio.credId && (!bio.deviceId || bio.deviceId === DEVICE_ID));
+  const showPin = !!(qp.enabled && qp.pin && qp.pin.length === 4);
+  if($('bioLoginBtn')) $('bioLoginBtn').classList.toggle('hidden', !showBio);
+  if($('pinLoginBtn')) $('pinLoginBtn').classList.toggle('hidden', !showPin);
+  if($('quickAuthBtns')) $('quickAuthBtns').classList.toggle('hidden', !(showBio || showPin));
 }
 
 /* ==================== BOOTSTRAP ==================== */
@@ -3455,6 +4158,15 @@ function init(){
     $(id).addEventListener('keydown', e => {
       if(e.key === 'Enter'){ e.preventDefault(); VD.login(); }
     });
+  });
+
+  // Keyboard support for Quick PIN Modal
+  document.addEventListener('keydown', e => {
+    const qm = $('quickPinModal');
+    if(!qm || qm.classList.contains('hidden')) return;
+    if(/^[0-9]$/.test(e.key)){ e.preventDefault(); VD.qpKey(e.key); }
+    else if(e.key === 'Backspace'){ e.preventDefault(); VD.qpBack(); }
+    else if(e.key === 'Escape'){ e.preventDefault(); VD.closeM('quickPinModal'); }
   });
 
   // Date picker bindings
@@ -3478,6 +4190,7 @@ function init(){
   $('expTo').onchange = () => { S.expTo = $('expTo').value; S.expMon = null; renderExpenses(); };
   $('dmDate').onchange = () => setDMY('dmDate', $('dmDate').value);
   $('pmDate').onchange = () => setDMY('pmDate', $('pmDate').value);
+  $('ndDate').onchange = () => setDMY('ndDate', $('ndDate').value);
 }
 
 window.addEventListener('DOMContentLoaded', init);
