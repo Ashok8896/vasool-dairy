@@ -1868,6 +1868,7 @@ function loanCardHTML(l, ctx){
   const pToday = paidOnDate(l, colObj.date);
   const isOpen = !!S.openCards[ctx + '_' + l.id];
   const admin = isAdmin();
+  const closedTab = (ctx==='l' && S.lSub==='closed' && l.status==='closed'); // முடிந்தது டேப்: வரலாறு மட்டும்
   const has2 = !!(l.altPhone && l.altPhone.trim());
 
   const lt = l.loanType || 'new';
@@ -1936,12 +1937,12 @@ function loanCardHTML(l, ctx){
       ${ctx!=='h' ? payRow : ''}
       <div class="flx gap6 fwrap aic">
         <button type="button" onclick="VD.openHist('${l.id}')" class="btn b-sp bxs">${t('hist')}</button>
-        ${(() => { const m = mediaForLoan(l); return m.hasLoc ? `<a href="${mapUrl(m.lat,m.lng)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="btn b-grn bxs">🗺️ லொகேஷன்</a>` : ''; })()}
-        ${admin ? `
+        ${closedTab ? '' : (() => { const m = mediaForLoan(l); return m.hasLoc ? `<a href="${mapUrl(m.lat,m.lng)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="btn b-grn bxs">🗺️ லொகேஷன்</a>` : ''; })()}
+        ${closedTab ? '' : admin ? `
           <button type="button" onclick="VD.openLoanModal('edit','${l.id}')" class="btn b-out bxs">${t('edit')}</button>
           <button type="button" onclick="VD.openLoanModal('reloan','${l.id}')" class="btn b-tel bxs">${t('reloan')}</button>
           <button type="button" onclick="VD.openLoanModal('renew','${l.id}')" class="btn b-amb bxs">${t('renew')}</button>
-          <button type="button" onclick="VD.toggleNip('${l.id}')" class="btn b-sa bxs">${t('nip')}</button>
+          <button type="button" onclick="VD.toggleNip('${l.id}')" class="btn b-sa bxs">${l.nip ? '✅ ' + t('subActive') : t('nip')}</button>
           ${l.nip ? `<button type="button" onclick="VD.openNipDeduct('${l.id}')" class="btn b-sa bxs">${t('nipDeduct')}</button>` : ''}
           <span class="wk-box wk-paid" title="Paid Weeks">${wk.paidWeeks}</span>
           <span class="wk-box wk-unpaid" title="Unpaid Weeks">${wk.unpaidWeeks}</span>
@@ -4793,6 +4794,19 @@ function init(){
       dlShow(true);
     }
     dlHiddenAt = 0;
+  });
+  // AUTO LOGOUT SESSION: logout செய்யாமல் ஆப்பை விட்டு வெளியே சென்று, குறிப்பிட்ட நிமிடம் கழித்து திரும்பினால் தானாக லாகவுட்
+  const AUTO_LOGOUT_MIN = 5; // ← நிமிடங்கள் (இங்கே மாற்றலாம்)
+  let alHiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if(document.hidden){ alHiddenAt = Date.now(); return; }
+    const away = alHiddenAt ? (Date.now() - alHiddenAt) : 0;
+    alHiddenAt = 0;
+    if(S.session && away >= AUTO_LOGOUT_MIN * 60000){
+      document.querySelectorAll('.m-bg:not(.hidden)').forEach(m => m.classList.add('hidden'));
+      VD.logout();
+      toast(L('⏱️ நீண்ட நேரம் பயன்படுத்தாததால் தானாக வெளியேற்றப்பட்டது','⏱️ Logged out automatically after being away'), 'warn');
+    }
   });
   document.addEventListener('keydown', e => {
     const ds = $('devLockScreen');
