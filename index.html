@@ -239,6 +239,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
 @media(min-width:520px){.m-bg{align-items:center;padding:16px}}
 .m-box{width:100%;max-width:460px;max-height:92vh;background:#FFF;border-radius:20px 20px 0 0;overflow:hidden;display:flex;flex-direction:column}
 @media(min-width:520px){.m-box{border-radius:20px}}
+.m-bg.m-center{align-items:center;padding:16px}
+.m-bg.m-center .m-box{border-radius:20px;max-height:88vh}
 .m-hd{padding:12px 15px;display:flex;align-items:center;justify-content:space-between;border-bottom:2.5px solid var(--gold)}
 .m-bd{padding:13px 15px;overflow-y:auto;display:flex;flex-direction:column;gap:9px}
 .toast-box{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:6px;width:calc(100% - 28px);max-width:420px;pointer-events:none}
@@ -424,8 +426,9 @@ body.role-partner .owner-only{display:none!important}
           <div id="hColLbl" class="txs cm b7">இன்றைய வசூல்</div>
           <div id="hColAmt" class="tlg b9 cg">₹0</div>
         </div>
-        <button type="button" id="hNewLoanBtn" onclick="VD.openLoanModal('new')" class="btn b-gld bsm">+ புதிய கடன்</button>
+        <button type="button" id="hNewLoanBtn" onclick="VD.openNewLoanChoice()" class="btn b-gld bsm">+ புதிய கடன்</button>
       </div>
+      <button type="button" id="hIssuedBtn" onclick="VD.openIssued()" class="btn b-sp bsm wf">📅 புதிய கடன் வழங்கிய வாடிக்கையாளர்கள் (மாதம் • வாரம் • கிழமை)</button>
 
       <div class="flx aic gap6">
         <div class="s-wrap">
@@ -463,7 +466,7 @@ body.role-partner .owner-only{display:none!important}
           <button type="button" id="lSearchClr" onclick="VD.clrSearch('l')" class="s-clr hidden">×</button>
         </div>
         <button type="button" id="lExpandAllBtn" onclick="VD.toggleAllCards('l')" class="btn b-sp bsm s0">📂 அனைத்தும் காட்டு</button>
-        <button type="button" id="lNewLoanBtn" onclick="VD.openLoanModal('new')" class="btn b-gld bsm s0">+ புதிய கடன்</button>
+        <button type="button" id="lNewLoanBtn" onclick="VD.openNewLoanChoice()" class="btn b-gld bsm s0">+ புதிய கடன்</button>
       </div>
 
       <div id="lList" class="fcol gap8"></div>
@@ -760,11 +763,58 @@ body.role-partner .owner-only{display:none!important}
 </div>
 
 <!-- Loan Modal -->
+<!-- புதிய கடன்: வாடிக்கையாளர் வகை தேர்வு -->
+<div id="newLoanChoiceModal" class="m-bg m-center hidden" onclick="if(event.target===this)VD.closeM('newLoanChoiceModal')">
+  <div class="m-box" style="max-width:360px">
+    <div class="m-hd royal-bg"><div class="tmd b8 cgd">+ புதிய கடன்</div><button type="button" onclick="VD.closeM('newLoanChoiceModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+    <div class="m-bd">
+      <div class="txs cm tc">வாடிக்கையாளர் வகையைத் தேர்ந்தெடுக்கவும்</div>
+      <button type="button" onclick="VD.chooseNewCust()" class="btn b-gld wf" style="padding:16px 10px;font-size:15px">🆕 புதிய வாடிக்கையாளர்</button>
+      <button type="button" onclick="VD.chooseOldCust()" class="btn b-sp wf" style="padding:16px 10px;font-size:15px">👤 பழைய வாடிக்கையாளர்</button>
+    </div>
+  </div>
+</div>
+
+<!-- பழைய வாடிக்கையாளர் தேர்வு -->
+<div id="oldCustModal" class="m-bg m-center hidden" onclick="if(event.target===this)VD.closeM('oldCustModal')">
+  <div class="m-box" style="max-width:380px">
+    <div class="m-hd royal-bg"><div class="tmd b8 cgd">👤 பழைய வாடிக்கையாளர்</div><button type="button" onclick="VD.closeM('oldCustModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+    <div class="m-bd">
+      <input type="text" id="lfOldSearch" placeholder="🔍 பெயர் / போன் / ஏரியா / கிழமை தேடு" oninput="VD.renderOldCust()">
+      <div id="lfOldList" class="fcol gap4" style="max-height:55vh;overflow-y:auto"></div>
+    </div>
+  </div>
+</div>
+
+<!-- கடன் வழங்கிய விவரம்: மாதம் → வாரம் → கிழமை -->
+<div id="issuedModal" class="m-bg m-center hidden" onclick="if(event.target===this)VD.closeM('issuedModal')">
+  <div class="m-box" style="max-width:420px">
+    <div class="m-hd royal-bg"><div class="tmd b8 cgd">📅 கடன் வழங்கிய விவரம்</div><button type="button" onclick="VD.closeM('issuedModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
+    <div class="m-bd" style="overflow-y:auto">
+      <div class="seg" style="grid-template-columns:1fr 1fr">
+        <button type="button" id="issModeM" class="seg-b active" onclick="VD.issMode('month')">🗓️ மாதம்</button>
+        <button type="button" id="issModeR" class="seg-b" onclick="VD.issMode('range')">📆 நாட்கள் ரேஞ்ச்</button>
+      </div>
+      <div id="issMonWrap" class="flx jcb aic gap8">
+        <button type="button" onclick="VD.issShift(-1)" class="btn b-out bsm s0">◀</button>
+        <div id="issMonLbl" class="tmd b9 cr tc f1"></div>
+        <button type="button" onclick="VD.issShift(1)" class="btn b-out bsm s0">▶</button>
+      </div>
+      <div id="issRangeWrap" class="g2 hidden">
+        <div><label class="lbl">From</label><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_issFrom"></span><input type="date" id="issFrom" class="dmy-native"></div></div>
+        <div><label class="lbl">To</label><div class="dmy-box"><span>📅</span><span class="dmy-val" id="disp_issTo"></span><input type="date" id="issTo" class="dmy-native"></div></div>
+      </div>
+      <div id="issBody" class="fcol gap8"></div>
+    </div>
+  </div>
+</div>
+
 <div id="loanModal" class="m-bg hidden" onclick="if(event.target===this)VD.closeM('loanModal')">
   <div class="m-box">
     <div class="m-hd royal-bg"><div id="lmTitle" class="tmd b8 cgd">+ புதிய கடன்</div><button type="button" onclick="VD.closeM('loanModal')" class="btn bxs" style="background:rgba(255,255,255,.2);color:#FFF">✕</button></div>
     <div class="m-bd">
       <input type="hidden" id="lfId"><input type="hidden" id="lfMode"><input type="hidden" id="lfRenewId">
+      <div id="lfOldPicked" class="diag ok hidden"></div>
       <div><label class="lbl">வாடிக்கையாளர் பெயர் *</label><input type="text" id="lfName" placeholder="பெயர்"></div>
       <div class="g2">
         <div>
@@ -1241,6 +1291,7 @@ const I18N = {
     subActive:'நடப்பு', subNewLoans:'🆕 புதியவை', subNip:'⚠️ நிப்', subClosed:'✅ முடிந்தது',
     typeNew:'புதிய கடன்', typeReloan:'மறுகடன்', typeRenew:'புதுப்பித்தல்',
     loanCusts:'👥 கடன் வழங்கிய வாடிக்கையாளர்கள்',
+    loanCustsNew:'👥 புதிய கடன் வழங்கிய வாடிக்கையாளர்கள்',
     noActive:'நடப்பு கடன்கள் இல்லை', noRec:'பதிவுகள் இல்லை', noCust:'வாடிக்கையாளர்கள் இல்லை',
     call:'அழை', callWhich:'எந்த எண்ணுக்கு அழைக்க வேண்டும்?', num1:'📞 எண் 1:', num2:'📞 எண் 2:',
     expNew:'💸 புதிய செலவு பதிவு', expSave:'➕ செலவு சேமி',
@@ -1278,6 +1329,7 @@ const I18N = {
     subActive:'Active', subNewLoans:'🆕 New', subNip:'⚠️ NIP', subClosed:'✅ Closed',
     typeNew:'New Loan', typeReloan:'Re-loan', typeRenew:'Renew',
     loanCusts:'👥 Loan Customers',
+    loanCustsNew:'👥 New Loan Customers',
     noActive:'No active loans', noRec:'No records found', noCust:'No customers found',
     call:'Call', callWhich:'Which number would you like to call?', num1:'📞 Number 1:', num2:'📞 Number 2:',
     expNew:'💸 New Expense Entry', expSave:'➕ Save Expense',
@@ -1845,6 +1897,7 @@ function updateHeader(){
   document.body.classList.toggle('role-partner', isPartner());
   if($('hdrLockBtn')) $('hdrLockBtn').classList.toggle('hdr-lock-on', !!DL.get());
   if($('hNewLoanBtn')) $('hNewLoanBtn').classList.toggle('hidden', !isAdmin());
+  if($('hIssuedBtn')) $('hIssuedBtn').classList.toggle('hidden', !isAdmin());
   if($('lNewLoanBtn')) $('lNewLoanBtn').classList.toggle('hidden', !isAdmin());
 }
 
@@ -2039,6 +2092,12 @@ function renderHome(){
   const dayTotal = DB.loans.reduce((a,l)=>a+paidOnDate(l, S.date), 0);
   $('hColLbl').textContent = `${fmtDMY(S.date)} ${t('col')}`;
   $('hColAmt').textContent = money(dayTotal);
+  { const ib = $('hIssuedBtn');
+    if(ib){
+      const mk = (S.date || todayISO()).slice(0,7);
+      const n = DB.loans.filter(l => (l.startDate||'').slice(0,7) === mk).length;
+      ib.innerHTML = '📅 புதிய கடன் வழங்கிய வாடிக்கையாளர்கள் (மாதம் • வாரம் • கிழமை) <span class="bdg bg-grn" style="margin-left:4px">இந்த மாதம்: ' + n + '</span>';
+    } }
 
   updateExpandBtn('h', shown);
   $('hList').innerHTML = shown.length
@@ -2549,7 +2608,7 @@ function renderBalanceSheet(){
         <div class="sub-box flx aic gap8 f1" style="background:var(--p50);border-color:#C4B5FD">
           <div class="txl b9 cr" style="font-size:24px;min-width:34px;text-align:center">${loanCustCount}</div>
           <div>
-            <div class="txs b8 cr">${t('loanCusts')}</div>
+            <div class="txs b8 cr">${t('loanCustsNew')}</div>
             <div class="txs cm">மொத்த கடன்கள்: <strong>${loansInPer.length}</strong></div>
           </div>
         </div>
@@ -2557,6 +2616,7 @@ function renderBalanceSheet(){
           ${S.showNip?'👁️ நிப் காட்டு (NIP ON)':'🙈 நிப் மறை (NIP OFF)'}
         </button>
       </div>
+      <button type="button" onclick="VD.openIssued()" class="btn b-sp bsm wf">📅 கடன் வழங்கிய விவரம் (மாதம் • வாரம் • கிழமை)</button>
     </div>
 
     <!-- பிரிவு 1 — சொத்துக்கள் & வரவுகள் (A) -->
@@ -2728,7 +2788,7 @@ function renderReports(){
     <div class="card flx aic gap10" style="background:var(--p50);border-color:#C4B5FD">
       <div class="txl b9 cr" style="font-size:28px;min-width:42px;text-align:center">${repCustCount}</div>
       <div>
-        <div class="tsm b8 cr">${t('loanCusts')}</div>
+        <div class="tsm b8 cr">${t('loanCustsNew')}</div>
         <div class="txs cm">இக்காலத்தில் வழங்கிய கடன்கள்: <strong>${loansInRange.length}</strong></div>
       </div>
     </div>
@@ -3458,6 +3518,150 @@ window.VD = {
     renderCustomers();
   },
 
+  /* கடன் வழங்கிய விவரம் (புதிய / மறு கடன் / புதுப்பித்தல் அனைத்தும்) */
+  openIssued(){
+    S.issMonth = (S.date || todayISO()).slice(0,7);
+    S.issTo = todayISO();
+    S.issFrom = addDaysISO(S.issTo, -29);
+    S.issRange = false;
+    setDMY('issFrom', S.issFrom); setDMY('issTo', S.issTo);
+    $('issFrom').onchange = () => { S.issFrom = $('issFrom').value; setDMY('issFrom', S.issFrom); VD.renderIssued(); };
+    $('issTo').onchange = () => { S.issTo = $('issTo').value; setDMY('issTo', S.issTo); VD.renderIssued(); };
+    VD.issMode('month');
+    VD.openM('issuedModal');
+  },
+  issMode(mode){
+    S.issRange = (mode === 'range');
+    $('issModeM').classList.toggle('active', !S.issRange);
+    $('issModeR').classList.toggle('active', S.issRange);
+    $('issMonWrap').classList.toggle('hidden', S.issRange);
+    $('issRangeWrap').classList.toggle('hidden', !S.issRange);
+    VD.renderIssued();
+  },
+  issShift(n){
+    let [y,m] = S.issMonth.split('-').map(Number);
+    m += n;
+    if(m < 1){ m = 12; y--; } else if(m > 12){ m = 1; y++; }
+    S.issMonth = y + '-' + String(m).padStart(2,'0');
+    VD.renderIssued();
+  },
+  renderIssued(){
+    const pad = n => String(n).padStart(2,'0');
+    let a, b, weeks = [];
+    if(S.issRange){
+      a = S.issFrom; b = S.issTo;
+      if(!a || !b || a > b){
+        $('issBody').innerHTML = '<div class="txs cm tc">சரியான From / To தேதிகளைத் தேர்ந்தெடுக்கவும் (From ≤ To)</div>';
+        return;
+      }
+      let cur = a, n = 0;
+      while(cur <= b && n < 120){
+        const end = addDaysISO(cur, 6) > b ? b : addDaysISO(cur, 6);
+        weeks.push({sub: `(${fmtDMY(cur)} – ${fmtDMY(end)})`, a: cur, b: end});
+        cur = addDaysISO(end, 1); n++;
+      }
+    } else {
+      const mk = S.issMonth;
+      const [y,m] = mk.split('-').map(Number);
+      $('issMonLbl').textContent = '🗓️ ' + MON_TA[m-1] + ' ' + y;
+      const lastDay = new Date(y, m, 0).getDate();
+      a = mk + '-01'; b = mk + '-' + pad(lastDay);
+      [[1,7],[8,14],[15,21],[22,lastDay]].forEach(w => {
+        weeks.push({sub: `(${w[0]}–${w[1]} தேதி)`, a: mk + '-' + pad(w[0]), b: mk + '-' + pad(w[1])});
+      });
+    }
+    const loans = DB.loans.filter(l => (l.startDate||'') >= a && (l.startDate||'') <= b)
+      .sort((x,z) => (x.startDate||'').localeCompare(z.startDate||''));
+    const typeOf = l => l.loanType || 'new';
+    const tb = l => { const lt = typeOf(l);
+      return `<span class="bdg ${lt==='reloan'?'bg-i':(lt==='renew'?'bg-gld':'bg-grn')}">${lt==='reloan'?'மறு கடன்':(lt==='renew'?'புதுப்பித்தல்':'புதிய')}</span>`; };
+    const tot = loans.reduce((x,l) => x + (Number(l.principal)||0), 0);
+    const cnt = {new:0, reloan:0, renew:0};
+    loans.forEach(l => { cnt[typeOf(l)] = (cnt[typeOf(l)]||0) + 1; });
+    let html = `<div class="sub-box fcol gap4" style="background:var(--p50);border-color:#C4B5FD">
+      <div class="flx jcb aic"><span class="tsm b8 cr">மொத்தம் ${loans.length} கடன்கள்</span><span class="tsm b9 cr">${money(tot)}</span></div>
+      <div class="flx gap6 fwrap"><span class="bdg bg-grn">புதிய: ${cnt.new||0}</span><span class="bdg bg-i">மறு கடன்: ${cnt.reloan||0}</span><span class="bdg bg-gld">புதுப்பித்தல்: ${cnt.renew||0}</span></div>
+    </div>`;
+    if(!loans.length){
+      html += '<div class="txs cm tc">' + (S.issRange ? 'இந்த தேதி ரேஞ்சில்' : 'இந்த மாதத்தில்') + ' கடன் வழங்கப்படவில்லை</div>';
+    } else {
+      weeks.forEach((w,wi) => {
+        const wl = loans.filter(l => l.startDate >= w.a && l.startDate <= w.b);
+        if(S.issRange && !wl.length) return; // ரேஞ்சில் கடன் இல்லாத வாரங்களை தவிர்
+        const wt = wl.reduce((x,l) => x + (Number(l.principal)||0), 0);
+        html += `<div class="fcol gap4"><div class="flx jcb aic" style="background:#E2E8F0;border-radius:8px;padding:6px 10px">
+          <span class="tsm b8 cr">வாரம் ${wi+1} <span class="txs cm">${w.sub}</span></span>
+          <span class="txs b8 cr">${wl.length} கடன்கள் • ${money(wt)}</span></div>`;
+        if(!wl.length) html += '<div class="txs cm" style="padding-left:10px">—</div>';
+        const byDay = {};
+        wl.forEach(l => { (byDay[l.startDate] = byDay[l.startDate] || []).push(l); });
+        Object.keys(byDay).sort().forEach(d => {
+          html += `<div class="txs b8 cr" style="padding:4px 10px 0">📅 ${dayName(dayOfISO(d))} • ${fmtDMY(d)}</div>`;
+          byDay[d].forEach(l => {
+            html += `<div class="flx jcb aic gap6" style="padding:4px 10px 4px 18px;border-bottom:1px dashed #E2E8F0">
+              <div class="f1" style="min-width:0"><span class="tsm b8">${esc(l.name)}</span> ${tb(l)}<div class="txs cm">📍 ${esc(l.area||'-')}</div></div>
+              <span class="tsm b8 cr s0">${money(l.principal)}</span></div>`;
+          });
+        });
+        html += '</div>';
+      });
+    }
+    $('issBody').innerHTML = html;
+  },
+
+  /* NEW LOAN: புதிய / பழைய வாடிக்கையாளர் (பாப்-அப் தேர்வு) */
+  openNewLoanChoice(){
+    if(!isAdmin()) return;
+    VD.openM('newLoanChoiceModal');
+  },
+  chooseNewCust(){
+    VD.closeM('newLoanChoiceModal');
+    VD.openLoanModal('new');
+  },
+  chooseOldCust(){
+    VD.closeM('newLoanChoiceModal');
+    $('lfOldSearch').value = '';
+    VD.renderOldCust();
+    VD.openM('oldCustModal');
+  },
+  renderOldCust(){
+    const q = ($('lfOldSearch').value||'').trim().toLowerCase();
+    const list = getCustomersGrouped(false).map(c => ({c, day: c.loans[c.loans.length-1].day})).filter(o => {
+      if(!q) return true;
+      const c = o.c;
+      return (c.name+' '+c.phone+' '+c.altPhone+' '+c.area+' '+dayName(Number(o.day))).toLowerCase().includes(q);
+    }).sort((a,b) => a.c.name.localeCompare(b.c.name));
+    S.oldCustList = list.map(o => o.c);
+    $('lfOldList').innerHTML = list.length ? list.map((o,i) => {
+      const c = o.c;
+      const nipOn = c.loans.some(x => x.nip && x.status==='active');
+      const act = c.loans.some(x => x.status==='active' && !x.nip);
+      const badge = nipOn ? '<span class="bdg bg-red">⚠️ நிப்</span>' : (act ? '<span class="bdg bg-grn">🟢 நடப்பு கடன் உள்ளது</span>' : '<span class="bdg bg-i">✅ கணக்கு முடிந்தது</span>');
+      return `<button type="button" onclick="VD.pickOldCust(${i})" class="btn b-out wf" style="text-align:left;justify-content:flex-start;padding:8px 10px">
+        <div class="fcol gap2 f1" style="min-width:0"><div class="flx aic gap6 fwrap"><span class="tsm b8 cr">${esc(c.name)}</span><span class="bdg bg-p">📅 ${dayName(Number(o.day))}</span>${badge}</div>
+        <div class="txs cm">📞 ${esc(c.phone||'-')} • 📍 ${esc(c.area||'-')}</div></div></button>`;
+    }).join('') : '<div class="txs cm tc">வாடிக்கையாளர் இல்லை</div>';
+  },
+  pickOldCust(i){
+    const c = (S.oldCustList||[])[i];
+    if(!c) return;
+    VD.closeM('oldCustModal');
+    VD.openLoanModal('new');
+    const last = c.loans[c.loans.length-1];
+    const m = mediaForLoan(last);
+    $('lfName').value = c.name;
+    $('lfPhone').value = c.phone || '';
+    $('lfPhone2').value = c.altPhone || '';
+    $('lfPh2Wrap').classList.toggle('hidden', !c.altPhone);
+    $('lfArea').value = c.area || (last.area||'');
+    S.lf = {photo: m.photo||'', lat: m.hasLoc ? m.lat : null, lng: m.hasLoc ? m.lng : null};
+    $('lfPhotoMsg').textContent = '';
+    lfRenderMedia();
+    const pk = $('lfOldPicked');
+    pk.textContent = '✅ ' + c.name + ' — விவரங்கள் நிரப்பப்பட்டன. கடன் தொகை, வட்டி போன்றவற்றை உள்ளிடவும்.';
+    pk.classList.remove('hidden');
+  },
+
   /* CUSTOMER PHOTO & LOCATION */
   async pickLoanPhoto(ev){
     const f = ev.target.files && ev.target.files[0];
@@ -3515,6 +3719,7 @@ window.VD = {
     $('lfDay').innerHTML = Array.from({length:7}, (_,i)=>`<option value="${i}">${dayName(i)}</option>`).join('');
     $('lfMode').value = mode;
     $('lfId').value = ''; $('lfRenewId').value = '';
+    $('lfOldPicked').classList.add('hidden');
     const l = loanId ? DB.loans.find(x=>x.id===loanId) : null;
     { const m = l ? mediaForLoan(l) : null;
       S.lf = {photo: m ? (m.photo||'') : '', lat: (m && m.hasLoc) ? m.lat : null, lng: (m && m.hasLoc) ? m.lng : null}; }
