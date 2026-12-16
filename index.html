@@ -1987,7 +1987,7 @@ function filterLoans(list, dayFilter, q){
 }
 
 function getNewLoansPool(){
-  let list = DB.loans.slice();
+  let list = DB.loans.filter(l => !(l.nip && l.status === 'active'));
   if(S.nlType !== 'all'){
     list = list.filter(l => (l.loanType || 'new') === S.nlType);
   }
@@ -2011,7 +2011,7 @@ function updateExpandBtn(ctx, list){
 function renderHome(){
   updateAutoUI();
   renderDayPills('hDayPills', S.hDay, 'setHDay');
-  const activeLoans = DB.loans.filter(l => l.status === 'active');
+  const activeLoans = DB.loans.filter(l => l.status === 'active' && !l.nip);
   const shown = filterLoans(activeLoans, S.hDay, S.search.h);
 
   let expAmt = 0, colAmt = 0, paidCnt = 0;
@@ -2049,7 +2049,7 @@ function renderHome(){
 function renderLoans(){
   updateAutoUI();
   const cAct = DB.loans.filter(l=>l.status==='active'&&!l.nip).length;
-  const cNew = DB.loans.length;
+  const cNew = DB.loans.filter(l=>!(l.nip && l.status==='active')).length;
   const cNip = DB.loans.filter(l=>l.status==='active'&&l.nip).length;
   const cCls = DB.loans.filter(l=>l.status==='closed').length;
   $('lSubTabs').innerHTML = [
@@ -2140,9 +2140,10 @@ function renderLoans(){
 }
 
 /* ==================== TAB 3: CUSTOMERS ==================== */
-function getCustomersGrouped(){
+function getCustomersGrouped(hideNip){
   const map = {};
   DB.loans.forEach(l => {
+    if(hideNip && l.nip && l.status === 'active') return; // நிப்பில் உள்ள கடன் — நிப் பட்டியலில் மட்டும்
     const key = (l.name||'').trim();
     if(!map[key]){
       map[key] = {name:key, phone:l.phone||'', altPhone:l.altPhone||'', area:l.area||'', day:Number(l.day), loans:[]};
@@ -2155,7 +2156,7 @@ function getCustomersGrouped(){
 }
 
 function renderCustomers(){
-  const all = getCustomersGrouped();
+  const all = getCustomersGrouped(true);
   const counts = {};
   all.forEach(c => { counts[c.day] = (counts[c.day]||0) + 1; });
   renderDayPills('cDayPills', S.cDay, 'setCDay', counts);
@@ -3277,12 +3278,13 @@ window.VD = {
       toast('❌ தவறான Master PIN', 'err');
     }
   },
-  logout(){
+  logout(noAuto){
     S.session = null;
     document.body.classList.remove('role-partner');
     $('appShell').style.display = 'none';
     $('loginScreen').style.display = 'flex';
     syncLoginUI();
+    if(noAuto !== true) setTimeout(autoQuickAuth, 250); // வெளியேறி உள் வந்தால் தானாக பிங்கர் பிரிண்ட் / PIN
   },
   openForgot(){
     $('fpSecQ').textContent = DB.cred.secQ || 'உங்கள் தொழில் பெயர் என்ன?';
@@ -3369,7 +3371,7 @@ window.VD = {
   toggleAllCards(ctx){
     if(ctx==='c'){
       const qq = (S.search.c||'').trim().toLowerCase();
-      const shown = getCustomersGrouped().filter(c => {
+      const shown = getCustomersGrouped(true).filter(c => {
         if(S.cDay !== -1 && c.day !== S.cDay) return false;
         if(qq){
           const hay = (c.name+' '+c.phone+' '+c.altPhone+' '+c.area).toLowerCase();
@@ -3383,7 +3385,7 @@ window.VD = {
       return;
     }
     const pool = ctx==='h'
-      ? DB.loans.filter(l=>l.status==='active')
+      ? DB.loans.filter(l=>l.status==='active' && !l.nip)
       : (S.lSub==='newloans'
           ? getNewLoansPool()
           : DB.loans.filter(l=>S.lSub==='active'?(l.status==='active'&&!l.nip):S.lSub==='nip'?(l.status==='active'&&l.nip):l.status==='closed'));
@@ -4042,9 +4044,11 @@ window.VD = {
           timeout: 60000
         }
       });
-      if(assertion) completeQuickLogin(bio.role, bio.user, bio.name);
+      if(assertion){ completeQuickLogin(bio.role, bio.user, bio.name); return true; }
+      return false;
     }catch(e){
       toast(getLang()==='en' ? '⚠️ Fingerprint verification cancelled' : '⚠️ பிங்கர் பிரிண்ட் சரிபார்ப்பு ரத்து செய்யப்பட்டது', 'warn');
+      return false;
     }
   },
   saveQuickPin(){
@@ -4531,7 +4535,7 @@ window.VD = {
   dlUsePass(){
     $('devLockScreen').classList.add('hidden');
     DLS.buf = '';
-    if(S.session) VD.logout();
+    if(S.session) VD.logout(true);
   },
 
   /* MODALS */
@@ -4730,6 +4734,23 @@ function syncLoginUI(){
   if($('quickAuthBtns')) $('quickAuthBtns').classList.toggle('hidden', !(showBio || showPin));
   syncExtraLoginBtns();
 }
+/* AUTO fingerprint popup (Google Pay போல): ஆப் திறக்கும்போதும், வெளியேறி மீண்டும் வரும்போதும் */
+async function autoQuickAuth(){
+  if(S.session || !DB || !DB.cred) return;
+  if($('loginScreen').style.display === 'none') return;
+  if(dlShow(true)) return; // 🔒 சாதன லாக் இருந்தால் அதுவே முதலில் (பிங்கர் பிரிண்ட் → PIN)
+  const bio = DB.cred.bio || {};
+  const qp = DB.cred.quickPin || {};
+  const bioOk = !!(bio.enabled && bio.credId && (!bio.deviceId || bio.deviceId === DEVICE_ID)
+    && window.PublicKeyCredential && navigator.credentials && navigator.credentials.get);
+  const pinOk = !!(qp.enabled && qp.pin && qp.pin.length === 4);
+  if(bioOk){
+    const ok = await VD.loginWithBiometric();
+    if(!ok && !S.session && pinOk) VD.openQuickPinModal(); // பிங்கர் பிரிண்ட் ரத்தானால் PIN
+  } else if(pinOk){
+    VD.openQuickPinModal(); // பிங்கர் பிரிண்ட் இல்லாத போனில் PIN தானாக
+  }
+}
 function syncExtraLoginBtns(){
   const pb = $('fillPartnerBtn');
   if(pb && DB){
@@ -4762,6 +4783,7 @@ function init(){
       }
     });
   }
+  if(!DL.get()) setTimeout(autoQuickAuth, 400);
   // Re-lock when the app comes back after being in the background for a while
   let dlHiddenAt = 0;
   document.addEventListener('visibilitychange', () => {
