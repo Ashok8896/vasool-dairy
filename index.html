@@ -676,8 +676,8 @@ body.role-partner .owner-only,body.dev-locked .owner-only,body.dev-locked .lock-
             <button type="button" id="strictDevBtn" onclick="VD.toggleStrictDevices()" class="btn b-out bxs">🔓 OFF</button>
           </div>
           <div id="authDevList" class="fcol gap4"></div>
-          <div class="txs cm">🔒 அழுத்தினால் அந்த போனில் திருத்து / டெலிட் / Firebase / பாதுகாப்பு அமைப்புகள் மறையும் (வசூல் & புதிய கடன் மட்டும் செய்யலாம்). Firebase இணைந்த போனில் மட்டும் இந்த பட்டன் தெரியும்.</div>
-          <div class="flx gap6">
+          <div class="txs cm" id="devLockHint">🔒 அழுத்தினால் அந்த போனில் திருத்து / டெலிட் / Firebase / பாதுகாப்பு அமைப்புகள் மறையும் (வசூல் & புதிய கடன் மட்டும் செய்யலாம்). Firebase இணைந்த போனில் மட்டும் இந்த பட்டன் தெரியும்.</div>
+          <div class="flx gap6" id="devAddRow">
             <input type="text" id="newDevId" placeholder="DEV-1234" style="width:105px">
             <input type="text" id="newDevName" placeholder="பார்ட்னர் போன்" class="f1">
             <button type="button" onclick="VD.addAuthDevice()" class="btn b-grn bxs s0">➕ சேர்</button>
@@ -2807,14 +2807,16 @@ function renderReports(){
 function renderBackup(){
   $('bkMyDevId').textContent = DEVICE_ID;
   $('strictDevBtn').textContent = DB.cred.strictDevices ? '🔒 ON' : '🔓 OFF';
-  $('strictDevBtn').className = 'btn ' + (DB.cred.strictDevices ? 'b-grn' : 'b-out') + ' bxs';
+  $('strictDevBtn').className = 'btn ' + (DB.cred.strictDevices ? 'b-grn' : 'b-out') + ' bxs' + (isOwnerDevice() ? '' : ' hidden');
+  $('devAddRow').classList.toggle('hidden', !isOwnerDevice());
+  $('devLockHint').classList.toggle('hidden', !isOwnerDevice());
 
   $('authDevList').innerHTML = (DB.cred.authDevices||[]).map(d => `
     <div class="flx jcb aic txs" style="background:#FFF;padding:6px 8px;border-radius:8px;border:1px solid var(--bd)">
       <span><strong>${esc(d.id)}</strong> • ${esc(d.name)}${d.locked ? ' <span class="bdg bg-red">🔒 கட்டுப்பாட்டில்</span>' : ''}</span>
       <span class="flx gap4 s0">
-        ${(DB.fb && DB.fb.connected && d.id !== DEVICE_ID) ? `<button type="button" onclick="VD.toggleDevLockFlag('${esc(d.id)}')" class="btn ${d.locked?'b-grn':'b-sa'} bxs" style="min-height:24px;padding:2px 6px" title="${d.locked?'திற':'கட்டுப்படுத்து'}">${d.locked?'🔓':'🔒'}</button>` : ''}
-        <button type="button" onclick="VD.delAuthDevice('${esc(d.id)}')" class="btn b-sr bxs" style="min-height:24px;padding:2px 6px">✕</button>
+        ${(isOwnerDevice() && DB.fb && DB.fb.connected && d.id !== DEVICE_ID) ? `<button type="button" onclick="VD.toggleDevLockFlag('${esc(d.id)}')" class="btn ${d.locked?'b-grn':'b-sa'} bxs" style="min-height:24px;padding:2px 6px" title="${d.locked?'திற':'கட்டுப்படுத்து'}">${d.locked?'🔓':'🔒'}</button>` : ''}
+        ${(isOwnerDevice() && d.id !== ownerDevId()) ? `<button type="button" onclick="VD.delAuthDevice('${esc(d.id)}')" class="btn b-sr bxs" style="min-height:24px;padding:2px 6px">✕</button>` : ''}
       </span>
     </div>`).join('');
 
@@ -4898,6 +4900,14 @@ async function dlDoSave(pin, wantBio){
 
 /* ==================== கட்டுப்பாட்டில் உள்ள போன் (Device Lock by Admin) ==================== */
 const DEVLOCKED_KEY = 'vasool_dairy_devlocked_v1';
+// அட்மின் மொபைல் கட்டுப்பாட்டை நிர்வகிக்கக்கூடிய ஒரே போன் = பட்டியலில் முதல் (Primary Admin) போன்
+function ownerDevId(){
+  const c = (DB && DB.cred) || {};
+  if(c.ownerDevice) return c.ownerDevice;
+  const f = (c.authDevices || [])[0];
+  return f ? f.id : DEVICE_ID;
+}
+function isOwnerDevice(){ return ownerDevId() === DEVICE_ID; }
 function lockKey(id){ return String(id).replace(/[.$#\[\]\/]/g, '_'); }
 function isDevLocked(){
   try{
@@ -4959,6 +4969,16 @@ async function fbSyncLocks(){
     if(typeof orig !== 'function') return;
     VD[name] = function(){
       if(isDevLocked()){ toast(L('🔒 இந்த போன் அட்மின் கட்டுப்பாட்டில் உள்ளது','🔒 This phone is restricted by admin'), 'err'); return; }
+      return orig.apply(this, arguments);
+    };
+  });
+  // அட்மின் மொபைல் கட்டுப்பாடு: முதன்மை (Primary Admin) போனில் மட்டுமே
+  ['toggleStrictDevices','addAuthDevice','delAuthDevice','toggleDevLockFlag'].forEach(name => {
+    const orig = VD[name];
+    if(typeof orig !== 'function') return;
+    VD[name] = function(id){
+      if(!isOwnerDevice()){ toast(L('🔒 இது முதன்மை அட்மின் போனில் மட்டுமே செய்ய முடியும்','🔒 Only the primary admin phone can do this'), 'err'); return; }
+      if(name === 'delAuthDevice' && id === ownerDevId()){ toast(L('❌ முதன்மை அட்மின் போனை நீக்க முடியாது','❌ Primary admin phone cannot be removed'), 'err'); return; }
       return orig.apply(this, arguments);
     };
   });
