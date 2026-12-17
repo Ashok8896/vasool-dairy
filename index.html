@@ -278,7 +278,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
 .pin-key.act{font-size:16px;background:var(--p50);color:var(--p800)}
 
 /* ==================== PARTNER RESTRICTIONS & DEVICE LOCK ==================== */
-body.role-partner .owner-only{display:none!important}
+body.role-partner .owner-only,body.dev-locked .owner-only,body.dev-locked .lock-hide,body.dev-locked .edit-only{display:none!important}
 .hdr-lock-on{background:rgba(253,224,71,.32)!important;border:1px solid rgba(253,224,71,.8)!important}
 .dl-screen{position:fixed;inset:0;z-index:200;background:linear-gradient(135deg,#2E1065,#6D28D9 55%,#4F46E5);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
 .dl-card{width:100%;max-width:340px;background:#FFF;border-radius:22px;border:2px solid var(--gold);padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
@@ -553,7 +553,7 @@ body.role-partner .owner-only{display:none!important}
       </div>
 
       <!-- Firebase Live Sync -->
-      <div class="card fcol gap8">
+      <div class="card fcol gap8 lock-hide">
         <div class="flx jcb aic gap6">
           <div class="tmd b8 cr">☁️ Google Firebase லைவ் சிங்க்</div>
           <button type="button" onclick="VD.openM('fbGuideModal')" class="btn b-si bxs">📘 3 நிமிட வழிகாட்டி</button>
@@ -676,6 +676,7 @@ body.role-partner .owner-only{display:none!important}
             <button type="button" id="strictDevBtn" onclick="VD.toggleStrictDevices()" class="btn b-out bxs">🔓 OFF</button>
           </div>
           <div id="authDevList" class="fcol gap4"></div>
+          <div class="txs cm">🔒 அழுத்தினால் அந்த போனில் திருத்து / டெலிட் / Firebase / பாதுகாப்பு அமைப்புகள் மறையும் (வசூல் & புதிய கடன் மட்டும் செய்யலாம்). Firebase இணைந்த போனில் மட்டும் இந்த பட்டன் தெரியும்.</div>
           <div class="flx gap6">
             <input type="text" id="newDevId" placeholder="DEV-1234" style="width:105px">
             <input type="text" id="newDevName" placeholder="பார்ட்னர் போன்" class="f1">
@@ -718,12 +719,12 @@ body.role-partner .owner-only{display:none!important}
         </div>
         <div class="g2">
           <button type="button" onclick="VD.exportEncrypted()" class="btn b-grn bsm">🔐 பூட்டிய பேக்கப் (.vdbak)</button>
-          <button type="button" onclick="VD.pickEncRestore()" class="btn b-tel bsm">🔓 பூட்டிய ரீஸ்டோர்</button>
+          <button type="button" onclick="VD.pickEncRestore()" class="btn b-tel bsm lock-hide">🔓 பூட்டிய ரீஸ்டோர்</button>
           <input type="file" id="encImpFile" accept=".vdbak,.json,application/json,text/plain,*/*" class="hidden" onchange="VD.importEncrypted(event)">
         </div>
         <div class="g2 mt4">
           <button type="button" onclick="VD.dlJson()" class="btn b-sp bsm">⬇️ JSON பேக்கப்</button>
-          <button type="button" onclick="VD.pickJsonRestore()" class="btn b-out bsm">⬆️ JSON ரீஸ்டோர்</button>
+          <button type="button" onclick="VD.pickJsonRestore()" class="btn b-out bsm lock-hide">⬆️ JSON ரீஸ்டோர்</button>
           <input type="file" id="jsonImpFile" accept=".json,application/json,text/plain,*/*" class="hidden" onchange="VD.impJson(event)">
         </div>
         <button type="button" onclick="VD.askResetDemo()" class="btn b-sr bsm wf mt4 owner-only" id="demoResetBtn">🔄 டெமோ டேட்டா மீட்டமை</button>
@@ -1888,13 +1889,14 @@ function renderNav(){
 function updateHeader(){
   const rw = $('hdrRoleWrap');
   if(rw && S.session){
-    rw.innerHTML = `<span class="role-pill">${isPartner()?L('பார்ட்னர்','Partner'):(isAdmin()?t('adminRole'):t('staffRole'))}: ${esc(S.session.name)}</span>`;
+    rw.innerHTML = `<span class="role-pill">${isPartner()?L('பார்ட்னர்','Partner'):(isAdmin()?t('adminRole'):t('staffRole'))}: ${esc(S.session.name)}${isDevLocked()?' 🔒':''}</span>`;
   }
   const dot = $('hdrSyncDot');
   if(dot && DB.fb){
     dot.className = 'sync-dot ' + (DB.fb.connected ? (DB.fb.pendingQueue>0?'warn':'live') : 'off');
   }
   document.body.classList.toggle('role-partner', isPartner());
+  document.body.classList.toggle('dev-locked', isDevLocked());
   if($('hdrLockBtn')) $('hdrLockBtn').classList.toggle('hdr-lock-on', !!DL.get());
   if($('hNewLoanBtn')) $('hNewLoanBtn').classList.toggle('hidden', !isAdmin());
   if($('hIssuedBtn')) $('hIssuedBtn').classList.toggle('hidden', !isAdmin());
@@ -2605,18 +2607,10 @@ function renderBalanceSheet(){
         </div>`:''}
 
       <div class="flx jcb aic gap8 fwrap">
-        <div class="sub-box flx aic gap8 f1" style="background:var(--p50);border-color:#C4B5FD">
-          <div class="txl b9 cr" style="font-size:24px;min-width:34px;text-align:center">${loanCustCount}</div>
-          <div>
-            <div class="txs b8 cr">${t('loanCustsNew')}</div>
-            <div class="txs cm">மொத்த கடன்கள்: <strong>${loansInPer.length}</strong></div>
-          </div>
-        </div>
         <button type="button" onclick="VD.toggleBalNip()" class="btn ${S.showNip?'b-grn':'b-out'} bsm s0">
           ${S.showNip?'👁️ நிப் காட்டு (NIP ON)':'🙈 நிப் மறை (NIP OFF)'}
         </button>
       </div>
-      <button type="button" onclick="VD.openIssued()" class="btn b-sp bsm wf">📅 கடன் வழங்கிய விவரம் (மாதம் • வாரம் • கிழமை)</button>
     </div>
 
     <!-- பிரிவு 1 — சொத்துக்கள் & வரவுகள் (A) -->
@@ -2792,6 +2786,7 @@ function renderReports(){
         <div class="txs cm">இக்காலத்தில் வழங்கிய கடன்கள்: <strong>${loansInRange.length}</strong></div>
       </div>
     </div>
+    <button type="button" onclick="VD.openIssued()" class="btn b-sp bsm wf">📅 கடன் வழங்கிய விவரம் (மாதம் • வாரம் • கிழமை)</button>
 
     <div class="rep-box">
       <div class="rep-h"><span>📊 ரிப்போர்ட் சுருக்கம்</span><span>${fmtDMY(f)} – ${fmtDMY(to)}</span></div>
@@ -2816,8 +2811,11 @@ function renderBackup(){
 
   $('authDevList').innerHTML = (DB.cred.authDevices||[]).map(d => `
     <div class="flx jcb aic txs" style="background:#FFF;padding:6px 8px;border-radius:8px;border:1px solid var(--bd)">
-      <span><strong>${esc(d.id)}</strong> • ${esc(d.name)}</span>
-      <button type="button" onclick="VD.delAuthDevice('${esc(d.id)}')" class="btn b-sr bxs" style="min-height:24px;padding:2px 6px">✕</button>
+      <span><strong>${esc(d.id)}</strong> • ${esc(d.name)}${d.locked ? ' <span class="bdg bg-red">🔒 கட்டுப்பாட்டில்</span>' : ''}</span>
+      <span class="flx gap4 s0">
+        ${(DB.fb && DB.fb.connected && d.id !== DEVICE_ID) ? `<button type="button" onclick="VD.toggleDevLockFlag('${esc(d.id)}')" class="btn ${d.locked?'b-grn':'b-sa'} bxs" style="min-height:24px;padding:2px 6px" title="${d.locked?'திற':'கட்டுப்படுத்து'}">${d.locked?'🔓':'🔒'}</button>` : ''}
+        <button type="button" onclick="VD.delAuthDevice('${esc(d.id)}')" class="btn b-sr bxs" style="min-height:24px;padding:2px 6px">✕</button>
+      </span>
     </div>`).join('');
 
   $('staffList').innerHTML = (DB.staff||[]).map(st => `
@@ -3342,6 +3340,7 @@ window.VD = {
   logout(noAuto){
     S.session = null;
     document.body.classList.remove('role-partner');
+    document.body.classList.toggle('dev-locked', isDevLocked());
     $('appShell').style.display = 'none';
     $('loginScreen').style.display = 'flex';
     syncLoginUI();
@@ -4152,6 +4151,17 @@ window.VD = {
     DB.cred.authDevices = DB.cred.authDevices.filter(d=>d.id!==id);
     saveDB(); renderBackup();
   },
+  toggleDevLockFlag(id){
+    if(isPartner() || isDevLocked()) return;
+    if(!(DB.fb && DB.fb.connected)){ toast(L('☁️ முதலில் Firebase இணைக்கவும்','☁️ Connect Firebase first'), 'warn'); return; }
+    if(id === DEVICE_ID){ toast(L('❌ உங்கள் சொந்த போனை லாக் செய்ய முடியாது','❌ You cannot lock your own phone'), 'err'); return; }
+    const d = (DB.cred.authDevices||[]).find(x => x.id === id);
+    if(!d) return;
+    d.locked = !d.locked;
+    saveDB(); renderBackup();
+    fbPushLocks();
+    toast(d.locked ? L('🔒 அந்த போன் கட்டுப்பாட்டில் வந்தது','🔒 Phone is now restricted') : L('🔓 கட்டுப்பாடு நீக்கப்பட்டது','🔓 Restriction removed'));
+  },
   addStaff(){
     const name = ($('stName').value||'').trim();
     const user = ($('stUser').value||'').trim();
@@ -4886,6 +4896,49 @@ async function dlDoSave(pin, wantBio){
   toast(rec.credId ? L('✅ பிங்கர் பிரிண்ட் + PIN லாக் இயக்கப்பட்டது!','✅ Fingerprint + PIN lock enabled!') : L('✅ 4-இலக்க PIN லாக் இயக்கப்பட்டது!','✅ 4-digit PIN lock enabled!'));
 }
 
+/* ==================== கட்டுப்பாட்டில் உள்ள போன் (Device Lock by Admin) ==================== */
+const DEVLOCKED_KEY = 'vasool_dairy_devlocked_v1';
+function lockKey(id){ return String(id).replace(/[.$#\[\]\/]/g, '_'); }
+function isDevLocked(){
+  try{
+    const d = ((DB && DB.cred && DB.cred.authDevices) || []).find(x => x.id === DEVICE_ID);
+    if(d && d.locked){ SafeStore.set(DEVLOCKED_KEY, '1'); return true; }
+    return SafeStore.get(DEVLOCKED_KEY) === '1';
+  }catch(e){ return false; }
+}
+async function fbLocksUrl(){
+  const tok = await fbAuthToken();
+  const base = DB.fb.dbUrl.replace(/\/+$/,'');
+  return `${base}/rooms/${encodeURIComponent(DB.fb.room||'vasool_main')}/locks.json?auth=${tok}`;
+}
+async function fbPushLocks(){
+  if(!DB.fb || !DB.fb.connected || !DB.fb.apiKey || !DB.fb.dbUrl) return false;
+  try{
+    const obj = {};
+    (DB.cred.authDevices||[]).forEach(d => { if(d.locked) obj[lockKey(d.id)] = true; });
+    const res = await fetch(await fbLocksUrl(), {method:'PUT', body: JSON.stringify(Object.keys(obj).length ? obj : null)});
+    return res.ok;
+  }catch(e){ return false; }
+}
+async function fbSyncLocks(){
+  if(!DB.fb || !DB.fb.connected || !DB.fb.apiKey || !DB.fb.dbUrl || !DB.fb.email || !DB.fb.pass) return;
+  try{
+    const res = await fetch(await fbLocksUrl());
+    if(!res.ok) return;
+    const locks = await res.json();
+    const cloudLocked = !!(locks && locks[lockKey(DEVICE_ID)]);
+    const d = (DB.cred.authDevices||[]).find(x => x.id === DEVICE_ID);
+    const now = cloudLocked || !!(d && d.locked);
+    const was = SafeStore.get(DEVLOCKED_KEY) === '1';
+    SafeStore.set(DEVLOCKED_KEY, now ? '1' : '');
+    if(was !== now){ updateHeader(); if(S.session) renderAll(); }
+  }catch(e){}
+}
+(function(){ // ஒவ்வொரு pull-க்குப் பிறகும் லாக் நிலையைச் சரிபார்
+  const orig = fbAutoPull;
+  fbAutoPull = async function(){ const r = await orig.apply(this, arguments); await fbSyncLocks(); return r; };
+})();
+
 /* ==================== PARTNER RESTRICTIONS ==================== */
 (function(){
   // 1) Function-level guard: partner can never run delete / security / demo-reset actions
@@ -4895,16 +4948,39 @@ async function dlDoSave(pin, wantBio){
     const orig = VD[name];
     if(typeof orig !== 'function') return;
     VD[name] = function(){
-      if(isPartner()){ toast(L('🚫 பார்ட்னருக்கு இந்த அனுமதி இல்லை','🚫 Not allowed for partners'), 'err'); return; }
+      if(isPartner() || isDevLocked()){ toast(L('🚫 இந்த அனுமதி இல்லை','🚫 Not allowed'), 'err'); return; }
       return orig.apply(this, arguments);
     };
   });
+  // கட்டுப்பாட்டில் உள்ள போன்: திருத்து / Firebase / ரீஸ்டோர் செயல்களைத் தடு
+  ['editPay','savePayEdit','openCustPhone2','saveCustPhone2','saveAndConnectFb','disconnectFb','fbSyncNow','copyFbRules',
+   'pickJsonRestore','impJson','pickEncRestore','importEncrypted','toggleDevLockFlag'].forEach(name => {
+    const orig = VD[name];
+    if(typeof orig !== 'function') return;
+    VD[name] = function(){
+      if(isDevLocked()){ toast(L('🔒 இந்த போன் அட்மின் கட்டுப்பாட்டில் உள்ளது','🔒 This phone is restricted by admin'), 'err'); return; }
+      return orig.apply(this, arguments);
+    };
+  });
+  { const ol = VD.openLoanModal;
+    VD.openLoanModal = function(mode){
+      if(isDevLocked() && mode === 'edit'){ toast(L('🔒 இந்த போன் அட்மின் கட்டுப்பாட்டில் உள்ளது','🔒 This phone is restricted by admin'), 'err'); return; }
+      return ol.apply(this, arguments);
+    };
+    const sl = VD.saveLoan;
+    VD.saveLoan = function(){
+      if(isDevLocked() && $('lfMode').value === 'edit'){ toast(L('🔒 இந்த போன் அட்மின் கட்டுப்பாட்டில் உள்ளது','🔒 This phone is restricted by admin'), 'err'); return; }
+      return sl.apply(this, arguments);
+    };
+  }
   // 2) UI-level: tag every 🗑️ button (incl. dynamically rendered) so CSS hides it for partners
   let pend = false;
   function tagDeleteBtns(){
     pend = false;
     document.querySelectorAll('button').forEach(b => {
-      if(b.textContent.indexOf('\u{1F5D1}') > -1) b.classList.add('owner-only');
+      const tx = b.textContent;
+      if(tx.indexOf('\u{1F5D1}') > -1) b.classList.add('owner-only');
+      if(tx.indexOf('\u270F') > -1) b.classList.add('edit-only');
     });
   }
   const mo = new MutationObserver(() => { if(!pend){ pend = true; requestAnimationFrame(tagDeleteBtns); } });
