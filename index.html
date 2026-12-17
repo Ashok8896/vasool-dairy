@@ -1946,7 +1946,7 @@ function loanCardHTML(l, ctx){
   const has2 = !!(l.altPhone && l.altPhone.trim());
 
   const lt = l.loanType || 'new';
-  const ltBadge = (ctx==='l' && S.lSub==='newloans')
+  const ltBadge = (lt==='reloan' || (ctx==='l' && S.lSub==='newloans'))
     ? `<span class="bdg ${lt==='reloan'?'bg-i':(lt==='renew'?'bg-gld':'bg-grn')}">${lt==='reloan'?t('typeReloan'):(lt==='renew'?t('typeRenew'):t('typeNew'))}</span>`
     : '';
 
@@ -1966,8 +1966,8 @@ function loanCardHTML(l, ctx){
   const payRow = (l.status !== 'closed') ? `
     <div class="dash-pay">
       <div class="flx gap6 aic" style="margin-bottom:6px">
-        <span class="txs b8">📅 வரவு தேதி</span>
-        <input type="date" class="f1" value="${payDate}" onchange="VD.setPayDate('${l.id}','${colObj.date}',this.value)">
+        <span class="txs b8">வரவு தேதி</span>
+        <div class="dmy-box f1"><span>📅</span><span class="dmy-val">${fmtDMY(payDate)}</span><input type="date" class="dmy-native" value="${payDate}" onchange="VD.setPayDate('${l.id}','${colObj.date}',this.value)"></div>
       </div>
       <div class="flx gap6 aic">
         <input type="number" id="pay_${ctx}_${l.id}" value="${Math.min(c.inst, c.bal)}" inputmode="numeric" style="width:110px;font-weight:800">
@@ -2238,6 +2238,10 @@ function getCustomersGrouped(hideNip){
     if(l.altPhone && !map[key].altPhone) map[key].altPhone = l.altPhone;
     map[key].loans.push(l);
   });
+  (DB.custs||[]).forEach(s => {
+    if(DB.loans.some(l => (l.name||'').trim() === s.name)) return;
+    map[s.name] = {name:s.name, phone:s.phone||'', altPhone:s.altPhone||'', area:s.area||'', day:Number(s.day), loans:[], saved:s};
+  });
   return Object.values(map);
 }
 
@@ -2266,7 +2270,7 @@ function renderCustomers(){
 
   function custCard(c){
     const has2 = !!(c.altPhone && c.altPhone.trim());
-    const firstLoanId = c.loans[0] ? c.loans[0].id : '';
+    const firstLoanId = c.loans[0] ? c.loans[0].id : (c.saved ? c.saved.id : '');
     const isOpen = !!S.openCards['c_' + c.name];
     const safeName = esc(c.name).replace(/'/g, "\\'");
     const loansHtml = c.loans.map(l => {
@@ -2274,7 +2278,7 @@ function renderCustomers(){
       const wk = calcWeeks(l);
       return `<div class="sub-box fcol gap6">
         <div class="flx jcb aic txs b8">
-          <span class="cr">#${l.no} • ${fmtDMY(l.startDate)} • ${dayName(l.day)}</span>
+          <span class="cr">#${l.no} • ${fmtDMY(l.startDate)} • ${dayName(l.day)} ${l.loanType==='reloan' ? `<span class="bdg bg-i">${t('typeReloan')}</span>` : ''}</span>
           <div class="flx aic gap4">
             <span class="wk-box wk-paid" style="min-width:26px;height:24px;font-size:11.5px">${wk.paidWeeks}</span>
             <span class="wk-box wk-unpaid" style="min-width:26px;height:24px;font-size:11.5px">${wk.unpaidWeeks}</span>
@@ -2299,7 +2303,7 @@ function renderCustomers(){
     return `<div class="acc ${isOpen?'open':''}">
       <div class="acc-h" onclick="VD.toggleCard('c_${safeName}')">
         <div class="flx aic gap8 f1">
-          ${c.loans[0] ? avatarHTML(c.loans[0]) : `<div class="av">${esc(c.name.charAt(0))}</div>`}
+          ${(c.loans[0]||c.saved) ? avatarHTML(c.loans[0]||c.saved) : `<div class="av">${esc(c.name.charAt(0))}</div>`}
           <div class="f1">
             <div class="flx aic gap4 fwrap">
               <span class="tmd b9 cr trunc">${esc(c.name)}</span>
@@ -2319,7 +2323,7 @@ function renderCustomers(){
         </div>
       </div>
       <div class="acc-b">
-        ${loansHtml}
+        ${loansHtml || `<div class="sub-box txs b7 cm">தற்போது கடன் இல்லை${c.saved && c.saved.lat!=null ? ` • <a href="${mapUrl(c.saved.lat,c.saved.lng)}" target="_blank" rel="noopener">🗺️ லொகேஷன்</a>` : ''}</div>`}
       </div>
     </div>`;
   }
@@ -3547,7 +3551,7 @@ window.VD = {
 
   /* CALL PICKER & 2ND PHONE */
   callCust(loanId){
-    const l = DB.loans.find(x=>x.id===loanId);
+    const l = DB.loans.find(x=>x.id===loanId) || (DB.custs||[]).find(x=>x.id===loanId);
     if(!l) return;
     const p1 = (l.phone||'').trim();
     const p2 = (l.altPhone||'').trim();
@@ -3570,7 +3574,7 @@ window.VD = {
     $('lfPh2Wrap').classList.add('hidden');
   },
   openCustPhone2(custName){
-    const l = DB.loans.find(x => (x.name||'').trim() === custName);
+    const l = DB.loans.find(x => (x.name||'').trim() === custName) || (DB.custs||[]).find(x => x.name === custName);
     $('p2CustName').value = custName;
     $('p2Title').textContent = '📱 ' + custName;
     $('p2Info').textContent = '📞 எண் 1: ' + (l ? (l.phone||'-') : '-');
@@ -3581,6 +3585,7 @@ window.VD = {
     const name = $('p2CustName').value;
     const ph2 = ($('p2Input').value||'').trim();
     DB.loans.forEach(l => { if((l.name||'').trim() === name) l.altPhone = ph2; });
+    (DB.custs||[]).forEach(c => { if(c.name === name) c.altPhone = ph2; });
     saveDB();
     VD.closeM('phone2Modal');
     toast('✅ மாற்று எண் சேமிக்கப்பட்டது');
@@ -3951,7 +3956,13 @@ window.VD = {
     const l = DB.loans.find(x=>x.id===loanId);
     if(!l) return;
     VD.confirm(`"${l.name}" (#${l.no}) கடனை நீக்கவா?`, () => {
+      const key = (l.name||'').trim();
       DB.loans = DB.loans.filter(x=>x.id!==loanId);
+      if(!DB.loans.some(x=>(x.name||'').trim()===key)){
+        DB.custs = (DB.custs||[]).filter(c=>c.name!==key);
+        const m = mediaForLoan(l);
+        DB.custs.push(Object.assign({}, l, {photo:m.photo, lat:m.lat, lng:m.lng, name:key, payments:[], nipDeductions:[]}));
+      }
       saveDB();
       toast('🗑️ கடன் நீக்கப்பட்டது');
       renderAll();
@@ -3960,6 +3971,7 @@ window.VD = {
   askDelCust(name){
     VD.confirm(`"${name}" வாடிக்கையாளர் & அவரது அனைத்து கடன்களையும் நீக்கவா?`, () => {
       DB.loans = DB.loans.filter(x=>(x.name||'').trim()!==name);
+      DB.custs = (DB.custs||[]).filter(c=>c.name!==name);
       saveDB();
       toast('🗑️ வாடிக்கையாளர் நீக்கப்பட்டார்');
       renderAll();
