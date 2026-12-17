@@ -1970,8 +1970,8 @@ function loanCardHTML(l, ctx){
         <div class="dmy-box f1"><span>📅</span><span class="dmy-val">${fmtDMY(payDate)}</span><input type="date" class="dmy-native" value="${payDate}" onchange="VD.setPayDate('${l.id}','${colObj.date}',this.value)"></div>
       </div>
       <div class="flx gap6 aic">
-        <input type="number" id="pay_${ctx}_${l.id}" value="${Math.min(c.inst, c.bal)}" inputmode="numeric" style="width:110px;font-weight:800">
-        <button type="button" onclick="VD.collect('${l.id}','${ctx}')" class="btn b-grn bsm f1">${t('collect')} (${fmtDMY(payDate)})</button>
+        <input type="number" id="pay_${ctx}_${l.id}" value="${pToday>0 ? pToday : Math.min(c.inst, c.bal)}" ${pToday>0 ? 'disabled' : ''} inputmode="numeric" style="width:110px;font-weight:800${pToday>0 ? ';background:#E5E7EB;color:#065F46' : ''}">
+        <button type="button" onclick="VD.collect('${l.id}','${ctx}')" class="btn b-grn bsm f1" ${pToday>0 ? 'disabled style="background:#9CA3AF;border-color:#9CA3AF;box-shadow:none;color:#fff;cursor:not-allowed"' : ''}>${pToday>0 ? '✔️ ' + money(pToday) + ' வரவு' : t('collect')} (${fmtDMY(payDate)})</button>
       </div>
     </div>` : '';
 
@@ -3537,6 +3537,7 @@ window.VD = {
     if(!amt || amt <= 0){ toast('❌ சரியான தொகை உள்ளிடவும்', 'err'); return; }
     const colObj = getCollectionDateForLoan(l);
     colObj.date = payDates[loanId + '|' + colObj.date] || colObj.date;
+    if(paidOnDate(l, colObj.date) > 0){ toast('⚠️ இந்தத் தேதியில் ஏற்கனவே வரவு வைக்கப்பட்டுள்ளது', 'err'); return; }
     l.payments.push({
       id: uid('p'), date: colObj.date, amount: amt,
       by: S.session ? S.session.user : 'admin',
