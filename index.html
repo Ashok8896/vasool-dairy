@@ -1823,7 +1823,7 @@ function nipDeductBySource(l, src){
 // Paid Weeks (Green) & Unpaid Weeks (Red)
 // From start date's weekday up to today (or last payment date if closed)
 function calcWeeks(l){
-  const payments = (l.payments||[]).filter(p => Number(p.amount) > 0);
+  const payments = (l.payments||[]).filter(p => Number(p.amount) > 0 && !p.renewAdj);
   const paidCount = payments.length;
   const start = parseISO(l.startDate);
   let endDate = parseISO(todayISO());
@@ -1933,11 +1933,13 @@ function renderDayPills(elId, activeDay, fnName, counts){
   el.innerHTML = html;
 }
 
+const payDates = {}; // card-wise chosen date
 function loanCardHTML(l, ctx){
   const c = loanCalc(l);
   const wk = calcWeeks(l);
   const colObj = getCollectionDateForLoan(l);
-  const pToday = paidOnDate(l, colObj.date);
+  const payDate = payDates[l.id + '|' + colObj.date] || colObj.date;
+  const pToday = paidOnDate(l, payDate);
   const isOpen = !!S.openCards[ctx + '_' + l.id];
   const admin = isAdmin();
   const closedTab = (ctx==='l' && S.lSub==='closed' && l.status==='closed'); // முடிந்தது டேப்: வரலாறு மட்டும்
@@ -1963,9 +1965,13 @@ function loanCardHTML(l, ctx){
 
   const payRow = (l.status !== 'closed') ? `
     <div class="dash-pay">
+      <div class="flx gap6 aic" style="margin-bottom:6px">
+        <span class="txs b8">📅 வரவு தேதி</span>
+        <input type="date" class="f1" value="${payDate}" onchange="VD.setPayDate('${l.id}','${colObj.date}',this.value)">
+      </div>
       <div class="flx gap6 aic">
         <input type="number" id="pay_${ctx}_${l.id}" value="${Math.min(c.inst, c.bal)}" inputmode="numeric" style="width:110px;font-weight:800">
-        <button type="button" onclick="VD.collect('${l.id}','${ctx}')" class="btn b-grn bsm f1">${t('collect')} (${fmtDMY(colObj.date)})</button>
+        <button type="button" onclick="VD.collect('${l.id}','${ctx}')" class="btn b-grn bsm f1">${t('collect')} (${fmtDMY(payDate)})</button>
       </div>
     </div>` : '';
 
@@ -1983,7 +1989,7 @@ function loanCardHTML(l, ctx){
             ${colObj.shifted?`<span class="bdg bg-fwd">${t('nextLbl')} ${dayName(l.day)}</span>`:''}
           </div>
           <div class="flx aic gap6 mt4 fwrap txs">
-            ${pToday>0?`<span class="bdg bg-grn">✅ ${fmtDMY(colObj.date)}: ${money(pToday)}</span>`:''}
+            ${pToday>0?`<span class="bdg bg-grn">✅ ${fmtDMY(payDate)}: ${money(pToday)}</span>`:''}
             <span class="cm">${fmtDMY(l.startDate)}</span>
             <span class="cm">📍 ${esc(l.area||'-')}</span>
           </div>
@@ -2006,6 +2012,7 @@ function loanCardHTML(l, ctx){
         <div class="stat4"><div class="stat4-lbl">${t('bal')}</div><div class="stat4-val crd">${money(c.bal)}</div></div>
       </div>
       ${nipStrip}
+      ${l.oldBal > 0 ? `<div class="sub-box txs b8 cam">🔄 பழைய பேலன்ஸ் கழிப்பு: ${money(l.oldBal)} • கையில் கொடுத்தது: ${money(c.prin - (Number(l.docCharge)||0) - l.oldBal)}</div>` : ''}
       ${ctx!=='h' ? payRow : ''}
       <div class="flx gap6 fwrap aic">
         <button type="button" onclick="VD.openHist('${l.id}')" class="btn b-sp bxs">${t('hist')}</button>
@@ -3514,6 +3521,10 @@ window.VD = {
   },
 
   /* COLLECTION */
+  setPayDate(loanId, baseDate, v){
+    if(v) payDates[loanId + '|' + baseDate] = v; else delete payDates[loanId + '|' + baseDate];
+    renderAll();
+  },
   collect(loanId, ctx){
     const l = DB.loans.find(x=>x.id===loanId);
     if(!l) return;
@@ -3521,6 +3532,7 @@ window.VD = {
     const amt = Number(inp ? inp.value : 0);
     if(!amt || amt <= 0){ toast('❌ சரியான தொகை உள்ளிடவும்', 'err'); return; }
     const colObj = getCollectionDateForLoan(l);
+    colObj.date = payDates[loanId + '|' + colObj.date] || colObj.date;
     l.payments.push({
       id: uid('p'), date: colObj.date, amount: amt,
       by: S.session ? S.session.user : 'admin',
@@ -3802,7 +3814,7 @@ window.VD = {
       $('lfPh2Wrap').classList.toggle('hidden', !l.altPhone);
       $('lfArea').value = l.area||'';
       setDMY('lfDate', S.date);
-      $('lfDay').value = dayOfISO(S.date);
+      $('lfDay').value = l.day;
       $('lfPrin').value = l.principal; $('lfInt').value = 25;
       $('lfDoc').value = l.docCharge||500; $('lfWks').value = 10;
     } else {
@@ -3824,6 +3836,15 @@ window.VD = {
     const intAmt = Math.round(p * ip / 100);
     const tot = p + intAmt;
     $('lfPrev').textContent = `வட்டி: ${money(intAmt)} • கட்ட வேண்டியது: ${money(tot)} • வாரம்: ${money(Math.round(tot/wks))}`;
+    if($('lfMode').value === 'renew'){
+      const old = DB.loans.find(x=>x.id===$('lfRenewId').value);
+      if(old){
+        const ob = loanCalc(old).bal;
+        const first = p - (Number($('lfDoc').value)||0);
+        $('lfPrev').style.whiteSpace = 'pre-line';
+        $('lfPrev').textContent = `கைக்கு வருவது: ${money(first)}\nகட்ட வேண்டியது: ${money(tot)}\nவாரம்: ${money(Math.round(tot/wks))}\nபழைய பேலன்ஸ்: ${money(ob)}\nகழித்து கைக்கு வருவது: ${money(first - ob)}`;
+      }
+    }
   },
   saveLoan(){
     const name = ($('lfName').value||'').trim();
@@ -3850,7 +3871,17 @@ window.VD = {
     } else {
       if(mode==='renew'){
         const old = DB.loans.find(x=>x.id===$('lfRenewId').value);
-        if(old) old.status = 'closed';
+        if(old){
+          const ob = loanCalc(old).bal;
+          if(prin - obj.docCharge < ob){ toast('❌ கைக்கு வரும் தொகை பழைய பேலன்ஸை விட குறைவாக உள்ளது', 'err'); return; }
+          if(ob > 0){
+            old.payments = old.payments || [];
+            old.payments.push({id:uid('p'), date:obj.startDate, amount:ob, renewAdj:true,
+              by: S.session ? S.session.user : 'admin', dev: DB.fb.devName || DEVICE_ID});
+          }
+          old.status = 'closed';
+          obj.oldBal = ob;
+        }
       }
       const nextNo = DB.loans.reduce((m,x)=>Math.max(m, Number(x.no)||0), 0) + 1;
       const loanType = mode==='reloan' ? 'reloan' : (mode==='renew' ? 'renew' : 'new');
@@ -3954,7 +3985,7 @@ window.VD = {
           <div id="prow_${p.id}" class="sub-box flx jcb aic gap6">
             <div>
               <div class="tsm b8 cg">${money(p.amount)}</div>
-              <div class="txs cm">${fmtDMY(p.date)} • ${esc(p.by||'admin')}${p.dev?' ('+esc(p.dev)+')':''}</div>
+              <div class="txs cm">${p.renewAdj ? '🔄 புதுப்பித்தலில் கழிப்பு • ' : ''}${fmtDMY(p.date)} • ${esc(p.by||'admin')}${p.dev?' ('+esc(p.dev)+')':''}</div>
             </div>
             ${admin ? `<div class="flx gap4">
               <button type="button" onclick="VD.editPay('${l.id}','${p.id}')" class="btn b-sp bxs">✏️</button>
@@ -5212,7 +5243,9 @@ function init(){
   $('lfDate').onchange = () => {
     const v = $('lfDate').value || todayISO();
     setDMY('lfDate', v);
-    $('lfDay').value = dayOfISO(v);
+    const m = $('lfMode').value;
+    if(m !== 'renew' && m !== 'reloan') $('lfDay').value = dayOfISO(v);
+    VD.calcLoanPrev();
   };
   $('expDate').onchange = () => setDMY('expDate', $('expDate').value);
   $('expFrom').onchange = () => { S.expFrom = $('expFrom').value; S.expMon = null; renderExpenses(); };
