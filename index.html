@@ -278,6 +278,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--p700);box-shadow:0 0 
 .pin-key.act{font-size:16px;background:var(--p50);color:var(--p800)}
 
 /* ==================== PARTNER RESTRICTIONS & DEVICE LOCK ==================== */
+body.bk-restricted .bk-admin-only{display:none!important}
+#bkRestrictedNote{display:none}
+body.bk-restricted #bkRestrictedNote{display:flex!important}
 body.role-partner .owner-only,body.dev-locked .owner-only,body.dev-locked .lock-hide,body.dev-locked .edit-only{display:none!important}
 .hdr-lock-on{background:rgba(253,224,71,.32)!important;border:1px solid rgba(253,224,71,.8)!important}
 .dl-screen{position:fixed;inset:0;z-index:200;background:linear-gradient(135deg,#2E1065,#6D28D9 55%,#4F46E5);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
@@ -333,8 +336,8 @@ body.role-partner .owner-only,body.dev-locked .owner-only,body.dev-locked .lock-
 
       <div id="devBlockBox" class="diag err hidden fcol gap6">
         <div class="b8">🚫 இந்த மொபைலுக்கு அட்மின் அனுமதி இல்லை!</div>
-        <div class="txs">மொபைல் ID: <strong id="devBlockId"></strong>. Master PIN மூலம் அங்கீகரிக்கவும்:</div>
-        <div class="flx gap6">
+        <div class="txs">மொபைல் ID: <strong id="devBlockId"></strong>. <span id="devBlockTxt">Master PIN மூலம் அங்கீகரிக்கவும்:</span></div>
+        <div class="flx gap6" id="devBlockPinRow">
           <input type="password" id="devMasterPin" placeholder="Master PIN (0000)" inputmode="numeric" maxlength="6" class="f1">
           <button type="button" onclick="VD.approveDevWithPin()" class="btn b-roy bxs s0">🔓 அங்கீகரி</button>
         </div>
@@ -552,8 +555,21 @@ body.role-partner .owner-only,body.dev-locked .owner-only,body.dev-locked .lock-
         </div>
       </div>
 
+      <!-- பேக்கப் பகுதி: முதன்மை அட்மினுக்கு மட்டும் -->
+      <div id="bkRestrictedNote" class="card fcol gap8" style="border:2px solid #FCA5A5;background:#FEF2F2">
+        <div class="tmd b8" style="color:#B91C1C">🔒 இந்த பகுதி முதன்மை அட்மினுக்கு மட்டும்</div>
+        <div class="txs cm">பேக்கப், Firebase, Telegram, பாதுகாப்பு மற்றும் மொபைல் கட்டுப்பாடு — இவற்றை முதன்மை அட்மின் போனில், அட்மின் உள்நுழைவில் மட்டுமே பயன்படுத்த முடியும்.</div>
+        <div id="bkClaimRow" class="fcol gap6 hidden">
+          <div class="txs cm">இது உங்கள் புதிய அட்மின் போன் என்றால் (எ.கா. பழைய போன் டேட்டா அழிந்துவிட்டது), Master PIN மூலம் இந்த போனை முதன்மை போனாக அமைக்கலாம்:</div>
+          <div class="flx gap6">
+            <input type="password" id="bkClaimPin" placeholder="Master PIN" inputmode="numeric" maxlength="6" class="f1">
+            <button type="button" onclick="VD.claimOwnerDevice()" class="btn b-roy bxs s0">👑 முதன்மை போனாக்கு</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Firebase Live Sync -->
-      <div class="card fcol gap8 lock-hide">
+      <div class="card fcol gap8 lock-hide bk-admin-only">
         <div class="flx jcb aic gap6">
           <div class="tmd b8 cr">☁️ Google Firebase லைவ் சிங்க்</div>
           <button type="button" onclick="VD.openM('fbGuideModal')" class="btn b-si bxs">📘 3 நிமிட வழிகாட்டி</button>
@@ -583,7 +599,7 @@ body.role-partner .owner-only,body.dev-locked .owner-only,body.dev-locked .lock-
       </div>
 
       <!-- Telegram Backup & Free Bot Auto-Update -->
-      <div class="card fcol gap8">
+      <div class="card fcol gap8 bk-admin-only">
         <div class="flx jcb aic gap6">
           <div class="tmd b8 cr">✈️ Telegram பேக்கப் &amp; இலவச பாட்</div>
           <button type="button" onclick="VD.openM('tgGuideModal')" class="btn b-si bxs">📘 2 நிமிட வழிகாட்டி</button>
@@ -631,7 +647,7 @@ body.role-partner .owner-only,body.dev-locked .owner-only,body.dev-locked .lock-
       </div>
 
       <!-- Login & Security -->
-      <div class="card fcol gap8 owner-only" id="secSettingsCard">
+      <div class="card fcol gap8 owner-only bk-admin-only" id="secSettingsCard">
         <div class="tmd b8 cr">🛡️ உள்நுழைவு &amp; பாதுகாப்பு அமைப்புகள்</div>
         <div class="sub-box fcol gap8">
           <div id="qaTitle" class="tsm b8 cr">👆 பிங்கர் பிரிண்ட் &amp; 🔢 4-இலக்க Quick PIN உள்நுழைவு</div>
@@ -711,7 +727,7 @@ body.role-partner .owner-only,body.dev-locked .owner-only,body.dev-locked .lock-
       </div>
 
       <!-- Encrypted & JSON Backup -->
-      <div class="card fcol gap8">
+      <div class="card fcol gap8 bk-admin-only">
         <div class="tmd b8 cr">🔐 AES-256 பேக்கப் &amp; JSON</div>
         <div>
           <label class="lbl">பேக்கப் கடவுச்சொல் (குறைந்தது 4 எழுத்து)</label>
@@ -1897,6 +1913,7 @@ function updateHeader(){
   }
   document.body.classList.toggle('role-partner', isPartner());
   document.body.classList.toggle('dev-locked', isDevLocked());
+  document.body.classList.toggle('bk-restricted', !!S.session && !canManageBackup());
   if($('hdrLockBtn')) $('hdrLockBtn').classList.toggle('hdr-lock-on', !!DL.get());
   if($('hNewLoanBtn')) $('hNewLoanBtn').classList.toggle('hidden', !isAdmin());
   if($('hIssuedBtn')) $('hIssuedBtn').classList.toggle('hidden', !isAdmin());
@@ -2805,6 +2822,7 @@ function renderReports(){
 
 /* ==================== TAB 6: BACKUP & SETTINGS ==================== */
 function renderBackup(){
+  if($('bkClaimRow')) $('bkClaimRow').classList.toggle('hidden', !(S.session && S.session.role === 'admin'));
   $('bkMyDevId').textContent = DEVICE_ID;
   $('strictDevBtn').textContent = DB.cred.strictDevices ? '🔒 ON' : '🔓 OFF';
   $('strictDevBtn').className = 'btn ' + (DB.cred.strictDevices ? 'b-grn' : 'b-out') + ' bxs' + (isOwnerDevice() ? '' : ' hidden');
@@ -2932,6 +2950,30 @@ function getSelectedQaAccount(){
   }
   return {role:'admin', user: DB.cred.user||'admin', name: DB.cred.user||'admin'};
 }
+/* ===== சாதன அனுமதி (Device Approval) — அட்மின் / பார்ட்னர் / வசூல் ஆள் அனைவருக்கும் ===== */
+function deviceApproved(){
+  return !DB.cred.strictDevices || (DB.cred.authDevices||[]).some(d => d.id === DEVICE_ID);
+}
+function showDevBlock(forAdmin){
+  S.devBlockRole = forAdmin ? 'admin' : 'other';
+  $('devBlockId').textContent = DEVICE_ID;
+  $('devBlockTxt').textContent = forAdmin
+    ? L('Master PIN மூலம் அங்கீகரிக்கவும்:','Approve with Master PIN:')
+    : L('இந்த ID-ஐ முதன்மை அட்மினிடம் கொடுத்து அனுமதி பெறவும். (பார்ட்னர் / வசூல் ஆள் தாமாக அனுமதிக்க முடியாது)','Give this ID to the main admin to get access. (Partners / collectors cannot self-approve)');
+  $('devBlockPinRow').classList.toggle('hidden', !forAdmin);
+  $('devBlockBox').classList.remove('hidden');
+}
+function enforceDeviceAccess(){
+  if(S.session && !deviceApproved()){
+    const wasAdmin = S.session.role === 'admin';
+    VD.logout(true);
+    showDevBlock(wasAdmin);
+    toast(L('🚫 இந்த மொபைலுக்கு அனுமதி இல்லை','🚫 This phone is not approved'), 'err');
+  }
+}
+function canManageBackup(){
+  return !!(S.session && S.session.role === 'admin' && isOwnerDevice() && !isDevLocked());
+}
 function completeQuickLogin(role, user, name){
   $('loginErrBox').classList.add('hidden');
   $('devBlockBox').classList.add('hidden');
@@ -2939,8 +2981,7 @@ function completeQuickLogin(role, user, name){
     if(DB.cred.strictDevices){
       const ok = (DB.cred.authDevices||[]).some(d => d.id === DEVICE_ID);
       if(!ok){
-        $('devBlockId').textContent = DEVICE_ID;
-        $('devBlockBox').classList.remove('hidden');
+        showDevBlock(true);
         return false;
       }
     }
@@ -2951,6 +2992,7 @@ function completeQuickLogin(role, user, name){
       toast(L('❌ இணைக்கப்பட்ட பார்ட்னர் லாகின் இல்லை', '❌ Linked partner login no longer exists'), 'err');
       return false;
     }
+    if(!deviceApproved()){ showDevBlock(false); return false; }
     S.session = {role:'partner', user: pt.user, name: pt.name};
   } else {
     const st = (DB.staff||[]).find(x => x.user === user);
@@ -2958,6 +3000,7 @@ function completeQuickLogin(role, user, name){
       toast(getLang()==='en' ? '❌ Linked staff account no longer exists' : '❌ இணைக்கப்பட்ட வசூல் ஆள் கணக்கு நீக்கப்பட்டுவிட்டது', 'err');
       return false;
     }
+    if(!deviceApproved()){ showDevBlock(false); return false; }
     S.session = {role:'staff', user: st.user, name: st.name};
   }
   S.tab = 'home';
@@ -3289,8 +3332,7 @@ window.VD = {
       if(DB.cred.strictDevices){
         const ok = (DB.cred.authDevices||[]).some(d => d.id === DEVICE_ID);
         if(!ok){
-          $('devBlockId').textContent = DEVICE_ID;
-          $('devBlockBox').classList.remove('hidden');
+          showDevBlock(true);
           return;
         }
       }
@@ -3305,6 +3347,7 @@ window.VD = {
 
     const st = (DB.staff||[]).find(x => x.user === u && x.pass === p);
     if(st){
+      if(!deviceApproved()){ showDevBlock(false); return; }
       S.session = {role:'staff', user:st.user, name:st.name};
       S.tab = 'home';
       $('loginScreen').style.display = 'none';
@@ -3316,6 +3359,7 @@ window.VD = {
 
     const pt = (DB.partners||[]).find(x => x.user && x.user === u && x.pass === p);
     if(pt){
+      if(!deviceApproved()){ showDevBlock(false); return; }
       S.session = {role:'partner', user:pt.user, name:pt.name};
       S.tab = 'home';
       $('loginScreen').style.display = 'none';
@@ -3328,7 +3372,18 @@ window.VD = {
     $('loginErrBox').textContent = getLang()==='en' ? '❌ Invalid username or password' : '❌ தவறான பயனர் பெயர் அல்லது கடவுச்சொல்';
     $('loginErrBox').classList.remove('hidden');
   },
+  claimOwnerDevice(){
+    if(!S.session || S.session.role !== 'admin') return;
+    const pin = ($('bkClaimPin').value||'').trim();
+    if(pin !== DB.cred.pin){ toast('❌ தவறான Master PIN', 'err'); return; }
+    if(!(DB.cred.authDevices||[]).some(d => d.id === DEVICE_ID)) DB.cred.authDevices.push({id:DEVICE_ID, name:'Primary Admin Phone'});
+    DB.cred.ownerDevice = DEVICE_ID;
+    $('bkClaimPin').value = '';
+    saveDB(); updateHeader(); renderBackup();
+    toast(L('👑 இந்த போன் முதன்மை அட்மின் போனாக அமைக்கப்பட்டது','👑 This phone is now the primary admin phone'));
+  },
   approveDevWithPin(){
+    if(S.devBlockRole !== 'admin'){ toast(L('🚫 அட்மின் மட்டுமே அனுமதிக்க முடியும்','🚫 Only the admin can approve'), 'err'); return; }
     const pin = ($('devMasterPin').value||'').trim();
     if(pin === DB.cred.pin){
       DB.cred.authDevices.push({id:DEVICE_ID, name:'Approved Phone'});
@@ -3342,6 +3397,7 @@ window.VD = {
   logout(noAuto){
     S.session = null;
     document.body.classList.remove('role-partner');
+    document.body.classList.remove('bk-restricted');
     document.body.classList.toggle('dev-locked', isDevLocked());
     $('appShell').style.display = 'none';
     $('loginScreen').style.display = 'flex';
@@ -4946,7 +5002,7 @@ async function fbSyncLocks(){
 }
 (function(){ // ஒவ்வொரு pull-க்குப் பிறகும் லாக் நிலையைச் சரிபார்
   const orig = fbAutoPull;
-  fbAutoPull = async function(){ const r = await orig.apply(this, arguments); await fbSyncLocks(); return r; };
+  fbAutoPull = async function(){ const r = await orig.apply(this, arguments); await fbSyncLocks(); enforceDeviceAccess(); return r; };
 })();
 
 /* ==================== PARTNER RESTRICTIONS ==================== */
@@ -4969,6 +5025,16 @@ async function fbSyncLocks(){
     if(typeof orig !== 'function') return;
     VD[name] = function(){
       if(isDevLocked()){ toast(L('🔒 இந்த போன் அட்மின் கட்டுப்பாட்டில் உள்ளது','🔒 This phone is restricted by admin'), 'err'); return; }
+      return orig.apply(this, arguments);
+    };
+  });
+  // பேக்கப் பகுதி: முதன்மை அட்மின் மட்டும்
+  ['saveAndConnectFb','disconnectFb','fbSyncNow','copyFbRules','saveAndTestTg','tgSendBackup','tgSendFullBackup','toggleTgAuto',
+   'tgDetectChatId','saveTgFmt','exportEncrypted','dlJson','pickEncRestore','importEncrypted','pickJsonRestore','impJson'].forEach(name => {
+    const orig = VD[name];
+    if(typeof orig !== 'function') return;
+    VD[name] = function(){
+      if(S.session && !canManageBackup()){ toast(L('🔒 முதன்மை அட்மினுக்கு மட்டும்','🔒 Main admin only'), 'err'); return; }
       return orig.apply(this, arguments);
     };
   });
