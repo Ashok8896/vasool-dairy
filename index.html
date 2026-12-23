@@ -1532,6 +1532,7 @@ const S = {
 };
 
 function getLang(){ return S.lang === 'en' ? 'en' : 'ta'; }
+window.__getLang = getLang;
 function t(k){ return (I18N[getLang()] && I18N[getLang()][k]) || I18N.ta[k] || k; }
 function dayName(i){ return getLang()==='en' ? (DAYS_EN[i]||'') : (DAYS_TA[i]||''); }
 function monName(i){ return getLang()==='en' ? (MON_EN[i]||'') : (MON_TA[i]||''); }
@@ -2102,6 +2103,12 @@ function renderHome(){
     expAmt += Math.min(c.inst, c.bal + p);
     colAmt += p;
     if(p > 0) paidCnt++;
+  });
+  DB.loans.filter(l => l.status !== 'active' && !l.nip && (l.payments||[]).some(x => x.renewAdj)).forEach(l => {
+    if(!filterLoans([l], S.hDay, S.search.h).length) return;
+    const rd = getCollectionDateForLoan(l).date;
+    const rp = (l.payments||[]).filter(x => x.renewAdj && x.date === rd).reduce((a,x)=>a+(Number(x.amount)||0), 0);
+    colAmt += rp; expAmt += rp;
   });
   const pendAmt = Math.max(0, expAmt - colAmt);
   const pct = expAmt > 0 ? Math.min(100, Math.round(colAmt * 100 / expAmt)) : 0;
@@ -3269,6 +3276,7 @@ function buildHoloWheels(){
 
 /* ==================== RENDER CURRENT TAB ==================== */
 function renderAll(){
+  (DB.loans||[]).forEach(x => { if(!Array.isArray(x.payments)) x.payments = []; if(!Array.isArray(x.nipDeductions)) x.nipDeductions = []; });
   applyStaticLang();
   updateHeader();
   renderNav();
@@ -3538,6 +3546,7 @@ window.VD = {
     const colObj = getCollectionDateForLoan(l);
     colObj.date = payDates[loanId + '|' + colObj.date] || colObj.date;
     if(paidOnDate(l, colObj.date) > 0){ toast('⚠️ இந்தத் தேதியில் ஏற்கனவே வரவு வைக்கப்பட்டுள்ளது', 'err'); return; }
+    l.payments = l.payments || [];
     l.payments.push({
       id: uid('p'), date: colObj.date, amount: amt,
       by: S.session ? S.session.user : 'admin',
@@ -3547,7 +3556,8 @@ window.VD = {
     if(c.bal <= 0) l.status = 'closed';
     saveDB();
     toast(`✅ ${l.name} — ${money(amt)} (${fmtDMY(colObj.date)})`);
-    renderAll();
+    try{ renderAll(); }catch(e){ console.error(e); }
+    try{ renderHome(); }catch(e){ console.error(e); }
   },
 
   /* CALL PICKER & 2ND PHONE */
@@ -5269,6 +5279,64 @@ function init(){
 }
 
 window.addEventListener('DOMContentLoaded', init);
+})();
+
+/* ===== English display: labels + Tamil names -> English letters (display only) ===== */
+(function(){
+  const VW={'அ':'a','ஆ':'a','இ':'i','ஈ':'i','உ':'u','ஊ':'u','எ':'e','ஏ':'e','ஐ':'ai','ஒ':'o','ஓ':'o','ஔ':'au'};
+  const VS={'ா':'a','ி':'i','ீ':'i','ு':'u','ூ':'u','ெ':'e','ே':'e','ை':'ai','ொ':'o','ோ':'o','ௌ':'au'};
+  const CN={'க':['k','g'],'ங':['ng','ng'],'ச':['s','s'],'ஞ':['nj','nj'],'ட':['t','t'],'ண':['n','n'],'த':['th','th'],'ந':['n','n'],'ப':['p','b'],'ம':['m','m'],'ய':['y','y'],'ர':['r','r'],'ல':['l','l'],'வ':['v','v'],'ழ':['zh','zh'],'ள':['l','l'],'ற':['r','r'],'ன':['n','n'],'ஜ':['j','j'],'ஷ':['sh','sh'],'ஸ':['s','s'],'ஹ':['h','h']};
+  function tl(w){
+    let o='', prev='';
+    for(let i=0;i<w.length;i++){
+      const c=w[i];
+      if(VW[c]){ o+=VW[c]; continue; }
+      if(CN[c]){
+        const n=w[i+1], vow=/[aeiou]$/.test(o);
+        let s = CN[c][(vow && w[i-1]!==c && w[i-1]!=='்') ? 1 : 0];
+        if(n==='்'){ o+=s; i++; }
+        else if(VS[n]){ o+=s+VS[n]; i++; }
+        else o+=s+'a';
+        continue;
+      }
+      if(c==='ஂ'||c==='ஃ') o+='h';
+    }
+    return o.charAt(0).toUpperCase()+o.slice(1);
+  }
+  const W={'முகப்பு':'Home','கடன்கள்':'Loans','கடன்':'Loan','வாடிக்கையாளர்':'Customer','வாடிக்கையாளர்கள்':'Customers','செலவு':'Expense','செலவுகள்':'Expenses','கணக்குகள்':'Accounts','பேக்கப்':'Backup','ஞாயிறு':'Sunday','திங்கள்':'Monday','செவ்வாய்':'Tuesday','புதன்':'Wednesday','வியாழன்':'Thursday','வெள்ளி':'Friday','சனி':'Saturday','ஜனவரி':'January','பிப்ரவரி':'February','மார்ச்':'March','ஏப்ரல்':'April','மே':'May','ஜூன்':'June','ஜூலை':'July','ஆகஸ்ட்':'August','செப்டம்பர்':'September','அக்டோபர்':'October','நவம்பர்':'November','டிசம்பர்':'December','வசூல்':'Collection','பாக்கி':'Balance','கட்டியவர்':'Paid','கட்டாதவர்':'Unpaid','வரவு':'Received','தேதி':'Date','கிழமை':'Day','வாரம்':'Week','வட்டி':'Interest','அசல்':'Principal','டாக்':'Doc','கட்டணம்':'Charge','சேமி':'Save','நீக்கு':'Delete','திருத்து':'Edit','அனைத்தும்':'All','காட்டு':'Show','வரலாறு':'History','லைன்':'Line','நிலவரம்':'Status','புதிய':'New','பழைய':'Old','மறு':'Re-','மறுகடன்':'Re-loan','புதுப்பித்தல்':'Renewal','தொகை':'Amount','கைக்கு':'In hand','வருவது':'received','கழித்து':'after deduction','கட்ட':'to pay','வேண்டியது':'required','வழங்கிய':'issued','இந்த':'This','மாதம்':'Month','பெயர்':'Name','போன்':'Phone','ஏரியா':'Area','லொகேஷன்':'Location','புகைப்படம்':'Photo','இல்லை':'none','தற்போது':'Currently','மூடு':'Close','ரத்து':'Cancel','ஆம்':'Yes','இன்று':'Today','இன்றைய':'Today\'s','மொத்தம்':'Total','லாபம்':'Profit','முதல்':'Capital','கணக்கு':'Account','வகை':'Type','எண்':'No.','நிப்':'NIP','டெபாசிட்':'Deposit','கைமாத்து':'Hand loan','பார்ட்னர்':'Partner','அட்மின்':'Admin','வெளியேறு':'Logout','மொழி':'Language','தமிழ்':'Tamil','முடிந்தது':'Closed','அழைப்பு':'Call','தேடு':'Search','வரவு,':'Received,','வாங்கியது':'Taken','கொடுத்தது':'Given','கொடுக்க':'to give','கையில்':'In hand','பணம்':'Cash','செலவுகள்,':'Expenses,'};
+  const P=[['லைன் வசூல் நிலவரம்','Line Collection Status'],['புதிய கடன் வழங்கிய வாடிக்கையாளர்கள்','New Loan Customers'],['கழித்து கைக்கு வருவது','Balance in hand after deduction'],['கட்ட வேண்டியது','To pay'],['பழைய பேலன்ஸ்','Old balance'],['கைக்கு வருவது','In hand'],['வரவு தேதி','Receipt date'],['அனைத்தும் காட்டு','Show all'],['மறு கடன்','Re-loan'],['கடன் இல்லை','No loan'],['இன்றைய வசூல்','Today\'s collection']];
+  const TA=/[\u0b80-\u0bff]+/g, HAS=/[\u0b80-\u0bff]/;
+  function en(s){
+    P.forEach(x=>{ s=s.split(x[0]).join(x[1]); });
+    return s.replace(TA, w => W[w] || tl(w));
+  }
+  const SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1};
+  let busy=false, q=0;
+  function run(){
+    q=0; busy=true;
+    const on = !!(window.__getLang && window.__getLang()==='en');
+    const wk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    let n;
+    while((n=wk.nextNode())){
+      if(SKIP[n.parentNode.nodeName]) continue;
+      if(n.__t !== undefined && n.data === n.__t){ if(!on){ n.data=n.__o; n.__t=undefined; } continue; }
+      if(n.__t !== undefined && n.data !== n.__t){ n.__t=undefined; }
+      if(on && HAS.test(n.data)){ n.__o=n.data; n.__t=en(n.data); n.data=n.__t; }
+    }
+    document.querySelectorAll('[placeholder],[title]').forEach(el=>{
+      ['placeholder','title'].forEach(a=>{
+        const v=el.getAttribute(a); if(v==null) return;
+        el.__a=el.__a||{};
+        if(el.__a[a] && el.__a[a][1]===v){ if(!on){ el.setAttribute(a,el.__a[a][0]); delete el.__a[a]; } return; }
+        if(on && HAS.test(v)){ const t=en(v); el.__a[a]=[v,t]; el.setAttribute(a,t); }
+      });
+    });
+    busy=false;
+  }
+  function sched(){ if(busy||q) return; q=requestAnimationFrame(run); }
+  new MutationObserver(sched).observe(document.body,{childList:true,subtree:true,characterData:true});
+  window.addEventListener('load',sched);
+  setInterval(sched,1500);
 })();
 </script>
 </body>
