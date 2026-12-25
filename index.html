@@ -928,11 +928,12 @@ input,select,textarea{padding:12px 13px;border-radius:14px;font-size:15px}
         <div><label class="lbl">அசல் (₹) *</label><input type="number" id="lfPrin" inputmode="numeric" oninput="VD.calcLoanPrev()"></div>
         <div><label class="lbl">வட்டி (%)</label><input type="number" id="lfInt" value="25" step="0.5" oninput="VD.calcLoanPrev()"></div>
       </div>
-      <div class="g2">
-        <div><label class="lbl">டாக் கட்டணம் (₹)</label><input type="number" id="lfDoc" value="500" inputmode="numeric" oninput="VD.calcLoanPrev()"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px">
+        <div><label class="lbl">டாக் (%)</label><input type="number" id="lfDocPct" value="5" step="0.5" inputmode="decimal" oninput="VD.calcLoanPrev()"><input type="hidden" id="lfDoc" value="500"></div>
         <div><label class="lbl">வாரங்கள்</label><input type="number" id="lfWks" value="10" inputmode="numeric" oninput="VD.calcLoanPrev()"></div>
+        <div><label class="lbl">வாரத் தொகை (₹)</label><input type="number" id="lfWeekly" inputmode="numeric" placeholder="கட்டும் தொகை" oninput="VD.calcLoanPrev('weekly')"></div>
       </div>
-      <div id="lfPrev" class="sub-box txs b8 cr"></div>
+      <div id="lfPrev" class="sub-box txs b8 cr" style="white-space:pre-line"></div>
       <button type="button" onclick="VD.saveLoan()" class="btn b-roy wf">💾 கடன் சேமி</button>
     </div>
   </div>
@@ -3859,7 +3860,7 @@ window.VD = {
       setDMY('lfDate', l.startDate);
       $('lfDay').value = l.day;
       $('lfPrin').value = l.principal; $('lfInt').value = l.intPct;
-      $('lfDoc').value = l.docCharge||0; $('lfWks').value = l.weeks||10;
+      $('lfDocPct').value = (l.principal > 0) ? Math.round((l.docCharge||0) / l.principal * 10000) / 100 : 5; $('lfWks').value = l.weeks||10;
     } else if((mode==='reloan' || mode==='renew') && l){
       $('lmTitle').textContent = mode==='reloan' ? '➕ மறு கடன்' : '🔄 புதுப்பித்தல்';
       if(mode==='renew') $('lfRenewId').value = l.id;
@@ -3870,7 +3871,7 @@ window.VD = {
       setDMY('lfDate', S.date);
       $('lfDay').value = l.day;
       $('lfPrin').value = l.principal; $('lfInt').value = 25;
-      $('lfDoc').value = l.docCharge||500; $('lfWks').value = 10;
+      $('lfDocPct').value = 5; $('lfWks').value = 10;
     } else {
       $('lmTitle').textContent = '+ புதிய கடன்';
       $('lfName').value = ''; $('lfPhone').value = ''; $('lfPhone2').value = '';
@@ -3878,29 +3879,39 @@ window.VD = {
       $('lfArea').value = '';
       setDMY('lfDate', S.date);
       $('lfDay').value = dayOfISO(S.date);
-      $('lfPrin').value = 10000; $('lfInt').value = 25; $('lfDoc').value = 500; $('lfWks').value = 10;
+      $('lfPrin').value = 10000; $('lfInt').value = 25; $('lfDocPct').value = 5; $('lfWks').value = 10;
     }
     VD.calcLoanPrev();
     VD.openM('loanModal');
   },
-  calcLoanPrev(){
-    const p = Number($('lfPrin').value)||0;
+  calcLoanPrev(src){
     const ip = Number($('lfInt').value)||0;
     const wks = Math.max(1, Number($('lfWks').value)||10);
+    const dp = Number($('lfDocPct').value)||0;
+    if(src === 'weekly'){ // வாரத் தொகை உள்ளிட்டால் அசல் தானாக மாறும்
+      const w = Number($('lfWeekly').value)||0;
+      $('lfPrin').value = w > 0 ? Math.round((w * wks) / (1 + ip/100)) : '';
+    }
+    const p = Number($('lfPrin').value)||0;
     const intAmt = Math.round(p * ip / 100);
     const tot = p + intAmt;
-    $('lfPrev').textContent = `வட்டி: ${money(intAmt)} • கட்ட வேண்டியது: ${money(tot)} • வாரம்: ${money(Math.round(tot/wks))}`;
+    const doc = Math.round(p * dp / 100);
+    $('lfDoc').value = doc;
+    if(src !== 'weekly') $('lfWeekly').value = p > 0 ? Math.round(tot / wks) : '';
+    const first = p - doc;
+    let txt = `அசல்: ${money(p)} • வட்டி: ${money(intAmt)} • டாக் (${dp}%): ${money(doc)}\nகைக்கு வருவது: ${money(first)}\nகட்ட வேண்டியது: ${money(tot)}\nவாரம்: ${money(Math.round(tot/wks))}`;
     if($('lfMode').value === 'renew'){
       const old = DB.loans.find(x=>x.id===$('lfRenewId').value);
       if(old){
         const ob = loanCalc(old).bal;
-        const first = p - (Number($('lfDoc').value)||0);
-        $('lfPrev').style.whiteSpace = 'pre-line';
-        $('lfPrev').textContent = `கைக்கு வருவது: ${money(first)}\nகட்ட வேண்டியது: ${money(tot)}\nவாரம்: ${money(Math.round(tot/wks))}\nபழைய பேலன்ஸ்: ${money(ob)}\nகழித்து கைக்கு வருவது: ${money(first - ob)}`;
+        txt += `\nபழைய பேலன்ஸ்: ${money(ob)}\nகழித்து கைக்கு வருவது: ${money(first - ob)}`;
       }
     }
+    $('lfPrev').style.whiteSpace = 'pre-line';
+    $('lfPrev').textContent = txt;
   },
   saveLoan(){
+    VD.calcLoanPrev();
     const name = ($('lfName').value||'').trim();
     const prin = Number($('lfPrin').value)||0;
     if(!name || prin <= 0){ toast('❌ பெயர் மற்றும் அசல் உள்ளிடவும்', 'err'); return; }
